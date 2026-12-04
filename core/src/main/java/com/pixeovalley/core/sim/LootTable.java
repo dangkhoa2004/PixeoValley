@@ -14,6 +14,7 @@ import java.util.Random;
  *   <li>Nguyên liệu: rơi với xác suất {@code materialChance}, chọn theo trọng số và số lượng trong khoảng.</li>
  *   <li>Trang bị: rơi với xác suất {@code equipmentChance}, chọn theo {@code weight} trong items.json (0 là chỉ
  *       rèn ra được, không rơi); độ hiếm chọn theo trọng số của {@link Rarity}.</li>
+ *   <li>Bình máu: rơi với xác suất {@code potionChance}, chọn theo {@code weight} trong mục consumables.</li>
  *   <li>Quái càng nhiều EXP thì cả hai xác suất càng cao: mỗi {@code expPerChanceStep} EXP trên quái yếu nhất
  *       cộng thêm một lần xác suất gốc, tối đa {@code maxChanceMultiplier} lần.</li>
  * </ul>
@@ -30,7 +31,7 @@ public final class LootTable {
     }
 
     /** Luật rơi đồ, nạp từ loot.json. */
-    public record Rules(double materialChance, double equipmentChance, double expPerChanceStep,
+    public record Rules(double materialChance, double equipmentChance, double potionChance, double expPerChanceStep,
                        double maxChanceMultiplier, List<MaterialDrop> materials) {
         public Rules {
             materials = List.copyOf(materials);
@@ -40,23 +41,25 @@ public final class LootTable {
         }
     }
 
-    /** Đồ rơi của một con quái: nguyên liệu (id, số lượng) và trang bị mới. */
-    public record Drop(Map<String, Integer> materials, List<OwnedItem> equipment) {
+    /** Đồ rơi của một con quái: nguyên liệu (id, số lượng) và các món vào túi (trang bị, bình máu). */
+    public record Drop(Map<String, Integer> materials, List<OwnedItem> items) {
         public static final Drop NONE = new Drop(Map.of(), List.of());
 
         public Drop {
             materials = Map.copyOf(materials);
-            equipment = List.copyOf(equipment);
+            items = List.copyOf(items);
         }
 
         public boolean isEmpty() {
-            return materials.isEmpty() && equipment.isEmpty();
+            return materials.isEmpty() && items.isEmpty();
         }
     }
 
     private final Rules rules;
     private final List<ItemDef> equipmentPool = new ArrayList<>();
-    private final Map<String, ItemDef> equipmentById = new HashMap<>();
+    private final Map<String, ItemDef> itemsById = new HashMap<>();
+    private final List<ItemDef> potionPool = new ArrayList<>();
+    private final int potionWeight;
     private final int equipmentWeight;
     private final int materialWeight;
     private final int minMonsterExp;
@@ -68,24 +71,32 @@ public final class LootTable {
     public LootTable(Rules rules, List<ItemDef> items, int monsterExpMin) {
         this.rules = rules;
         int total = 0;
+        int potions = 0;
         for (ItemDef def : items) {
-            if (def.slot() != null) {
-                equipmentById.put(def.id(), def);
-            }
+            itemsById.put(def.id(), def);
             if (def.slot() != null && def.weight() > 0) {
                 equipmentPool.add(def);
                 total += def.weight();
+            } else if (def.isConsumable() && def.heal() > 0 && def.weight() > 0) {
+                potionPool.add(def);
+                potions += def.weight();
             }
         }
         this.equipmentWeight = total;
+        this.potionWeight = potions;
         this.materialWeight = rules.materials().stream().mapToInt(MaterialDrop::weight).sum();
         this.minMonsterExp = Math.max(0, monsterExpMin);
     }
 
     /** Giá bán ngay của một trang bị rơi ra (dùng khi túi đầy), cùng công thức với {@link ItemInstance#sellValue()}. */
     public int sellValue(OwnedItem item) {
-        ItemDef def = equipmentById.get(item.itemId());
+        ItemDef def = itemsById.get(item.itemId());
         return def == null ? 0 : ItemInstance.of(def, item.rarity()).sellValue();
+    }
+
+    /** Định nghĩa vật phẩm theo id (mọi loại), hoặc null. */
+    public ItemDef item(String id) {
+        return itemsById.get(id);
     }
 
     /** Hệ số nhân xác suất rơi của một loại quái, trong [1, maxChanceMultiplier]. */
@@ -103,11 +114,14 @@ public final class LootTable {
             int count = pick.min() + rng.nextInt(pick.max() - pick.min() + 1);
             materials.put(pick.id(), count);
         }
-        List<OwnedItem> equipment = new ArrayList<>();
+        List<OwnedItem> items = new ArrayList<>();
         if (equipmentWeight > 0 && rng.nextDouble() < rules.equipmentChance() * mul) {
-            equipment.add(OwnedItem.of(pickEquipment(rng).id(), Rarity.roll(rng)));
+            items.add(OwnedItem.of(pick(equipmentPool, equipmentWeight, rng).id(), Rarity.roll(rng)));
         }
-        return materials.isEmpty() && equipment.isEmpty() ? Drop.NONE : new Drop(materials, equipment);
+        if (potionWeight > 0 && rng.nextDouble() < rules.potionChance() * mul) {
+            items.add(OwnedItem.of(pick(potionPool, potionWeight, rng).id(), Rarity.COMMON));
+        }
+        return materials.isEmpty() && items.isEmpty() ? Drop.NONE : new Drop(materials, items);
     }
 
     private MaterialDrop pickMaterial(Random rng) {
@@ -121,14 +135,15 @@ public final class LootTable {
         return rules.materials().get(rules.materials().size() - 1);
     }
 
-    private ItemDef pickEquipment(Random rng) {
-        int roll = rng.nextInt(equipmentWeight);
-        for (ItemDef def : equipmentPool) {
+    /** Chọn một vật phẩm trong {@code pool} theo {@code weight} của nó. */
+    private static ItemDef pick(List<ItemDef> pool, int totalWeight, Random rng) {
+        int roll = rng.nextInt(totalWeight);
+        for (ItemDef def : pool) {
             roll -= def.weight();
             if (roll < 0) {
                 return def;
             }
         }
-        return equipmentPool.get(equipmentPool.size() - 1);
+        return pool.get(pool.size() - 1);
     }
 }

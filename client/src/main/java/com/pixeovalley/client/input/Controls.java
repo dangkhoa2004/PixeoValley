@@ -26,6 +26,10 @@ import com.pixeovalley.client.ui.Painter;
  */
 public final class Controls {
 
+    /** Hành động của 6 ô kỹ năng, theo thứ tự ô. */
+    private static final Action[] SKILL_ACTIONS = {Action.SKILL_1, Action.SKILL_2, Action.SKILL_3, Action.SKILL_4,
+            Action.SKILL_5, Action.SKILL_6};
+
     private static final float STICK_DEAD_ZONE = 0.25f;
 
     private final KeyBindings keys;
@@ -47,12 +51,10 @@ public final class Controls {
     public boolean pause;
     public boolean forge;
     public boolean map;
-    public boolean potion1;
-    public boolean potion2;
-    public boolean potion3;
-    public boolean choice1;
-    public boolean choice2;
-    public boolean choice3;
+    /** Phím kỹ năng 1-6 vừa nhấn trong khung này, theo thứ tự ô. */
+    public final boolean[] skill = new boolean[SKILL_ACTIONS.length];
+    /** Phím uống bình máu vừa nhấn. */
+    public boolean potion;
     /** Phím Tab vừa nhấn: đổi tab lọc trong Túi đồ. Cố định, không đi theo phím gán. */
     public boolean tab;
     /** Phím E vừa nhấn: mặc hoặc dùng vật phẩm trong Túi đồ. Cố định, không đi theo phím gán. */
@@ -116,12 +118,10 @@ public final class Controls {
         cancel = pause;
         forge = keyJust(Action.FORGE, -1);
         map = keyJust(Action.MAP, -1);
-        potion1 = keyJust(Action.POTION_1, -1);
-        potion2 = keyJust(Action.POTION_2, -1);
-        potion3 = keyJust(Action.POTION_3, -1);
-        choice1 = keyJust(Action.CHOICE_1, -1);
-        choice2 = keyJust(Action.CHOICE_2, -1);
-        choice3 = keyJust(Action.CHOICE_3, -1);
+        for (int i = 0; i < SKILL_ACTIONS.length; i++) {
+            skill[i] = keyJust(SKILL_ACTIONS[i], -1);
+        }
+        potion = keyJust(Action.POTION, -1);
         tab = Gdx.input.isKeyJustPressed(Input.Keys.TAB);
         equip = Gdx.input.isKeyJustPressed(Input.Keys.E);
         unequip = Gdx.input.isKeyJustPressed(Input.Keys.BACKSPACE);
@@ -150,9 +150,8 @@ public final class Controls {
             pause |= gamepad.justPressed(GamepadPoller.START);
             forge |= gamepad.justPressed(GamepadPoller.X);
             map |= gamepad.justPressed(GamepadPoller.Y);
-            potion1 |= gamepad.justPressed(GamepadPoller.LB);
-            potion2 |= gamepad.justPressed(GamepadPoller.RB);
-            potion3 |= gamepad.justPressed(GamepadPoller.DPAD_DOWN);
+            potion |= gamepad.justPressed(GamepadPoller.LB);
+            skill[0] |= gamepad.justPressed(GamepadPoller.RB);
             moveX += gamepad.stickX();
             moveY += gamepad.stickY();
         }

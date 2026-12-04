@@ -15,10 +15,10 @@ public sealed interface OverworldEvent {
     }
 
     /**
-     * Đồ rơi khi hạ quái, đã vào kho: nguyên liệu (id, số lượng), trang bị vào túi, và vàng từ trang bị bị bán ngay
-     * vì túi đầy.
+     * Đồ rơi khi hạ quái, đã vào kho: nguyên liệu (id, số lượng), các món vào túi (trang bị, bình máu), và vàng từ
+     * các món bị bán ngay vì túi đầy.
      */
-    record Looted(WorldMonster monster, Map<String, Integer> materials, List<OwnedItem> equipment, int soldGold) implements OverworldEvent {
+    record Looted(WorldMonster monster, Map<String, Integer> materials, List<OwnedItem> items, int soldGold) implements OverworldEvent {
     }
 
     /** Hero vừa đánh (tự động hoặc bấm) hoặc dùng kỹ năng thành công; {@code skillId} là null với đánh thường. */

@@ -336,8 +336,8 @@ public final class SettingsPanel {
     private void drawLegend(Painter p, float x, float y) {
         float size = 12;
         float cursor = x;
-        String[] names = {"Di chuyển", "Lựa chọn", "Bình thuốc", "Hệ thống"};
-        Color[] colors = {moveColor(), choiceColor(), potionColor(), systemColor()};
+        String[] names = {"Di chuyển", "Kỹ năng", "Bình thuốc", "Hệ thống"};
+        Color[] colors = {moveColor(), skillColor(), potionColor(), systemColor()};
         for (int i = 0; i < names.length; i++) {
             p.fill(cursor, y, size, size, colors[i]);
             p.beginText();
@@ -381,8 +381,8 @@ public final class SettingsPanel {
     private static Color groupColor(Action action) {
         return switch (action) {
             case MOVE_UP, MOVE_DOWN, MOVE_LEFT, MOVE_RIGHT -> moveColor();
-            case CHOICE_1, CHOICE_2, CHOICE_3 -> choiceColor();
-            case POTION_1, POTION_2, POTION_3 -> potionColor();
+            case SKILL_1, SKILL_2, SKILL_3, SKILL_4, SKILL_5, SKILL_6 -> skillColor();
+            case POTION -> potionColor();
             default -> systemColor();
         };
     }
@@ -391,7 +391,7 @@ public final class SettingsPanel {
         return new Color(0.3f, 0.55f, 0.95f, 1f);
     }
 
-    private static Color choiceColor() {
+    private static Color skillColor() {
         return new Color(0.35f, 0.7f, 0.35f, 1f);
     }
 

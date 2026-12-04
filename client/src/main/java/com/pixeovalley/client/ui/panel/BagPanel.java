@@ -109,7 +109,6 @@ public final class BagPanel implements Disposable {
     private static final int MAT_COLS = 6;
 
     private static final String NOTICE_DISCARD = "Chưa hỗ trợ vứt bỏ vật phẩm trong túi đồ.";
-    private static final String NOTICE_CONSUMABLE = "Chưa hỗ trợ dùng vật phẩm tiêu hao từ túi đồ.";
     private static final String FOOTER_HINT =
             "WASD hoặc mũi tên di chuyển · Tab đổi tab · Enter hoặc E mặc · Backspace tháo · Esc đóng";
 
@@ -241,6 +240,7 @@ public final class BagPanel implements Disposable {
     private final boolean ownsSkin;
     private final int maxSockets;
     private final int capacity = BagView.CAPACITY;
+    private int useRequest = -1;
     private final Map<String, ItemDef> defs = new HashMap<>();
     private final long startNanos = System.nanoTime();
     private boolean open;
@@ -341,14 +341,33 @@ public final class BagPanel implements Disposable {
         return changed;
     }
 
+    /**
+     * Vị trí trong túi của vật phẩm tiêu hao người chơi vừa bấm Sử dụng, hoặc -1. Đọc một lần rồi xóa; màn hình
+     * thế giới gọi sau mỗi lần update và báo kết quả qua {@link #showNotice(String)}.
+     */
+    public int takeUseRequest() {
+        int request = useRequest;
+        useRequest = -1;
+        return request;
+    }
+
+    /** Hiện thông báo ngắn trong bảng (ví dụ kết quả uống bình máu). */
+    public void showNotice(String text) {
+        notice = text;
+    }
+
     private boolean equipSelected(Vault vault, List<Integer> visible) {
         if (visible.isEmpty()) {
             return false;
         }
         int bagIndex = visible.get(selected);
         ItemDef def = defs.get(vault.bag().get(bagIndex).itemId());
-        if (def == null || def.isConsumable()) {
-            notice = NOTICE_CONSUMABLE;
+        if (def == null) {
+            return false;
+        }
+        if (def.isConsumable()) {
+            // Màn hình thế giới xử lý việc uống (cần máu của hero), xem takeUseRequest().
+            useRequest = bagIndex;
             return false;
         }
         vault.equipFromBag(bagIndex, def.slot());

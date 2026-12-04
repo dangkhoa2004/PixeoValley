@@ -26,7 +26,7 @@ class LootTableTest {
     }
 
     private static LootTable table(double materialChance, double equipmentChance) {
-        return new LootTable(new LootTable.Rules(materialChance, equipmentChance, 25, 3,
+        return new LootTable(new LootTable.Rules(materialChance, equipmentChance, 0, 25, 3,
                 List.of(new LootTable.MaterialDrop("ore_iron", 1, 1, 3))), List.of(SWORD, CRAFT_ONLY, POTION), 10);
     }
 
@@ -55,9 +55,9 @@ class LootTableTest {
             LootTable.Drop drop = loot.roll(monster(10), rng);
             int ore = drop.materials().get("ore_iron");
             assertTrue(ore >= 1 && ore <= 3, "số quặng ngoài khoảng: " + ore);
-            assertEquals(1, drop.equipment().size());
+            assertEquals(1, drop.items().size());
             // Giáp có weight 0 chỉ rèn ra được; bình máu không phải trang bị.
-            assertEquals("sword", drop.equipment().get(0).itemId());
+            assertEquals("sword", drop.items().get(0).itemId());
         }
     }
 
@@ -90,5 +90,13 @@ class LootTableTest {
         }
         // Quái yếu nhất rơi nguyên liệu khoảng 35% số lần.
         assertTrue(materialDrops > 500 && materialDrops < 900, "số lần rơi nguyên liệu: " + materialDrops);
+    }
+
+    @Test
+    void potionsDropFromTheConsumablePool() {
+        LootTable loot = new LootTable(new LootTable.Rules(0, 0, 1, 25, 3, List.of()), List.of(SWORD, POTION), 10);
+        LootTable.Drop drop = loot.roll(monster(10), new Random(5));
+        assertEquals(List.of(OwnedItem.of("potion", Rarity.COMMON)), drop.items());
+        assertEquals(POTION, loot.item("potion"));
     }
 }

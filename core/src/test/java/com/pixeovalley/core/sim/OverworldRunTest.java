@@ -35,11 +35,14 @@ class OverworldRunTest {
             Map.of(Stat.ATTACK, 5.0), 0, 1);
     private static final ItemDef CRAFT_ONLY = new ItemDef("plate", "Giáp rèn", EquipSlot.ARMOR, "",
             Map.of(Stat.DEFENSE, 5.0), 0, 0);
-    /** Không bao giờ rơi gì. */
-    private static final LootTable NO_LOOT = new LootTable(new LootTable.Rules(0, 0, 25, 1, List.of()),
-            List.of(), 0);
+    /** Bình máu nhỏ hồi 20, bình lớn hồi 80. */
+    private static final ItemDef SMALL_POTION = new ItemDef("small", "Bình nhỏ", null, "", Map.of(), 20, 1);
+    private static final ItemDef BIG_POTION = new ItemDef("big", "Bình lớn", null, "", Map.of(), 80, 1);
+    /** Không bao giờ rơi gì; vẫn biết hai loại bình máu để thử uống. */
+    private static final LootTable NO_LOOT = new LootTable(new LootTable.Rules(0, 0, 0, 25, 1, List.of()),
+            List.of(SMALL_POTION, BIG_POTION), 0);
     /** Lần nào cũng rơi 2 quặng sắt và một thanh kiếm. */
-    private static final LootTable ALWAYS_LOOT = new LootTable(new LootTable.Rules(1, 1, 25, 1,
+    private static final LootTable ALWAYS_LOOT = new LootTable(new LootTable.Rules(1, 1, 0, 25, 1,
             List.of(new LootTable.MaterialDrop("ore_iron", 1, 2, 2))), List.of(LOOT_SWORD, CRAFT_ONLY), 0);
 
     private static WorldConfig config() {
@@ -311,5 +314,40 @@ class OverworldRunTest {
         new OverworldRun(config, world, hero, new Progression(10, 0, 0, Map.of()), activeKillQuest(), new Vault(),
                 NO_LOOT, new Random(1), 500, 500);
         assertEquals(base + config.levelBonus(10).getOrDefault(Stat.MAX_HP, 0.0), hero.maxHp(), 1e-9);
+    }
+
+    @Test
+    void quickPotionPicksTheSmallestPotionThatCoversMissingHealth() {
+        WorldConfig config = config();
+        Vault vault = new Vault();
+        vault.addToBag(OwnedItem.of("big", Rarity.COMMON));
+        vault.addToBag(OwnedItem.of("small", Rarity.COMMON));
+        WorldHero hero = hero(config, 0);
+        OverworldRun run = run(config, hero, List.of(), vault, activeKillQuest(), 500, 500);
+        hero.takeDamage(15);
+        assertEquals(OverworldRun.PotionResult.OK, run.quickPotion());
+        assertEquals(hero.maxHp(), hero.hp(), 1e-9);
+        assertEquals("big", vault.bag().get(0).itemId(), "bình nhỏ đủ bù 15 máu nên bình lớn được giữ lại");
+        assertTrue(run.drainEvents().stream().anyMatch(e -> e instanceof OverworldEvent.Hit h
+                && h.hit().kind() == WorldHit.Kind.HEAL));
+        assertTrue(run.consumeSaveRequest());
+    }
+
+    @Test
+    void potionUseIsRefusedWhenFullOnCooldownOrMissing() {
+        WorldConfig config = config();
+        Vault vault = new Vault();
+        vault.addToBag(OwnedItem.of("small", Rarity.COMMON));
+        vault.addToBag(OwnedItem.of("small", Rarity.COMMON));
+        WorldHero hero = hero(config, 0);
+        OverworldRun run = run(config, hero, List.of(), vault, activeKillQuest(), 500, 500);
+        assertEquals(OverworldRun.PotionResult.FULL_HP, run.quickPotion());
+        hero.takeDamage(60);
+        assertEquals(OverworldRun.PotionResult.OK, run.quickPotion());
+        assertEquals(OverworldRun.PotionResult.COOLDOWN, run.quickPotion());
+        run.update(OverworldRun.POTION_COOLDOWN + 0.1f, 0, 0, false);
+        assertEquals(OverworldRun.PotionResult.OK, run.usePotion(0));
+        assertEquals(OverworldRun.PotionResult.NO_POTION, run.quickPotion());
+        assertEquals(OverworldRun.PotionResult.NOT_A_POTION, run.usePotion(0));
     }
 }

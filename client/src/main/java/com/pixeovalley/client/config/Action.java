@@ -10,13 +10,15 @@ public enum Action {
     MOVE_RIGHT("Di chuyển phải", Input.Keys.D),
     /** Tạm dừng khi chơi; quay lại khi đang ở menu. */
     PAUSE("Tạm dừng / quay lại", Input.Keys.ESCAPE),
-    POTION_1("Bình thuốc 1", Input.Keys.NUM_4),
-    POTION_2("Bình thuốc 2", Input.Keys.NUM_5),
-    POTION_3("Bình thuốc 3", Input.Keys.NUM_6),
-    CHOICE_1("Lựa chọn 1", Input.Keys.NUM_1),
-    CHOICE_2("Lựa chọn 2", Input.Keys.NUM_2),
-    CHOICE_3("Lựa chọn 3", Input.Keys.NUM_3),
-    FORGE("Mở cái đe", Input.Keys.C),
+    SKILL_1("Kỹ năng 1", Input.Keys.NUM_1),
+    SKILL_2("Kỹ năng 2", Input.Keys.NUM_2),
+    SKILL_3("Kỹ năng 3", Input.Keys.NUM_3),
+    SKILL_4("Kỹ năng 4", Input.Keys.NUM_4),
+    SKILL_5("Kỹ năng 5", Input.Keys.NUM_5),
+    SKILL_6("Kỹ năng 6", Input.Keys.NUM_6),
+    /** Uống bình máu hợp nhất trong túi. */
+    POTION("Uống bình máu", Input.Keys.Q),
+    FORGE("Mở lò rèn", Input.Keys.C),
     MAP("Bản đồ", Input.Keys.TAB),
     CONFIRM("Xác nhận", Input.Keys.ENTER);
 

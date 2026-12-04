@@ -1,6 +1,7 @@
 {
   "materialChance": 0.35,
   "equipmentChance": 0.05,
+  "potionChance": 0.12,
   "expPerChanceStep": 25,
   "maxChanceMultiplier": 3,
   "materials": [

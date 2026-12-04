@@ -16,6 +16,12 @@ import java.util.Random;
  */
 public final class OverworldRun {
 
+    /** Thời gian chờ giữa hai lần uống bình máu (giây). */
+    public static final float POTION_COOLDOWN = 1.5f;
+
+    /** Kết quả uống bình máu. */
+    public enum PotionResult { OK, NO_POTION, FULL_HP, COOLDOWN, NOT_A_POTION }
+
     /** Khoảng cách tối đa (pixel bản đồ) để nói chuyện với NPC. */
     public static final float NPC_TALK_RANGE = 96;
 
@@ -46,6 +52,7 @@ public final class OverworldRun {
     /** Đã báo vùng hiện tại cho nhiệm vụ chưa; false khi vừa tạo hoặc vừa hồi sinh sang chỗ mới. */
     private boolean zoneReported;
     private boolean saveRequested;
+    private float potionCooldown;
 
     /** Dữ liệu cố định của thế giới chính: bản đồ, quái đặt sẵn, vùng và NPC. */
     public record World(float width, float height, LandCheck land, List<WorldMonster> monsters, List<ZoneDef> zones,
@@ -92,6 +99,7 @@ public final class OverworldRun {
      * @param locked true khi đang mở bảng hoặc hộp thoại: hero đứng yên nhưng thế giới vẫn chạy
      */
     public void update(float dt, float moveX, float moveY, boolean locked) {
+        potionCooldown = Math.max(0f, potionCooldown - dt);
         if (locked) {
             moving = false;
         } else {
@@ -113,6 +121,56 @@ public final class OverworldRun {
     /** Dùng kỹ năng ô {@code slot} (0-5). */
     public WorldCombat.Cast castSkill(int slot) {
         return resolve(combat.skill(slot, progression, monsters, x, y), skills().get(slot).id());
+    }
+
+    /**
+     * Uống bình máu hợp nhất trong túi: bình nhỏ nhất đủ bù lượng máu đang thiếu, không có thì bình lớn nhất.
+     */
+    public PotionResult quickPotion() {
+        double missing = hero.maxHp() - hero.hp();
+        int enough = -1;
+        int largest = -1;
+        List<OwnedItem> bag = vault.bag();
+        for (int i = 0; i < bag.size(); i++) {
+            double heal = potionHeal(bag.get(i));
+            if (heal <= 0) {
+                continue;
+            }
+            if (heal >= missing && (enough < 0 || heal < potionHeal(bag.get(enough)))) {
+                enough = i;
+            }
+            if (largest < 0 || heal > potionHeal(bag.get(largest))) {
+                largest = i;
+            }
+        }
+        int pick = enough >= 0 ? enough : largest;
+        return pick < 0 ? PotionResult.NO_POTION : usePotion(pick);
+    }
+
+    /** Lượng máu bình hồi, hoặc 0 nếu món đó không phải bình máu. */
+    private double potionHeal(OwnedItem item) {
+        ItemDef def = loot.item(item.itemId());
+        return def != null && def.isConsumable() ? def.heal() : 0;
+    }
+
+    /** Uống bình máu ở vị trí {@code bagIndex} trong túi. */
+    public PotionResult usePotion(int bagIndex) {
+        ItemDef def = vault.bagItem(bagIndex).map(o -> loot.item(o.itemId())).orElse(null);
+        if (def == null || !def.isConsumable() || def.heal() <= 0) {
+            return PotionResult.NOT_A_POTION;
+        }
+        if (potionCooldown > 0f) {
+            return PotionResult.COOLDOWN;
+        }
+        if (hero.isDead() || hero.hp() >= hero.maxHp()) {
+            return PotionResult.FULL_HP;
+        }
+        vault.removeBagItem(bagIndex);
+        double healed = hero.heal(def.heal());
+        potionCooldown = POTION_COOLDOWN;
+        events.add(new OverworldEvent.Hit(new WorldHit(x, y, healed, WorldHit.Kind.HEAL, WorldHit.Target.HERO)));
+        saveRequested = true;
+        return PotionResult.OK;
     }
 
     /** Học hoặc nâng một cấp kỹ năng {@code skillId} bằng điểm kỹ năng. */
@@ -356,7 +414,7 @@ public final class OverworldRun {
         saveRequested = true;
     }
 
-    /** Tung đồ rơi: nguyên liệu vào kho, trang bị vào túi; túi đầy thì bán ngay lấy vàng. */
+    /** Tung đồ rơi: nguyên liệu vào kho, trang bị và bình máu vào túi; túi đầy thì bán ngay lấy vàng. */
     private void dropLoot(WorldMonster m) {
         LootTable.Drop drop = loot.roll(m.def(), random);
         if (drop.isEmpty()) {
@@ -365,7 +423,7 @@ public final class OverworldRun {
         vault.addMaterials(drop.materials());
         List<OwnedItem> kept = new ArrayList<>();
         int sold = 0;
-        for (OwnedItem item : drop.equipment()) {
+        for (OwnedItem item : drop.items()) {
             if (vault.bagHasRoom()) {
                 vault.addToBag(item);
                 kept.add(item);

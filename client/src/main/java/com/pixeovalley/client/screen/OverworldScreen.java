@@ -378,7 +378,7 @@ public final class OverworldScreen extends ScreenAdapter {
         if (mapOpen) {
             // Bản đồ lớn: ESC hoặc nút đóng để thoát; kéo chuột để di chuyển; bấm icon NPC để xem thông tin.
             // Nhân vật đứng yên trong lúc mở bản đồ.
-            if (c.cancel || c.pause) {
+            if (c.cancel || c.pause || c.map) {
                 closeFullMap();
             } else if (npcInfo.isOpen()) {
                 npcInfo.update(c, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -421,7 +421,17 @@ public final class OverworldScreen extends ScreenAdapter {
                 ctx.saveVault();
                 run.setEquipment(loadoutItems());
             }
+            int use = bagPanel.takeUseRequest();
+            if (use >= 0) {
+                bagPanel.showNotice(potionMessage(run.usePotion(use)));
+            }
             panelOpen = true;
+        } else if (c.forge) {
+            forgePanel.open();
+            panelOpen = true;
+        } else if (c.map && ctx.store.settings().minimap()) {
+            openFullMap();
+            return;
         } else if (c.pause || c.cancel) {
             // Quay về menu chính. setScreen() gọi hide() ngay, nên không vẽ thêm trong khung này.
             game.setScreen(new MenuScreen(game, ctx));
@@ -543,12 +553,28 @@ public final class OverworldScreen extends ScreenAdapter {
         reportCast(cast, skills.get(slot).name());
     }
 
+    /** Phím kỹ năng 1-6 (đổi được trong Cài đặt) và phím uống bình máu. */
     private void handleSkillKeys() {
+        Controls c = ctx.controls;
         for (int i = 0; i < WorldConfig.SKILL_SLOTS; i++) {
-            if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.NUM_1 + i)) {
+            if (c.skill[i]) {
                 castSkill(i);
             }
         }
+        if (c.potion) {
+            showNotice(potionMessage(run.quickPotion()));
+        }
+    }
+
+    /** Thông báo cho kết quả uống bình máu. */
+    private static String potionMessage(OverworldRun.PotionResult result) {
+        return switch (result) {
+            case OK -> "Đã uống bình máu.";
+            case NO_POTION -> "Không có bình máu trong túi.";
+            case FULL_HP -> "Máu đang đầy.";
+            case COOLDOWN -> "Chờ một chút rồi uống tiếp.";
+            case NOT_A_POTION -> "Vật phẩm này không uống được.";
+        };
     }
 
     /** Xử lý click trong HUD chiến đấu. Trả về true nếu click trúng một nút. */
@@ -698,7 +724,7 @@ public final class OverworldScreen extends ScreenAdapter {
             effects.text(m.x(), y, "+" + e.getValue() + " " + (def == null ? e.getKey() : def.name()), LOOT_TEXT);
             y += 16;
         }
-        for (OwnedItem item : loot.equipment()) {
+        for (OwnedItem item : loot.items()) {
             ItemDef def = itemDef(item.itemId());
             effects.text(m.x(), y, def == null ? item.itemId() : def.name(), ForgePanel.rarityColor(item.rarity()));
             y += 16;
@@ -1098,7 +1124,7 @@ public final class OverworldScreen extends ScreenAdapter {
         batch.setProjectionMatrix(hudCamera.combined);
         batch.begin();
         font.setColor(Color.WHITE);
-        font.draw(batch, "THẾ GIỚI  ·  WASD / mũi tên di chuyển  ·  ESC về menu",
+        font.draw(batch, "WASD di chuyển  ·  1-6 kỹ năng  ·  Q bình máu  ·  C lò rèn  ·  TAB bản đồ  ·  ESC menu",
                 0, hudCamera.viewportHeight - 16, hudCamera.viewportWidth, Align.center, false);
         batch.end();
     }

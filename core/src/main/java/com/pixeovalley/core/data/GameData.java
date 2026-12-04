@@ -132,7 +132,8 @@ public record GameData(
                     m.getInt("max", 1)));
         }
         return new LootTable.Rules(json.getDouble("materialChance", 0), json.getDouble("equipmentChance", 0),
-                json.getDouble("expPerChanceStep", 25), json.getDouble("maxChanceMultiplier", 1), materials);
+                json.getDouble("potionChance", 0), json.getDouble("expPerChanceStep", 25),
+                json.getDouble("maxChanceMultiplier", 1), materials);
     }
 
     private static Forge.Config parseForge(JsonNode json) {
