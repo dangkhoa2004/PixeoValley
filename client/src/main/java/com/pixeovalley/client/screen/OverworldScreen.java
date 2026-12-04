@@ -2,14 +2,10 @@ package com.pixeovalley.client.screen;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Cursor;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -62,16 +58,16 @@ import com.pixeovalley.client.input.Controls;
 import com.pixeovalley.client.render.WorldEffects;
 import com.pixeovalley.client.render.lighting.LightRenderer;
 import com.pixeovalley.client.render.lighting.LightingConfig;
-import com.pixeovalley.client.render.lighting.SoftCircle;
 import com.pixeovalley.client.ui.Painter;
 import com.pixeovalley.client.ui.hud.ZoneHud;
 import com.pixeovalley.client.ui.panel.BagPanel;
 import com.pixeovalley.client.ui.panel.CharacterPanel;
 import com.pixeovalley.client.ui.panel.ForgePanel;
-import com.pixeovalley.client.ui.panel.NpcInfoPanel;
-import com.pixeovalley.client.ui.widget.CloseButton;
 import com.pixeovalley.client.ui.widget.DialogBox;
+import com.pixeovalley.client.world.LiveMinimap;
 import com.pixeovalley.client.world.WorldEntities;
+import com.pixeovalley.client.world.WorldEntityRenderer;
+import com.pixeovalley.client.world.WorldMapView;
 import com.pixeovalley.client.world.WorldGround;
 
 /**
@@ -91,28 +87,8 @@ public final class OverworldScreen extends ScreenAdapter {
     /** Sprite nhân vật: phóng to 2 lần, nhân với UNIT để giữ tỉ lệ so với ô. */
     private static final float SPRITE_SCALE = 2f * UNIT;
     private static final float MAX_FRAME_SECONDS = 1f / 30f;
-    /** Chiều rộng minimap trên màn hình (pixel); chiều cao theo tỉ lệ bản đồ. */
-    private static final float MINIMAP_W = 300;
-    private static final float MINIMAP_MARGIN = 16;
-    /** Số ô tile minimap hiển thị theo chiều ngang, quanh nhân vật (không vẽ cả bản đồ). */
-    private static final float MINIMAP_VIEW_TILES = 40;
-    /** Bản tổng quan bản đồ lớn được vẽ sẵn ở 1/OVERVIEW_DIV kích thước TMX (1 pixel cho 8 pixel bản đồ). */
-    private static final int OVERVIEW_DIV = 8;
-    /**
-     * Dưới mức này (pixel màn hình cho mỗi pixel bản đồ) thì bản đồ lớn vẽ từ bản tổng quan cho mượt; từ mức này
-     * trở lên thì vẽ TMX trực tiếp để sắc nét, khi đó số tile hiện trên màn hình đã ít.
-     */
-    private static final float OVERVIEW_MAX_PPU = 0.3f;
-    /** Mức zoom của bản đồ toàn màn hình: 1 là vừa khít và tràn viền, tối đa phóng to 8 lần. */
-    private static final float FULL_MIN_ZOOM = 1f;
-    private static final float FULL_MAX_ZOOM = 8f;
-    /** Mức zoom mở bản đồ: đủ gần để thấy tên và icon NPC. */
-    private static final float FULL_DEFAULT_ZOOM = 2.5f;
-    private static final float NPC_HEAD_W = 40;
     /** Sprite cho NPC không khai báo trường {@code sprite} trong npcs.json. */
     private static final String DEFAULT_NPC_SPRITE = "characters/heros/Wizard.aseprite";
-    /** Chiều cao thanh tiêu đề trên cùng của bản đồ toàn màn hình. */
-    private static final float FULL_BAR = 30;
     /** Nút chức năng ở góc dưới phải: ô vuông, icon trong assets/ui. */
     private static final float BUTTON_SIZE = 56;
     private static final float BUTTON_ICON = 40;
@@ -125,7 +101,6 @@ public final class OverworldScreen extends ScreenAdapter {
     /** Các nút xếp hàng dưới phải; Cài đặt nằm riêng dưới minimap. */
     private static final HudButton[] BOTTOM_ROW = {HudButton.HERO, HudButton.FORGE, HudButton.BAG};
     /** Màu dùng lại mỗi khung hình hoặc mỗi sự kiện (không tạo Color mới trong vòng lặp vẽ). */
-    private static final Color HIT_FLASH = new Color(1f, 0.45f, 0.45f, 1f);
     private static final Color CAST_RING = new Color(0.45f, 0.85f, 1f, 1f);
     private static final Color EXP_TEXT = new Color(0.8f, 0.6f, 1f, 1f);
     private static final Color GOLD_TEXT = new Color(1f, 0.85f, 0.3f, 1f);
@@ -154,41 +129,20 @@ public final class OverworldScreen extends ScreenAdapter {
     private final int tilesW;
     private final int tilesH;
     private final int tileSize;
-    private final float minimapW;
-    private final float minimapH;
-    /** Minimap quanh nhân vật: camera riêng, vẽ lại mỗi khung hình vào FrameBuffer nhỏ. */
-    private final OrthographicCamera liveCamera;
-    private final FrameBuffer liveBuffer;
-    private final TextureRegion liveRegion;
-    /** Camera của bản đồ toàn màn hình: vẽ trực tiếp từ TMX ở độ phân giải màn hình để không mờ khi zoom. */
-    private final OrthographicCamera fullCamera = new OrthographicCamera();
-    /** Bản tổng quan bản đồ, vẽ một lần khi mở bản đồ lớn lần đầu (xem {@link #ensureOverview()}). */
-    private FrameBuffer overviewBuffer;
-    private TextureRegion overviewRegion;
     private final ShapeRenderer shapes = new ShapeRenderer();
+    /** Minimap quanh nhân vật, bản đồ toàn màn hình, và bộ vẽ các vật đứng trên bản đồ. */
+    private final LiveMinimap minimap;
+    private final WorldMapView worldMap;
+    private final WorldEntityRenderer entities;
     /** Ánh sáng ngày đêm; null nếu máy không biên dịch được shader (khi đó vẽ như ban ngày). */
     private final LightRenderer lights;
     private final float[] ambient = new float[3];
     private final Map<String, ItemDef> itemDefs = new HashMap<>();
-    /** Loại vật trong khóa sắp xếp chiều sâu, và lề quanh khung nhìn để vật lớn ở mép vẫn được vẽ. */
-    private static final int KIND_HERO = 0;
-    private static final int KIND_NPC = 1;
-    private static final int KIND_MONSTER = 2;
-    private static final int KIND_LIGHT = 3;
-    private static final float ENTITY_MARGIN = 96;
-    /** Khóa sắp xếp chiều sâu của khung hình hiện tại, dùng lại giữa các khung để không cấp phát. */
-    private long[] depthKeys = new long[128];
-    private int depthCount;
     /** Âm thanh đòn đánh và kỹ năng. */
     private final SfxPlayer sfx;
     /** Đèn đặt sẵn trên bản đồ (lớp Lights trong Tiled) có loại đèn hợp lệ, và ảnh của từng loại đèn. */
     private final List<WorldEntities.PlacedLight> placedLights = new ArrayList<>();
     private final Map<String, TextureRegion> lightSprites = new HashMap<>();
-    /** Ảnh tròn mềm cho bóng dưới chân hero, NPC và quái. */
-    private final Texture shadowTexture = SoftCircle.create(64);
-    /** Vị trí camera minimap lần vẽ trước; minimap chỉ vẽ lại khi camera dịch chuyển. */
-    private float liveDrawnX = Float.NaN;
-    private float liveDrawnY = Float.NaN;
     /** Phút trong game của dòng tọa độ đã dựng, để chỉ dựng lại chuỗi khi cần. */
     private int locationMinute = -1;
 
@@ -196,22 +150,6 @@ public final class OverworldScreen extends ScreenAdapter {
     private final OverworldRun run;
     private float stateTime;
     private boolean released;
-    /** Bản đồ toàn màn hình đang mở (bấm minimap để mở, chuột hoặc ESC để đóng). */
-    private boolean mapOpen;
-    /** Mức zoom hiện tại của bản đồ toàn màn hình và tâm đang nhìn (pixel bản đồ). */
-    private float fullZoom = FULL_MIN_ZOOM;
-    /** Trạng thái kéo chuột trên bản đồ lớn: phân biệt bấm (mở thẻ NPC) với kéo (di chuyển bản đồ). */
-    private boolean fullPressed;
-    private boolean fullMoved;
-    private float fullPressX;
-    private float fullPressY;
-    private float fullLastX;
-    private float fullLastY;
-    private boolean fullCursorHand;
-    /** Icon đầu NPC trên bản đồ lớn, cache theo sprite (nhiều NPC dùng chung một sprite). */
-    private final Map<AnimatedSprite, TextureRegion> npcHeads = new HashMap<>();
-    private float fullCx;
-    private float fullCy;
     /** Thông báo ngắn ở trên các nút (ví dụ tính năng chưa có), tự ẩn sau vài giây. */
     private String notice = "";
     private float noticeTime;
@@ -223,9 +161,7 @@ public final class OverworldScreen extends ScreenAdapter {
     private final List<WorldSkill> skills;
     private final CharacterPanel characterPanel;
     private final BagPanel bagPanel;
-    private final NpcInfoPanel npcInfo;
     private final TextureRegion closeIcon;
-    private final CloseButton fullClose;
     private final WorldEffects effects = new WorldEffects();
     /** Ảnh đạn và sprite Idle theo id loại quái. */
     private final Map<String, TextureRegion> projectileTextures = new HashMap<>();
@@ -271,11 +207,9 @@ public final class OverworldScreen extends ScreenAdapter {
         }
         this.painter = new Painter(ctx.assets);
         this.closeIcon = ctx.assets.image("ui/close.png");
-        this.fullClose = new CloseButton(closeIcon);
         this.dialog = new DialogBox(closeIcon);
         this.characterPanel = new CharacterPanel(ctx.assets, closeIcon);
         this.bagPanel = new BagPanel(ctx.assets, ctx.data, closeIcon);
-        this.npcInfo = new NpcInfoPanel(closeIcon);
         this.forgePanel = new ForgePanel(ctx.assets, ctx.data, closeIcon);
         Map<String, MonsterDef> monsterDefs = new HashMap<>();
         for (MonsterDef def : ctx.data.monsters()) {
@@ -331,18 +265,6 @@ public final class OverworldScreen extends ScreenAdapter {
         this.tilesW = tilesW;
         this.tilesH = tilesH;
         this.tileSize = tileSize;
-        this.minimapW = MINIMAP_W;
-        this.minimapH = MINIMAP_W * mapHeight / mapWidth;
-        float viewW = MINIMAP_VIEW_TILES * tileSize;
-        this.liveCamera = new OrthographicCamera(viewW, viewW * minimapH / minimapW);
-        // Buffer có đúng số pixel của khung nhìn (1 pixel bản đồ = 1 pixel buffer), nên tile không bị lấy mẫu lệch
-        // và không có vạch kẻ ở ranh giới tile; minimap chỉ co lại khi vẽ ra màn hình.
-        this.liveBuffer = new FrameBuffer(Pixmap.Format.RGBA8888, Math.round(viewW),
-                Math.round(viewW * minimapH / minimapW), false);
-        this.liveRegion = new TextureRegion(liveBuffer.getColorBufferTexture());
-        // FrameBuffer lưu ảnh lật dọc so với cách libGDX vẽ, nên phải lật lại khi hiển thị.
-        liveRegion.flip(false, true);
-        liveBuffer.getColorBufferTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         this.lights = createLights(ctx.lighting);
         this.sfx = new SfxPlayer(ctx.assets, ctx.store);
         for (WorldEntities.PlacedLight placed : WorldEntities.lights(map)) {
@@ -356,6 +278,11 @@ public final class OverworldScreen extends ScreenAdapter {
                 lightSprites.put(placed.type(), ctx.assets.pixelImage(type.sprite()));
             }
         }
+        this.minimap = new LiveMinimap(mapRenderer, mapWidth, mapHeight, tileSize);
+        this.worldMap = new WorldMapView(mapRenderer, batch, shapes, font, painter, closeIcon, npcs, ctx.data.quests(),
+                this::npcSprite, mapWidth, mapHeight, tileSize, tilesH);
+        this.entities = new WorldEntityRenderer(batch, shapes, camera, viewport, run, npcs, this::npcSprite, sprite,
+                monsterSprites, projectileTextures, placedLights, lightSprites, ctx.lighting, SPRITE_SCALE);
     }
 
     /** Tạo bộ vẽ ánh sáng; shader lỗi trên máy này thì ghi log và chơi không có ánh sáng thay vì dừng game. */
@@ -386,23 +313,10 @@ public final class OverworldScreen extends ScreenAdapter {
         viewport.apply();
         ctx.controls.poll();
         Controls c = ctx.controls;
-        if (mapOpen) {
-            // Bản đồ lớn: ESC hoặc nút đóng để thoát; kéo chuột để di chuyển; bấm icon NPC để xem thông tin.
-            // Nhân vật đứng yên trong lúc mở bản đồ.
-            if (c.cancel || c.pause || c.map) {
-                closeFullMap();
-            } else if (npcInfo.isOpen()) {
-                npcInfo.update(c, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-            } else {
-                handleFullMapMouse(c);
-                updateFullMap(c);
-            }
-            ScreenUtils.clear(0.02f, 0.02f, 0.03f, 1f);
-            drawFullMap();
-            if (npcInfo.isOpen()) {
-                painter.setProjection(hudCamera.combined);
-                npcInfo.draw(painter, hudCamera.viewportWidth, hudCamera.viewportHeight);
-            }
+        if (worldMap.isOpen()) {
+            // Bản đồ lớn: nhân vật đứng yên; ESC, phím bản đồ hoặc nút đóng để thoát.
+            worldMap.update(c);
+            worldMap.draw(run.heroX(), run.heroY(), location, hudCamera);
             return;
         }
         noticeTime = Math.max(0f, noticeTime - dt);
@@ -441,7 +355,7 @@ public final class OverworldScreen extends ScreenAdapter {
             forgePanel.open();
             panelOpen = true;
         } else if (c.map && ctx.store.settings().minimap()) {
-            openFullMap();
+            worldMap.open(run.heroX(), run.heroY());
             return;
         } else if (c.pause || c.cancel) {
             // Quay về menu chính. setScreen() gọi hide() ngay, nên không vẽ thêm trong khung này.
@@ -455,8 +369,9 @@ public final class OverworldScreen extends ScreenAdapter {
                 // Đã chuyển sang màn hình khác: render() phải dừng ngay.
                 return;
             }
-            if (button == null && ctx.store.settings().minimap() && minimapContains(mx, my)) {
-                openFullMap();
+            if (button == null && ctx.store.settings().minimap()
+                    && minimap.contains(mx, my, Gdx.graphics.getHeight())) {
+                worldMap.open(run.heroX(), run.heroY());
             } else if (button == null && !run.isPeaceful() && handleCombatClick(mx, my)) {
                 // Đã xử lý nút chiến đấu: đánh, kỹ năng hoặc bật/tắt tự động.
             } else if (button == null) {
@@ -485,7 +400,7 @@ public final class OverworldScreen extends ScreenAdapter {
         followHero();
         boolean showMinimap = ctx.store.settings().minimap();
         if (showMinimap) {
-            renderLiveMinimap();
+            minimap.render(run.heroX(), run.heroY());
         }
         updateLocation();
 
@@ -498,9 +413,9 @@ public final class OverworldScreen extends ScreenAdapter {
         camera.update();
         mapRenderer.setView(camera);
         mapRenderer.render();
-        drawShadows();
-        drawStandingEntities();
-        drawProjectilesAndHealthBars();
+        entities.drawShadows(ctx.day.sunSide());
+        entities.drawEntities(stateTime);
+        entities.drawProjectilesAndHealthBars();
         drawEffectRings();
         if (lit) {
             lights.endScene();
@@ -508,7 +423,7 @@ public final class OverworldScreen extends ScreenAdapter {
         }
         drawHint();
         if (showMinimap) {
-            drawMinimap();
+            minimap.draw(batch, shapes, font, hudCamera, run.heroX(), run.heroY(), location);
         }
         drawButtons();
         drawWorldLabels();
@@ -743,135 +658,6 @@ public final class OverworldScreen extends ScreenAdapter {
         }
     }
 
-    /**
-     * Vẽ hero, NPC, quái và đèn đặt sẵn trong một lượt, theo chiều sâu: vật đứng xa hơn (chân cao hơn trên màn hình)
-     * vẽ trước, vật gần vẽ sau, nên ai đứng trước thì che người đứng sau. Chỉ vẽ vật trong khung nhìn.
-     */
-    private void drawStandingEntities() {
-        depthCount = 0;
-        addDepth(run.heroY(), KIND_HERO, 0);
-        for (int i = 0; i < npcs.size(); i++) {
-            NpcDef n = npcs.get(i);
-            if (inView(n.x(), n.y(), ENTITY_MARGIN)) {
-                addDepth(n.y(), KIND_NPC, i);
-            }
-        }
-        List<WorldMonster> monsters = run.monsters();
-        for (int i = 0; i < monsters.size(); i++) {
-            WorldMonster m = monsters.get(i);
-            if (m.isAlive() && monsterSprites.containsKey(m.def().id()) && inView(m.x(), m.y(), ENTITY_MARGIN)) {
-                addDepth(m.y(), KIND_MONSTER, i);
-            }
-        }
-        for (int i = 0; i < placedLights.size(); i++) {
-            WorldEntities.PlacedLight p = placedLights.get(i);
-            if (lightSprites.containsKey(p.type()) && inView(p.x(), p.y(), ENTITY_MARGIN)) {
-                addDepth(p.y(), KIND_LIGHT, i);
-            }
-        }
-        Arrays.sort(depthKeys, 0, depthCount);
-
-        batch.setProjectionMatrix(camera.combined);
-        batch.begin();
-        for (int k = 0; k < depthCount; k++) {
-            long key = depthKeys[k];
-            int kind = (int) ((key >>> 24) & 0xFF);
-            int index = (int) (key & 0xFFFFFF);
-            switch (kind) {
-                case KIND_HERO -> drawHeroSprite();
-                case KIND_NPC -> drawNpcSprite(npcs.get(index));
-                case KIND_MONSTER -> drawMonsterSprite(monsters.get(index));
-                default -> drawLightSprite(placedLights.get(index));
-            }
-        }
-        batch.setColor(Color.WHITE);
-        batch.end();
-    }
-
-    /**
-     * Thêm một vật cần vẽ: khóa sắp xếp gồm chiều sâu (chân cao hơn thì nhỏ hơn, vẽ trước), loại và chỉ số.
-     * Tọa độ y không âm nên bit float tăng theo giá trị.
-     */
-    private void addDepth(float y, int kind, int index) {
-        if (depthCount == depthKeys.length) {
-            depthKeys = Arrays.copyOf(depthKeys, depthKeys.length * 2);
-        }
-        long depth = Integer.MAX_VALUE - Float.floatToIntBits(Math.max(0f, y));
-        depthKeys[depthCount++] = (depth << 32) | ((long) kind << 24) | index;
-    }
-
-    private void drawHeroSprite() {
-        String anim = run.moving() && sprite.has("Walk") ? "Walk" : "Idle";
-        TextureRegion frame = sprite.animation(anim).getKeyFrame(stateTime);
-        float w = frame.getRegionWidth() * SPRITE_SCALE;
-        float h = frame.getRegionHeight() * SPRITE_SCALE;
-        float left = run.heroX() - sprite.feetX() * SPRITE_SCALE;
-        float bottom = run.heroY() - sprite.feetY() * SPRITE_SCALE;
-        if (run.facingRight()) {
-            batch.draw(frame, left, bottom, w, h);
-        } else {
-            // Lật ngang quanh mép trái: vị trí x được cộng thêm w vì scaleX âm vẽ về phía trái.
-            batch.draw(frame, left + w, bottom, 0, 0, w, h, -1f, 1f, 0f);
-        }
-    }
-
-    private void drawNpcSprite(NpcDef n) {
-        AnimatedSprite s = npcSprite(n);
-        TextureRegion frame = npcFrame(s);
-        batch.draw(frame, n.x() - s.feetX() * SPRITE_SCALE, n.y() - s.feetY() * SPRITE_SCALE,
-                frame.getRegionWidth() * SPRITE_SCALE, frame.getRegionHeight() * SPRITE_SCALE);
-    }
-
-    /** Quái vừa bị đánh thì nháy đỏ. */
-    private void drawMonsterSprite(WorldMonster m) {
-        AnimatedSprite s = monsterSprites.get(m.def().id());
-        batch.setColor(m.flashLeft() > 0f ? HIT_FLASH : Color.WHITE);
-        TextureRegion frame = s.animation("Idle").getKeyFrame(stateTime);
-        batch.draw(frame, m.x() - s.feetX() * SPRITE_SCALE, m.y() - s.feetY() * SPRITE_SCALE,
-                frame.getRegionWidth() * SPRITE_SCALE, frame.getRegionHeight() * SPRITE_SCALE);
-        batch.setColor(Color.WHITE);
-    }
-
-    /** Đèn đặt sẵn (đèn lồng, đuốc): chân đèn đặt đúng vị trí. */
-    private void drawLightSprite(WorldEntities.PlacedLight p) {
-        float size = ctx.lighting.light(p.type()).spriteSize();
-        batch.draw(lightSprites.get(p.type()), p.x() - size / 2, p.y(), size, size);
-    }
-
-    /** Đạn đang bay (vẽ trên mọi vật đứng) và thanh máu của quái bị thương. */
-    private void drawProjectilesAndHealthBars() {
-        batch.setProjectionMatrix(camera.combined);
-        batch.begin();
-        for (WorldProjectile shot : run.projectiles()) {
-            TextureRegion tex = projectileTextures.get(shot.source());
-            if (tex == null) {
-                continue;
-            }
-            float w = tex.getRegionWidth() * SPRITE_SCALE;
-            float h = tex.getRegionHeight() * SPRITE_SCALE;
-            batch.draw(tex, shot.x() - w / 2, shot.y() - h / 2, w / 2, h / 2, w, h, 1f, 1f, shot.angleDegrees());
-        }
-        batch.end();
-
-        Gdx.gl.glEnable(GL20.GL_BLEND);
-        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-        shapes.setProjectionMatrix(camera.combined);
-        shapes.begin(ShapeRenderer.ShapeType.Filled);
-        for (WorldMonster m : run.monsters()) {
-            AnimatedSprite sprite = monsterSprites.get(m.def().id());
-            if (sprite == null || !m.isAlive() || m.hp() >= m.def().maxHp()) {
-                continue;
-            }
-            float top = m.y() + (sprite.frameHeight() - sprite.feetY()) * SPRITE_SCALE + 4;
-            float ratio = (float) (m.hp() / m.def().maxHp());
-            shapes.setColor(0f, 0f, 0f, 0.7f);
-            shapes.rect(m.x() - 13, top - 1, 26, 6);
-            shapes.setColor(0.8f, 0.15f, 0.15f, 1f);
-            shapes.rect(m.x() - 12, top, 24 * ratio, 4);
-        }
-        shapes.end();
-    }
-
     /** Vòng sáng khi đánh và dùng kỹ năng, vẽ trong thế giới (trước ánh sáng). */
     private void drawEffectRings() {
         if (effects.rings().isEmpty()) {
@@ -920,20 +706,20 @@ public final class OverworldScreen extends ScreenAdapter {
             for (int i = 0; i < placedLights.size(); i++) {
                 WorldEntities.PlacedLight p = placedLights.get(i);
                 LightingConfig.Light type = cfg.light(p.type());
-                if (inView(p.x(), p.y(), type.radius())) {
+                if (entities.inView(p.x(), p.y(), type.radius())) {
                     lights.light(p.x(), p.y() + type.spriteSize() * 0.6f, type, lamp, stateTime, 31f + i * 2.3f);
                 }
             }
             lights.light(run.heroX(), run.heroY() + 12, cfg.hero(), lamp, stateTime, 0f);
             for (int i = 0; i < npcs.size(); i++) {
                 NpcDef n = npcs.get(i);
-                if (inView(n.x(), n.y(), cfg.npc().radius())) {
+                if (entities.inView(n.x(), n.y(), cfg.npc().radius())) {
                     // Đèn lồng cầm bên cạnh, không đặt ngay trên người để sprite NPC không bị chói.
                     lights.light(n.x() + 14, n.y() + 22, cfg.npc(), lamp, stateTime, i * 1.7f);
                 }
             }
             for (WorldProjectile shot : run.projectiles()) {
-                if (inView(shot.x(), shot.y(), cfg.projectile().radius())) {
+                if (entities.inView(shot.x(), shot.y(), cfg.projectile().radius())) {
                     lights.light(shot.x(), shot.y(), cfg.projectile(), lamp, stateTime, 0f);
                 }
             }
@@ -944,42 +730,6 @@ public final class OverworldScreen extends ScreenAdapter {
         }
         lights.endLights();
         lights.composite();
-    }
-
-    /**
-     * Bóng mềm dưới chân hero, NPC và quái. Ban ngày bóng dài ra và lệch theo hướng mặt trời (sáng sớm đổ sang trái,
-     * chiều tà đổ sang phải); giữa trưa và ban đêm bóng tròn ngắn ngay dưới chân.
-     */
-    private void drawShadows() {
-        LightingConfig.Shadows cfg = ctx.lighting.shadows();
-        float side = ctx.day.sunSide();
-        float stretch = 1f + (cfg.length() - 1f) * Math.abs(side);
-        float w = 26f * stretch;
-        float h = 9f;
-        float shift = side * (w - 26f) * 0.5f;
-        batch.setProjectionMatrix(camera.combined);
-        batch.begin();
-        batch.setColor(0f, 0f, 0f, cfg.alpha());
-        batch.draw(shadowTexture, run.heroX() - w / 2 + shift, run.heroY() - h / 2, w, h);
-        for (NpcDef n : npcs) {
-            if (inView(n.x(), n.y(), w)) {
-                batch.draw(shadowTexture, n.x() - w / 2 + shift, n.y() - h / 2, w, h);
-            }
-        }
-        for (WorldMonster m : run.monsters()) {
-            if (m.isAlive() && inView(m.x(), m.y(), w)) {
-                batch.draw(shadowTexture, m.x() - w / 2 + shift, m.y() - h / 2, w, h);
-            }
-        }
-        batch.setColor(Color.WHITE);
-        batch.end();
-    }
-
-    /** Điểm (x, y) cộng bán kính {@code margin} có nằm trong khung nhìn của camera thế giới không. */
-    private boolean inView(float x, float y, float margin) {
-        float halfW = viewport.getWorldWidth() * camera.zoom / 2 + margin;
-        float halfH = viewport.getWorldHeight() * camera.zoom / 2 + margin;
-        return Math.abs(x - camera.position.x) <= halfW && Math.abs(y - camera.position.y) <= halfH;
     }
 
     /** Số khung hình mỗi giây ở góc dưới trái, khi bật "Hiện FPS" trong Cài đặt. */
@@ -1003,12 +753,6 @@ public final class OverworldScreen extends ScreenAdapter {
     /** Khung hình đứng yên hiện tại của một sprite NPC. */
     private TextureRegion npcFrame(AnimatedSprite sprite) {
         return sprite.animation("Idle").getKeyFrame(stateTime);
-    }
-
-    /** Icon đầu (nửa trên khung đứng yên đầu tiên) của NPC, dùng trên bản đồ lớn. */
-    private TextureRegion npcHead(NpcDef npc) {
-        AnimatedSprite s = npcSprite(npc);
-        return npcHeads.computeIfAbsent(s, sp -> sp.headOf(sp.animation("Idle").getKeyFrames()[0]));
     }
 
     /** Đổi vị trí điểm trong thế giới ra tọa độ màn hình (gốc dưới-trái, cùng hệ với HUD). */
@@ -1147,13 +891,12 @@ public final class OverworldScreen extends ScreenAdapter {
             mapRenderer.dispose();
             batch.dispose();
             characterPanel.dispose();
-            liveBuffer.dispose();
-            shadowTexture.dispose();
+            minimap.dispose();
+            worldMap.close();
+            worldMap.dispose();
+            entities.dispose();
             if (lights != null) {
                 lights.dispose();
-            }
-            if (overviewBuffer != null) {
-                overviewBuffer.dispose();
             }
             shapes.dispose();
             painter.dispose();
@@ -1179,69 +922,6 @@ public final class OverworldScreen extends ScreenAdapter {
         batch.end();
     }
 
-    /**
-     * Minimap quanh nhân vật: camera đặt tại nhân vật (kẹp trong biên bản đồ) rồi vẽ vào FrameBuffer nhỏ.
-     * Chỉ vẽ lại khi camera minimap dịch chuyển; đứng yên thì dùng lại ảnh cũ.
-     */
-    private void renderLiveMinimap() {
-        float halfW = liveCamera.viewportWidth / 2;
-        float halfH = liveCamera.viewportHeight / 2;
-        float cx = mapWidth <= liveCamera.viewportWidth ? mapWidth / 2 : clamp(run.heroX(), halfW, mapWidth - halfW);
-        float cy = mapHeight <= liveCamera.viewportHeight ? mapHeight / 2 : clamp(run.heroY(), halfH, mapHeight - halfH);
-        if (cx == liveDrawnX && cy == liveDrawnY) {
-            // Bản đồ không đổi: ảnh minimap trong FrameBuffer vẫn đúng, không cần vẽ lại 29 layer.
-            return;
-        }
-        liveDrawnX = cx;
-        liveDrawnY = cy;
-        liveCamera.position.set(cx, cy, 0);
-        liveCamera.update();
-        mapRenderer.setView(liveCamera);
-        liveBuffer.begin();
-        ScreenUtils.clear(0.05f, 0.04f, 0.07f, 1f);
-        mapRenderer.render();
-        liveBuffer.end();
-    }
-
-    /**
-     * Minimap ở góc trên trái, có tọa độ X, Y (theo ô tile) ngay bên dưới. Gốc Y ở góc trên bản đồ,
-     * giống cách Tiled hiển thị, nên khớp với số ô người làm map nhìn thấy.
-     */
-    private void drawMinimap() {
-        float x = MINIMAP_MARGIN;
-        float y = hudCamera.viewportHeight - MINIMAP_MARGIN - minimapH;
-
-        Gdx.gl.glEnable(GL20.GL_BLEND);
-        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-        shapes.setProjectionMatrix(hudCamera.combined);
-        shapes.begin(ShapeRenderer.ShapeType.Filled);
-        shapes.setColor(0f, 0f, 0f, 0.6f);
-        shapes.rect(x - 4, y - 4, minimapW + 8, minimapH + 8);
-        shapes.end();
-
-        batch.setProjectionMatrix(hudCamera.combined);
-        batch.begin();
-        batch.draw(liveRegion, x, y, minimapW, minimapH);
-        batch.end();
-
-        // Chấm nhân vật: vị trí tương đối so với tâm khung minimap (tâm là nhân vật, trừ khi kẹp ở mép bản đồ).
-        float heroDotX = x + minimapW / 2 + (run.heroX() - liveCamera.position.x) / liveCamera.viewportWidth * minimapW;
-        float heroDotY = y + minimapH / 2 + (run.heroY() - liveCamera.position.y) / liveCamera.viewportHeight * minimapH;
-        shapes.begin(ShapeRenderer.ShapeType.Filled);
-        shapes.setColor(1f, 0.85f, 0.3f, 1f);
-        shapes.circle(heroDotX, heroDotY, 3, 12);
-        shapes.end();
-        shapes.begin(ShapeRenderer.ShapeType.Line);
-        shapes.setColor(0.95f, 0.8f, 0.35f, 1f);
-        shapes.rect(x, y, minimapW, minimapH);
-        shapes.end();
-
-        batch.begin();
-        font.setColor(Color.WHITE);
-        font.draw(batch, location, x, y - 6, minimapW, Align.left, false);
-        batch.end();
-    }
-
     /** Nút chức năng: icon có sẵn trong assets/ui và nhãn hiện khi rê chuột. */
     private enum HudButton {
         SETTINGS("setting", "Cài đặt"),
@@ -1264,7 +944,7 @@ public final class OverworldScreen extends ScreenAdapter {
      */
     private float[] buttonRect(HudButton b, float screenW, float screenH) {
         if (b == HudButton.SETTINGS) {
-            float minimapBottom = screenH - MINIMAP_MARGIN - minimapH;
+            float minimapBottom = minimap.bottom(screenH);
             return new float[] {0, minimapBottom - SETTINGS_GAP - SETTINGS_SIZE, SETTINGS_SIZE, SETTINGS_SIZE};
         }
         int n = BOTTOM_ROW.length;
@@ -1339,231 +1019,6 @@ public final class OverworldScreen extends ScreenAdapter {
         }
         font.setColor(Color.WHITE);
         batch.end();
-    }
-
-    /** Vùng minimap trên màn hình (gốc dưới-trái), dùng để nhận chuột. */
-    private boolean minimapContains(float mx, float my) {
-        float x = MINIMAP_MARGIN;
-        float y = Gdx.graphics.getHeight() - MINIMAP_MARGIN - minimapH;
-        return mx >= x && mx <= x + minimapW && my >= y && my <= y + minimapH;
-    }
-
-    /** Mở bản đồ toàn màn hình ở mức vừa khít, căn tâm vào nhân vật. */
-    private void openFullMap() {
-        mapOpen = true;
-        fullZoom = FULL_DEFAULT_ZOOM;
-        fullCx = run.heroX();
-        fullCy = run.heroY();
-    }
-
-    /**
-     * Cuộn chuột để phóng to/thu nhỏ quanh con trỏ: điểm bản đồ dưới con trỏ được giữ nguyên vị trí.
-     * Sau đó kẹp tâm để khung nhìn không lộ ra ngoài bản đồ (mức vừa khít luôn kín màn hình).
-     */
-    private void updateFullMap(Controls c) {
-        float screenW = Gdx.graphics.getWidth();
-        float screenH = Gdx.graphics.getHeight();
-        if (c.wheelSteps != 0) {
-            float oldPpu = fullPixelsPerUnit(screenW, screenH);
-            float dx = Controls.mouseX() - screenW / 2;
-            float dy = Controls.mouseY(screenH) - screenH / 2;
-            float pointX = fullCx + dx / oldPpu;
-            float pointY = fullCy + dy / oldPpu;
-            // Cuộn lên thu nhỏ, cuộn xuống phóng to (đảo chiều so với trước theo yêu cầu).
-            fullZoom = clamp(fullZoom * (float) Math.pow(1.25, -c.wheelSteps), FULL_MIN_ZOOM, FULL_MAX_ZOOM);
-            float newPpu = fullPixelsPerUnit(screenW, screenH);
-            fullCx = pointX - dx / newPpu;
-            fullCy = pointY - dy / newPpu;
-        }
-        float ppu = fullPixelsPerUnit(screenW, screenH);
-        float visW = screenW / ppu;
-        float visH = screenH / ppu;
-        fullCx = visW >= mapWidth ? mapWidth / 2 : clamp(fullCx, visW / 2, mapWidth - visW / 2);
-        fullCy = visH >= mapHeight ? mapHeight / 2 : clamp(fullCy, visH / 2, mapHeight - visH / 2);
-    }
-
-    /** Số pixel màn hình cho mỗi pixel bản đồ ở mức zoom hiện tại; mức 1 vừa khít màn hình, tràn viền. */
-    private float fullPixelsPerUnit(float screenW, float screenH) {
-        return Math.max(screenW / mapWidth, screenH / mapHeight) * fullZoom;
-    }
-
-    /**
-     * Vẽ bản đồ toàn màn hình trực tiếp từ TMX, tràn viền và sắc nét ở mọi mức zoom. Chấm vàng là nhân vật,
-     * thanh trên cùng ghi tọa độ X, Y và hướng dẫn thao tác.
-     */
-    private void drawFullMap() {
-        float screenW = Gdx.graphics.getWidth();
-        float screenH = Gdx.graphics.getHeight();
-        float ppu = fullPixelsPerUnit(screenW, screenH);
-        fullCamera.setToOrtho(false, screenW / ppu, screenH / ppu);
-        fullCamera.position.set(fullCx, fullCy, 0);
-        fullCamera.update();
-        if (ppu < OVERVIEW_MAX_PPU) {
-            ensureOverview();
-            batch.setProjectionMatrix(fullCamera.combined);
-            batch.begin();
-            batch.draw(overviewRegion, 0, 0, mapWidth, mapHeight);
-            batch.end();
-        } else {
-            mapRenderer.setView(fullCamera);
-            mapRenderer.render();
-        }
-
-        float dotX = screenW / 2 + (float) (run.heroX() - fullCx) * ppu;
-        float dotY = screenH / 2 + (float) (run.heroY() - fullCy) * ppu;
-        Gdx.gl.glEnable(GL20.GL_BLEND);
-        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-        shapes.setProjectionMatrix(hudCamera.combined);
-        shapes.begin(ShapeRenderer.ShapeType.Filled);
-        shapes.setColor(0f, 0f, 0f, 0.55f);
-        shapes.rect(0, screenH - FULL_BAR, screenW, FULL_BAR);
-        shapes.setColor(1f, 0.85f, 0.3f, 1f);
-        shapes.circle(dotX, dotY, 6, 16);
-        shapes.end();
-
-        batch.setProjectionMatrix(hudCamera.combined);
-        batch.begin();
-        drawFullMapNpcs(screenW, screenH, ppu);
-        font.setColor(Color.GOLD);
-        font.draw(batch, "BẢN ĐỒ THẾ GIỚI  ·  " + location
-                        + "  ·  Kéo chuột để di chuyển  ·  Cuộn để zoom  ·  Bấm icon NPC để xem  ·  ESC đóng",
-                0, screenH - 8, screenW, Align.center, false);
-        font.setColor(Color.WHITE);
-        batch.end();
-        painter.setProjection(hudCamera.combined);
-        fullClose.draw(painter, new float[] {0, 0, screenW, screenH});
-    }
-
-    /**
-     * Vẽ sẵn toàn bộ bản đồ TMX vào một texture nhỏ (1/OVERVIEW_DIV). Làm một lần, sau đó bản đồ lớn ở mức zoom thấp
-     * chỉ vẽ một quad, nên không còn giật và không có đường kẻ do ghép tile ở tỉ lệ lẻ.
-     */
-    private void ensureOverview() {
-        if (overviewBuffer != null) {
-            return;
-        }
-        int ow = Math.round(mapWidth / (float) OVERVIEW_DIV);
-        int oh = Math.round(mapHeight / (float) OVERVIEW_DIV);
-        overviewBuffer = new FrameBuffer(Pixmap.Format.RGBA8888, ow, oh, false);
-        overviewBuffer.getColorBufferTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        overviewRegion = new TextureRegion(overviewBuffer.getColorBufferTexture());
-        // Giống minimap: FrameBuffer lưu ảnh lật dọc so với cách libGDX vẽ.
-        overviewRegion.flip(false, true);
-
-        OrthographicCamera whole = new OrthographicCamera(mapWidth, mapHeight);
-        whole.position.set(mapWidth / 2f, mapHeight / 2f, 0);
-        whole.update();
-        overviewBuffer.begin();
-        Gdx.gl.glClearColor(0f, 0f, 0f, 0f);
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-        mapRenderer.setView(whole);
-        mapRenderer.render();
-        overviewBuffer.end();
-    }
-
-    /** Vẽ icon đầu NPC (nửa trên sprite) và tên trên bản đồ lớn; chân icon đặt đúng vị trí NPC. Batch đã begin. */
-    private void drawFullMapNpcs(float screenW, float screenH, float ppu) {
-        for (NpcDef n : npcs) {
-            float[] s = fullScreenPos(n.x(), n.y(), screenW, screenH, ppu);
-            if (s[0] < -60 || s[0] > screenW + 60 || s[1] < -60 || s[1] > screenH + 60) {
-                continue;
-            }
-            TextureRegion head = npcHead(n);
-            float headH = headHeight(head);
-            batch.draw(head, s[0] - NPC_HEAD_W / 2, s[1], NPC_HEAD_W, headH);
-            font.setColor(1f, 0.9f, 0.6f, 1f);
-            font.draw(batch, n.name(), s[0] - 120, s[1] + headH + 18, 240, Align.center, false);
-        }
-        font.setColor(Color.WHITE);
-    }
-
-    /** Chiều cao icon đầu NPC trên bản đồ lớn khi rộng {@link #NPC_HEAD_W}, giữ đúng tỉ lệ. */
-    private static float headHeight(TextureRegion head) {
-        return NPC_HEAD_W * head.getRegionHeight() / head.getRegionWidth();
-    }
-
-    /** Vị trí màn hình của một điểm trong thế giới khi bản đồ lớn đang hiển thị. */
-    private float[] fullScreenPos(float wx, float wy, float screenW, float screenH, float ppu) {
-        return new float[] {screenW / 2 + (wx - fullCx) * ppu, screenH / 2 + (wy - fullCy) * ppu};
-    }
-
-    /** NPC có icon nằm dưới con trỏ, hoặc null. */
-    private NpcDef npcHeadAt(float mx, float my, float screenW, float screenH) {
-        float ppu = fullPixelsPerUnit(screenW, screenH);
-        for (NpcDef n : npcs) {
-            float headH = headHeight(npcHead(n));
-            float[] s = fullScreenPos(n.x(), n.y(), screenW, screenH, ppu);
-            if (mx >= s[0] - NPC_HEAD_W / 2 && mx <= s[0] + NPC_HEAD_W / 2 && my >= s[1] && my <= s[1] + headH) {
-                return n;
-            }
-        }
-        return null;
-    }
-
-    /** Chuột trên bản đồ lớn: bấm nút đóng; kéo để di chuyển; thả chuột không kéo thì mở thẻ NPC đang bấm. */
-    private void handleFullMapMouse(Controls c) {
-        float screenW = Gdx.graphics.getWidth();
-        float screenH = Gdx.graphics.getHeight();
-        float mx = Controls.mouseX();
-        float my = Controls.mouseY(screenH);
-        if (c.click && CloseButton.hit(new float[] {0, 0, screenW, screenH}, mx, my)) {
-            closeFullMap();
-            return;
-        }
-        boolean down = Gdx.input.isButtonPressed(Input.Buttons.LEFT);
-        if (down && !fullPressed) {
-            fullPressed = true;
-            fullMoved = false;
-            fullPressX = mx;
-            fullPressY = my;
-            fullLastX = mx;
-            fullLastY = my;
-        }
-        if (down && fullPressed) {
-            if (Math.hypot(mx - fullPressX, my - fullPressY) > 4) {
-                fullMoved = true;
-            }
-            if (fullMoved) {
-                float ppu = fullPixelsPerUnit(screenW, screenH);
-                fullCx -= (mx - fullLastX) / ppu;
-                fullCy -= (my - fullLastY) / ppu;
-            }
-            fullLastX = mx;
-            fullLastY = my;
-        }
-        if (!down && fullPressed) {
-            fullPressed = false;
-            if (!fullMoved) {
-                NpcDef npc = npcHeadAt(mx, my, screenW, screenH);
-                if (npc != null) {
-                    openNpcInfo(npc);
-                }
-            }
-        }
-        boolean hand = (fullPressed && fullMoved) || npcHeadAt(mx, my, screenW, screenH) != null;
-        if (hand != fullCursorHand) {
-            fullCursorHand = hand;
-            Gdx.graphics.setSystemCursor(hand ? Cursor.SystemCursor.Hand : Cursor.SystemCursor.Arrow);
-        }
-    }
-
-    private void openNpcInfo(NpcDef npc) {
-        int tileX = (int) (npc.x() / tileSize);
-        int tileY = tilesH - 1 - (int) (npc.y() / tileSize);
-        List<String> titles = ctx.data.quests().stream().filter(q -> q.giver().equals(npc.id()))
-                .map(QuestDef::title).toList();
-        npcInfo.show(npc, "X: " + tileX + "  Y: " + tileY, titles);
-    }
-
-    /** Đóng bản đồ lớn và trả con trỏ về mũi tên. */
-    private void closeFullMap() {
-        mapOpen = false;
-        fullPressed = false;
-        npcInfo.close();
-        if (fullCursorHand) {
-            fullCursorHand = false;
-            Gdx.graphics.setSystemCursor(Cursor.SystemCursor.Arrow);
-        }
     }
 
     /** Chỉ số hiện có của hero, hiện ở tab Tiềm năng của bảng Nhân vật. */
