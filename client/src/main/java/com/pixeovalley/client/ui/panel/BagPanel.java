@@ -887,7 +887,7 @@ public final class BagPanel implements Disposable {
     }
 
     /** Nút đóng nằm trong dải tiêu đề, sát mép phải bên trong viền. */
-    private static float[] closeRect(float[] p) {
+    static float[] closeRect(float[] p) {
         float x = contentX(p) + contentW(p) - INNER_PAD * 2 - CLOSE_SIZE;
         return new float[] {x, p[1] + p[3] * HEADER_FRAC - CLOSE_SIZE / 2, CLOSE_SIZE, CLOSE_SIZE};
     }
@@ -901,7 +901,7 @@ public final class BagPanel implements Disposable {
     }
 
     /** Ngăn vật liệu ở đáy khung. */
-    private static float[] matsRect(float[] p) {
+    static float[] matsRect(float[] p) {
         return new float[] {contentX(p), p[1] + p[3] * MATS_BOTTOM_FRAC, contentW(p), p[3] * MATS_H_FRAC};
     }
 
@@ -920,14 +920,14 @@ public final class BagPanel implements Disposable {
         };
     }
 
-    private static float[] slotRect(float[] p, EquipSlot slot) {
+    static float[] slotRect(float[] p, EquipSlot slot) {
         boolean left = slotColumn(slot) == 0;
         float x = left ? leftX(p) + SLOT_INSET : leftX(p) + leftW(p) - SLOT_INSET - SLOT;
         float y = columnTop(p) - SLOT_FIRST_ROW - SLOT - slotRow(slot) * SLOT_PITCH;
         return new float[] {x, y, SLOT, SLOT};
     }
 
-    private static float[] portraitRect(float[] p) {
+    static float[] portraitRect(float[] p) {
         float[] first = slotRect(p, EquipSlot.WEAPON);
         float[] last = slotRect(p, EquipSlot.RING);
         float cx = leftX(p) + leftW(p) / 2;
@@ -935,14 +935,14 @@ public final class BagPanel implements Disposable {
         return new float[] {cx - PORTRAIT / 2, cy - PORTRAIT / 2, PORTRAIT, PORTRAIT};
     }
 
-    private static float[] tabRect(float[] p, int index) {
+    static float[] tabRect(float[] p, int index) {
         int n = BagView.Tab.values().length;
         float tabW = (midW(p) - 2 * INNER_PAD - TAB_GAP * (n - 1)) / n;
         return new float[] {midX(p) + INNER_PAD + index * (tabW + TAB_GAP), columnTop(p) - INNER_PAD - TAB_H, tabW,
                 TAB_H};
     }
 
-    private static float[] cellRect(float[] p, int row, int col) {
+    static float[] cellRect(float[] p, int row, int col) {
         float gridW = BagView.COLS * CELL + (BagView.COLS - 1) * CELL_GAP;
         float gridX = midX(p) + (midW(p) - gridW) / 2;
         float gridTop = columnTop(p) - INNER_PAD - TAB_H - GRID_TOP_GAP;
@@ -964,11 +964,11 @@ public final class BagPanel implements Disposable {
         return new float[] {rightX(p) + 12, (areaBottom + areaTop) / 2 - h / 2, rightW(p) - 24, h};
     }
 
-    private static float[] equipRect(float[] p) {
+    static float[] equipRect(float[] p) {
         return new float[] {rightX(p) + 12, columnBottom(p) + 8 + ACTION_H + ACTION_GAP, rightW(p) - 24, ACTION_H};
     }
 
-    private static float[] discardRect(float[] p) {
+    static float[] discardRect(float[] p) {
         return new float[] {rightX(p) + 12, columnBottom(p) + 8, rightW(p) - 24, ACTION_H};
     }
 

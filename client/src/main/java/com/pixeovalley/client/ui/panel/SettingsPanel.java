@@ -406,13 +406,13 @@ public final class SettingsPanel {
 
     // ---------- Hình học ----------
 
-    private record Geo(float px, float py, float pw, float ph) {
+    record Geo(float px, float py, float pw, float ph) {
         float top() {
             return py + ph;
         }
     }
 
-    private static Geo geo(float w, float h) {
+    static Geo geo(float w, float h) {
         float pw = Math.min(1100, w - 40);
         float ph = Math.min(680, h - 40);
         return new Geo((w - pw) / 2, (h - ph) / 2, pw, ph);
@@ -441,7 +441,7 @@ public final class SettingsPanel {
     }
 
     /** Ô một mục cài đặt trong lưới hai cột phía trên. */
-    private static float[] settingRect(Geo g, int i) {
+    static float[] settingRect(Geo g, int i) {
         int col = i < SETTINGS_PER_COLUMN ? 0 : 1;
         int slot = i % SETTINGS_PER_COLUMN;
         float x = col == 0 ? leftX(g) : rightX(g);
@@ -451,7 +451,7 @@ public final class SettingsPanel {
     }
 
     /** Dòng gán phím trong bảng hai cột, bên phải nửa dưới. */
-    private static float[] actionRect(Geo g, int a) {
+    static float[] actionRect(Geo g, int a) {
         int col = a < ACTIONS_PER_COLUMN ? 0 : 1;
         int row = a % ACTIONS_PER_COLUMN;
         float tableW = g.pw() * 0.48f - 40;
@@ -461,7 +461,7 @@ public final class SettingsPanel {
         return new float[] {x, y, colW, 30};
     }
 
-    private static float[] resetRect(Geo g) {
+    static float[] resetRect(Geo g) {
         return new float[] {g.px() + 40, g.py() + 40, 230, 34};
     }
 

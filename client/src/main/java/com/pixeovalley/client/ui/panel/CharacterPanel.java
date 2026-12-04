@@ -504,13 +504,13 @@ public final class CharacterPanel implements Disposable {
     }
 
     /** Dòng thuộc tính tiềm năng thứ {@code index}. */
-    private static float[] potentialRowRect(float[] p, int index) {
+    static float[] potentialRowRect(float[] p, int index) {
         float top = CONTENT_TOP + 80 + index * 60;
         return new float[] {p[0] + RIGHT_X, ty(p, top + 52), RIGHT_W, 52};
     }
 
     /** Nút [+] của dòng thuộc tính thứ {@code index}. */
-    private static float[] plusRect(float[] p, int index) {
+    static float[] plusRect(float[] p, int index) {
         float[] row = potentialRowRect(p, index);
         return new float[] {row[0] + row[2] - 44, row[1] + 11, 30, 30};
     }
@@ -598,7 +598,7 @@ public final class CharacterPanel implements Disposable {
     }
 
     /** Thẻ nghề thứ {@code index} trong lưới 2x2. */
-    private static float[] classCardRect(float[] p, int index) {
+    static float[] classCardRect(float[] p, int index) {
         float cardW = (RIGHT_W - CARD_GAP) / 2;
         int col = index % 2;
         int row = index / 2;
@@ -608,7 +608,7 @@ public final class CharacterPanel implements Disposable {
     }
 
     /** Hình chữ nhật của ô kỹ năng thứ {@code index}: lưới hai cột, dòng đầu ở trên cùng của vùng nội dung. */
-    private static float[] skillRect(float[] p, int index) {
+    static float[] skillRect(float[] p, int index) {
         float cellW = (RIGHT_W - CELL_COL_GAP) / 2;
         int col = index % 2;
         int row = index / 2;
@@ -669,7 +669,7 @@ public final class CharacterPanel implements Disposable {
     }
 
     /** Khung chữ nhật của bảng, căn giữa màn hình. */
-    private static float[] panelRect(float w, float h) {
+    static float[] panelRect(float w, float h) {
         return new float[] {w / 2 - PANEL_W / 2, h / 2 - PANEL_H / 2, PANEL_W, PANEL_H};
     }
 
@@ -679,18 +679,18 @@ public final class CharacterPanel implements Disposable {
     }
 
     /** Ô tab thứ {@code index} ở cột phải, ngay dưới tiêu đề. */
-    private static float[] tabRect(float w, float h, int index) {
+    static float[] tabRect(float w, float h, int index) {
         float[] p = panelRect(w, h);
         int n = Tab.values().length;
         float tabW = (RIGHT_W - TAB_GAP * (n - 1)) / n;
         return new float[] {p[0] + RIGHT_X + index * (tabW + TAB_GAP), ty(p, TAB_TOP + TAB_H), tabW, TAB_H};
     }
 
-    private static float[] buttonRect(float px, float py, float pw, float ph) {
+    static float[] buttonRect(float px, float py, float pw, float ph) {
         return new float[] {px + RIGHT_X + RIGHT_W - BUTTON_W, py + BUTTON_BOTTOM, BUTTON_W, BUTTON_H};
     }
 
-    private static float[] buttonRect(float w, float h) {
+    static float[] buttonRect(float w, float h) {
         float[] p = panelRect(w, h);
         return buttonRect(p[0], p[1], p[2], p[3]);
     }

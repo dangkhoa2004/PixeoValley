@@ -1221,7 +1221,7 @@ public final class ForgePanel {
     // ---- Hình học dùng chung cho vẽ và nhận chuột ----
 
     /** Khung chữ nhật của bảng, căn giữa màn hình. */
-    private static float[] panelRect(float w, float h) {
+    static float[] panelRect(float w, float h) {
         return new float[] {w / 2 - PANEL_W / 2, h / 2 - PANEL_H / 2, PANEL_W, PANEL_H};
     }
 
@@ -1242,7 +1242,7 @@ public final class ForgePanel {
     }
 
     /** Hàng tab: bốn ô trên, ba ô dưới (căn giữa), cùng kích thước ô. */
-    private static float[] tabRect(float w, float h, int index) {
+    static float[] tabRect(float w, float h, int index) {
         float[] p = panelRect(w, h);
         int row = index < 4 ? 0 : 1;
         int col = row == 0 ? index : index - 4;
@@ -1255,25 +1255,25 @@ public final class ForgePanel {
     }
 
     /** Hàng công thức/trang bị thứ {@code i} trong khung cuộn của cột trái. */
-    private static float[] listRect(float[] p, int i) {
+    static float[] listRect(float[] p, int i) {
         float top = bodyTop(p) - i * ROW_H;
         return new float[] {leftX(p), top - ROW_H + 6, LEFT_W, ROW_H - 6};
     }
 
-    private static float[] targetRect(float[] p) {
+    static float[] targetRect(float[] p) {
         float top = bodyTop(p) - TARGET_TOP_GAP;
         return new float[] {midX(p) + (MID_W - TARGET) / 2, top - TARGET, TARGET, TARGET};
     }
 
     /** Khe nạp thứ {@code i} trong {@code n} khe, căn giữa cột giữa dưới ô đích. */
-    private static float[] slotRect(float[] p, int n, int i) {
+    static float[] slotRect(float[] p, int n, int i) {
         float total = n * SLOT + (n - 1) * SLOT_GAP;
         float x = midX(p) + (MID_W - total) / 2 + i * (SLOT + SLOT_GAP);
         float top = bodyTop(p) - TARGET_TOP_GAP - TARGET - SLOT_TOP_GAP;
         return new float[] {x, top - SLOT, SLOT, SLOT};
     }
 
-    private static float[] actionRect(float[] p) {
+    static float[] actionRect(float[] p) {
         return new float[] {rightX(p) + 12, p[1] + BODY_BOTTOM, RIGHT_W - 24, ACTION_H};
     }
 
