@@ -53,6 +53,10 @@ public final class AppContext {
         world.setLoader(TiledMap.class, new TmxMapLoader());
         this.lighting = LightingConfig.parse(Gdx.files.internal("assets/data/lighting.json").readString("UTF-8"));
         this.day = new DayCycle(lighting.dayLengthSeconds(), lighting.startHour(), lighting.ambient());
+        if (profile != null && profile.hasDayHour()) {
+            // Tiếp tục từ giờ trong game đã lưu, không quay về giờ bắt đầu mỗi lần mở game.
+            day.setHour(profile.dayHour());
+        }
     }
 
     public void dispose() {

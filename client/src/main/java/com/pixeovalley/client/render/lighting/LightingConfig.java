@@ -3,7 +3,9 @@ package com.pixeovalley.client.render.lighting;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Cấu hình ánh sáng, nạp từ assets/data/lighting.json: chu kỳ ngày đêm, màu môi trường theo giờ, bloom, chỉnh màu,
@@ -16,8 +18,8 @@ import java.util.List;
  * @param fullAtDarkness   độ tối của trời mà từ đó đèn sáng hết cỡ; trời sáng hơn thì đèn yếu dần, ban ngày tắt
  */
 public record LightingConfig(float dayLengthSeconds, float startHour, List<DayCycle.Key> ambient,
-                             Vignette vignette, float bloom, float fullAtDarkness, Grading grading, Shadows shadows, Light hero,
-                             Light npc, Light projectile, Light flash) {
+                             Vignette vignette, float bloom, float fullAtDarkness, Grading grading, Shadows shadows,
+                             Map<String, Light> lights) {
 
     /** Viền tối quanh màn hình; {@code radius} và {@code softness} tính theo nửa chiều cao màn hình. */
     public record Vignette(float strength, float radius, float softness) {
@@ -41,15 +43,48 @@ public record LightingConfig(float dayLengthSeconds, float startHour, List<DayCy
     /**
      * Một loại nguồn sáng.
      *
-     * @param radius    bán kính theo pixel bản đồ
-     * @param intensity độ sáng ở tâm; lớn hơn 1 thì vượt sáng và tạo bloom (tối đa 2)
-     * @param flicker   biên độ nhấp nháy (0 là đứng yên)
+     * @param radius     bán kính theo pixel bản đồ
+     * @param intensity  độ sáng ở tâm; lớn hơn 1 thì vượt sáng và tạo bloom (tối đa 2)
+     * @param flicker    biên độ nhấp nháy (0 là đứng yên)
+     * @param sprite     ảnh vật phát sáng đặt trên bản đồ (ví dụ đèn lồng), đường dẫn trong assets/; null nếu không vẽ
+     * @param spriteSize kích thước ảnh đó theo pixel bản đồ
      */
-    public record Light(float radius, float r, float g, float b, float intensity, float flicker) {
+    public record Light(float radius, float r, float g, float b, float intensity, float flicker, String sprite,
+                        float spriteSize) {
+    }
+
+    /** Các loại đèn mà màn hình thế giới luôn dùng; thiếu loại nào trong lighting.json thì báo lỗi khi nạp. */
+    public static final List<String> REQUIRED_LIGHTS = List.of("hero", "npc", "projectile", "flash");
+
+    /** Loại đèn theo tên (khóa trong mục "lights"), hoặc null nếu không có. */
+    public Light light(String name) {
+        return lights.get(name);
+    }
+
+    public Light hero() {
+        return lights.get("hero");
+    }
+
+    public Light npc() {
+        return lights.get("npc");
+    }
+
+    public Light projectile() {
+        return lights.get("projectile");
+    }
+
+    public Light flash() {
+        return lights.get("flash");
     }
 
     public LightingConfig {
         ambient = List.copyOf(ambient);
+        lights = Map.copyOf(lights);
+        for (String name : REQUIRED_LIGHTS) {
+            if (!lights.containsKey(name)) {
+                throw new IllegalArgumentException("lighting.json thiếu loại đèn: " + name);
+            }
+        }
         if (fullAtDarkness <= 0) {
             throw new IllegalArgumentException("fullAtDarkness phải lớn hơn 0");
         }
@@ -83,14 +118,20 @@ public record LightingConfig(float dayLengthSeconds, float startHour, List<DayCy
                 root.has("nightLights") ? root.get("nightLights").getFloat("fullAtDarkness", 0.55f) : 0.55f,
                 new Grading(g.getFloat("saturation", 1f), g.getFloat("toneStrength", 0f), g.getFloat("lift", 0f),
                         g.get("shadowTint").asFloatArray(), g.get("highlightTint").asFloatArray()),
-                new Shadows(s.getFloat("alpha", 0.35f), s.getFloat("length", 1.5f)),
-                light(lights.get("hero")), light(lights.get("npc")), light(lights.get("projectile")),
-                light(lights.get("flash")));
+                new Shadows(s.getFloat("alpha", 0.35f), s.getFloat("length", 1.5f)), parseLights(lights));
+    }
+
+    private static Map<String, Light> parseLights(JsonValue lights) {
+        Map<String, Light> out = new LinkedHashMap<>();
+        for (JsonValue j = lights.child; j != null; j = j.next) {
+            out.put(j.name, light(j));
+        }
+        return out;
     }
 
     private static Light light(JsonValue j) {
         float[] c = j.get("color").asFloatArray();
         return new Light(j.getFloat("radius"), c[0], c[1], c[2], j.getFloat("intensity", 1f),
-                j.getFloat("flicker", 0f));
+                j.getFloat("flicker", 0f), j.getString("sprite", null), j.getFloat("spriteSize", 20f));
     }
 }

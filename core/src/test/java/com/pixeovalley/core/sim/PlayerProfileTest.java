@@ -46,4 +46,15 @@ class PlayerProfileTest {
         assertThrows(IllegalArgumentException.class, () -> PlayerProfile.newPlayer("   ", "knight"));
         assertThrows(IllegalArgumentException.class, () -> PlayerProfile.newPlayer("Lan", " "));
     }
+
+    @Test
+    void dayHourIsKeptAcrossOtherChanges() {
+        PlayerProfile p = PlayerProfile.newPlayer("Lan", "knight");
+        assertFalse(p.hasDayHour());
+        PlayerProfile timed = p.withDayHour(21.5f).withPosition(10f, 20f).withQuest(2, 1, 3).withVitals(5f, 6f)
+                .withProgression(Progression.fresh());
+        assertTrue(timed.hasDayHour());
+        assertEquals(21.5f, timed.dayHour());
+        assertEquals(1.5f, p.withDayHour(25.5f).dayHour(), 1e-6);
+    }
 }

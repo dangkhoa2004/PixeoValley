@@ -11,12 +11,22 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Đọc các điểm thực thể đặt trong nhóm {@code Entities} của overworld.tmx (lớp objectgroup {@code Monsters}).
- * Mỗi điểm có property {@code monster}, {@code zone}, {@code wx}, {@code wy}; tọa độ đã nằm trên mặt đất.
+ * Đọc các điểm thực thể đặt trong nhóm {@code Entities} của overworld.tmx:
+ * <ul>
+ *   <li>lớp {@code Monsters}: property {@code monster}, {@code zone}, {@code wx}, {@code wy};</li>
+ *   <li>lớp {@code Lights}: property {@code light} (tên loại đèn trong lighting.json, ví dụ {@code lantern}),
+ *       {@code wx}, {@code wy}.</li>
+ * </ul>
+ * {@code wx}, {@code wy} là tọa độ game (pixel bản đồ, gốc dưới-trái), khác với x, y của Tiled (gốc trên-trái).
  */
 public final class WorldEntities {
 
     static final String MONSTER_LAYER = "Monsters";
+    static final String LIGHT_LAYER = "Lights";
+
+    /** Một đèn đặt trên bản đồ: loại đèn và vị trí chân đèn (pixel bản đồ, gốc dưới-trái). */
+    public record PlacedLight(String type, float x, float y) {
+    }
 
     private WorldEntities() {
     }
@@ -38,6 +48,22 @@ public final class WorldEntities {
             float x = parse(object, "wx");
             float y = parse(object, "wy");
             out.add(new WorldMonsterSpawn(monster, zone, x, y));
+        }
+        return out;
+    }
+
+    /** Danh sách đèn đặt trên bản đồ; bản đồ không có lớp Lights thì trả về danh sách rỗng. */
+    public static List<PlacedLight> lights(TiledMap map) {
+        List<PlacedLight> out = new ArrayList<>();
+        MapLayer layer = find(map.getLayers(), LIGHT_LAYER);
+        if (layer == null) {
+            return out;
+        }
+        for (MapObject object : layer.getObjects()) {
+            String type = object.getProperties().get("light", "", String.class);
+            if (!type.isEmpty()) {
+                out.add(new PlacedLight(type, parse(object, "wx"), parse(object, "wy")));
+            }
         }
         return out;
     }

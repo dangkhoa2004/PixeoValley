@@ -168,6 +168,9 @@ public final class OverworldScreen extends ScreenAdapter {
     private final LightRenderer lights;
     private final float[] ambient = new float[3];
     private final Map<String, ItemDef> itemDefs = new HashMap<>();
+    /** Đèn đặt sẵn trên bản đồ (lớp Lights trong Tiled) có loại đèn hợp lệ, và ảnh của từng loại đèn. */
+    private final List<WorldEntities.PlacedLight> placedLights = new ArrayList<>();
+    private final Map<String, TextureRegion> lightSprites = new HashMap<>();
     /** Ảnh tròn mềm cho bóng dưới chân hero, NPC và quái. */
     private final Texture shadowTexture = SoftCircle.create(64);
     /** Vị trí camera minimap lần vẽ trước; minimap chỉ vẽ lại khi camera dịch chuyển. */
@@ -327,6 +330,17 @@ public final class OverworldScreen extends ScreenAdapter {
         liveRegion.flip(false, true);
         liveBuffer.getColorBufferTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         this.lights = createLights(ctx.lighting);
+        for (WorldEntities.PlacedLight placed : WorldEntities.lights(map)) {
+            LightingConfig.Light type = ctx.lighting.light(placed.type());
+            if (type == null) {
+                Gdx.app.error("OverworldScreen", "Bỏ qua đèn loại lạ trong bản đồ: " + placed.type());
+                continue;
+            }
+            placedLights.add(placed);
+            if (type.sprite() != null && !lightSprites.containsKey(placed.type())) {
+                lightSprites.put(placed.type(), ctx.assets.pixelImage(type.sprite()));
+            }
+        }
     }
 
     /** Tạo bộ vẽ ánh sáng; shader lỗi trên máy này thì ghi log và chơi không có ánh sáng thay vì dừng game. */
@@ -459,6 +473,7 @@ public final class OverworldScreen extends ScreenAdapter {
         mapRenderer.setView(camera);
         mapRenderer.render();
         drawShadows();
+        drawPlacedLights();
         drawNpcs();
         drawMonsters();
         drawHero();
@@ -609,7 +624,8 @@ public final class OverworldScreen extends ScreenAdapter {
         ctx.saveProfile(ctx.profile.withPosition(run.heroX(), run.heroY())
                 .withQuest(quests.index(), quests.phase(), quests.progress())
                 .withVitals((float) hero.hp(), (float) hero.mp())
-                .withProgression(run.progression()));
+                .withProgression(run.progression())
+                .withDayHour(ctx.day.hour()));
     }
 
     /** Số bay lên và vòng sáng cho một sự kiện đánh hoặc hồi máu. */
@@ -768,6 +784,13 @@ public final class OverworldScreen extends ScreenAdapter {
         float lamp = cfg.lampStrength(ctx.day.darkness());
         lights.beginLights(camera.combined, ambient);
         if (lamp > 0f) {
+            for (int i = 0; i < placedLights.size(); i++) {
+                WorldEntities.PlacedLight p = placedLights.get(i);
+                LightingConfig.Light type = cfg.light(p.type());
+                if (inView(p.x(), p.y(), type.radius())) {
+                    lights.light(p.x(), p.y() + type.spriteSize() * 0.6f, type, lamp, stateTime, 31f + i * 2.3f);
+                }
+            }
             lights.light(run.heroX(), run.heroY() + 12, cfg.hero(), lamp, stateTime, 0f);
             for (int i = 0; i < npcs.size(); i++) {
                 NpcDef n = npcs.get(i);
@@ -788,6 +811,26 @@ public final class OverworldScreen extends ScreenAdapter {
         }
         lights.endLights();
         lights.composite();
+    }
+
+    /** Vẽ đèn đặt sẵn trên bản đồ (đèn lồng, đuốc) có ảnh, chân đèn đặt đúng vị trí. */
+    private void drawPlacedLights() {
+        if (placedLights.isEmpty()) {
+            return;
+        }
+        batch.setProjectionMatrix(camera.combined);
+        batch.begin();
+        for (WorldEntities.PlacedLight p : placedLights) {
+            TextureRegion sprite = lightSprites.get(p.type());
+            if (sprite == null) {
+                continue;
+            }
+            float size = ctx.lighting.light(p.type()).spriteSize();
+            if (inView(p.x(), p.y(), size)) {
+                batch.draw(sprite, p.x() - size / 2, p.y(), size, size);
+            }
+        }
+        batch.end();
     }
 
     /**

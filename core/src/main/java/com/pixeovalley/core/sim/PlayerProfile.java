@@ -1,8 +1,8 @@
 package com.pixeovalley.core.sim;
 
 /**
- * Hồ sơ người chơi: tên, nhân vật, vị trí, tiến trình nhiệm vụ, máu/MP hiện tại và tiến trình
- * phát triển (EXP, cấp, kỹ năng). Đối tượng bất biến; mỗi thay đổi tạo một hồ sơ mới. Thuần Java.
+ * Hồ sơ người chơi: tên, nhân vật, vị trí, tiến trình nhiệm vụ, máu/MP hiện tại, tiến trình phát triển (EXP, cấp,
+ * kỹ năng) và giờ trong game. Đối tượng bất biến; mỗi thay đổi tạo một hồ sơ mới. Thuần Java.
  *
  * @param heroX         vị trí chân nhân vật theo pixel bản đồ; âm nghĩa là chưa có (đặt ở giữa bản đồ)
  * @param heroY         như {@code heroX}
@@ -12,9 +12,10 @@ package com.pixeovalley.core.sim;
  * @param hp            máu hiện tại; âm nghĩa là chưa có (đầy máu)
  * @param mp            MP hiện tại; âm nghĩa là chưa có (đầy MP)
  * @param progression   cấp, EXP và kỹ năng
+ * @param dayHour       giờ trong game lúc lưu (0..24); âm nghĩa là chưa có (dùng giờ bắt đầu trong lighting.json)
  */
 public record PlayerProfile(String name, String heroId, float heroX, float heroY, int questIndex, int questPhase,
-                            int questProgress, float hp, float mp, Progression progression) {
+                            int questProgress, float hp, float mp, Progression progression, float dayHour) {
 
     public static final int MAX_NAME_LENGTH = 16;
 
@@ -32,6 +33,15 @@ public record PlayerProfile(String name, String heroId, float heroX, float heroY
         if (progression == null) {
             progression = Progression.fresh();
         }
+        if (dayHour >= 24f) {
+            dayHour = dayHour % 24f;
+        }
+    }
+
+    /** Hồ sơ chưa lưu giờ trong game. */
+    public PlayerProfile(String name, String heroId, float heroX, float heroY, int questIndex, int questPhase,
+                         int questProgress, float hp, float mp, Progression progression) {
+        this(name, heroId, heroX, heroY, questIndex, questPhase, questProgress, hp, mp, progression, -1f);
     }
 
     /** Hồ sơ không có máu/MP và tiến trình kỹ năng. */
@@ -53,9 +63,13 @@ public record PlayerProfile(String name, String heroId, float heroX, float heroY
         return hp >= 0 && mp >= 0;
     }
 
+    public boolean hasDayHour() {
+        return dayHour >= 0;
+    }
+
     public PlayerProfile withPosition(float x, float y) {
-        return new PlayerProfile(name, heroId, x, y, questIndex, questPhase, questProgress, hp, mp,
-                progression);
+        return new PlayerProfile(name, heroId, x, y, questIndex, questPhase, questProgress, hp, mp, progression,
+                dayHour);
     }
 
     public PlayerProfile withQuest(int index, int phase) {
@@ -63,17 +77,22 @@ public record PlayerProfile(String name, String heroId, float heroX, float heroY
     }
 
     public PlayerProfile withQuest(int index, int phase, int progress) {
-        return new PlayerProfile(name, heroId, heroX, heroY, index, phase, progress, hp, mp, progression);
+        return new PlayerProfile(name, heroId, heroX, heroY, index, phase, progress, hp, mp, progression, dayHour);
     }
 
     public PlayerProfile withVitals(float newHp, float newMp) {
-        return new PlayerProfile(name, heroId, heroX, heroY, questIndex, questPhase, questProgress, newHp,
-                newMp, progression);
+        return new PlayerProfile(name, heroId, heroX, heroY, questIndex, questPhase, questProgress, newHp, newMp,
+                progression, dayHour);
     }
 
     public PlayerProfile withProgression(Progression next) {
+        return new PlayerProfile(name, heroId, heroX, heroY, questIndex, questPhase, questProgress, hp, mp, next,
+                dayHour);
+    }
+
+    public PlayerProfile withDayHour(float hour) {
         return new PlayerProfile(name, heroId, heroX, heroY, questIndex, questPhase, questProgress, hp, mp,
-                next);
+                progression, hour);
     }
 
     /**

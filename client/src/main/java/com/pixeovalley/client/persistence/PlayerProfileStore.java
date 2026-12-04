@@ -55,7 +55,8 @@ public final class PlayerProfileStore {
                     json.getInt("questKills", 0),
                     json.getFloat("hp", -1f),
                     json.getFloat("mp", -1f),
-                    progression);
+                    progression,
+                    json.getFloat("hour", -1f));
             return Optional.of(profile);
         } catch (IOException | RuntimeException e) {
             return Optional.empty();
@@ -81,6 +82,7 @@ public final class PlayerProfileStore {
                 + "  \"questKills\": " + profile.questProgress() + ",\n"
                 + "  \"hp\": " + vital(profile.hp()) + ",\n"
                 + "  \"mp\": " + vital(profile.mp()) + ",\n"
+                + "  \"hour\": " + vital(profile.dayHour()) + ",\n"
                 + "  \"level\": " + profile.progression().level() + ",\n"
                 + "  \"exp\": " + profile.progression().exp() + ",\n"
                 + "  \"points\": " + profile.progression().skillPoints() + ",\n"

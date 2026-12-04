@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="1808" height="1360" tilewidth="16" tileheight="16" infinite="0" nextlayerid="61" nextobjectid="555295">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="1808" height="1360" tilewidth="16" tileheight="16" infinite="0" nextlayerid="62" nextobjectid="555315">
  <tileset firstgid="1" source="Texture/terrain.tsx"/>
  <tileset firstgid="5" source="Texture/Water_Tile.tsx"/>
  <tileset firstgid="23" source="Texture/Beach_Tile.tsx"/>
@@ -251,6 +251,28 @@
     <object id="1070" name="zone_06" x="24686.0" y="5030.0" width="384" height="384"><properties><property name="wx" value="24686"/><property name="wy" value="16346"/><property name="ww" value="384"/><property name="wh" value="384"/><property name="type" value="COMBAT"/><property name="name" value="Hẻm Núi Đỏ"/></properties></object>
     <object id="1071" name="zone_07" x="10222.0" y="3290.0" width="384" height="384"><properties><property name="wx" value="10222"/><property name="wy" value="18086"/><property name="ww" value="384"/><property name="wh" value="384"/><property name="type" value="COMBAT"/><property name="name" value="Đồng Hoang Lửa"/></properties></object>
     <object id="1072" name="zone_08" x="20058.0" y="1549.0" width="384" height="384"><properties><property name="wx" value="20058"/><property name="wy" value="19827"/><property name="ww" value="384"/><property name="wh" value="384"/><property name="type" value="COMBAT"/><property name="name" value="Bình Nguyên Tử Khí"/></properties></object>
+  </objectgroup>
+  <objectgroup id="61" name="Lights">
+    <object id="555295" name="lantern" x="14188.0" y="11156.0"><properties><property name="wx" value="14188.0"/><property name="wy" value="10604.0"/><property name="light" value="lantern"/></properties><point/></object>
+    <object id="555296" name="lantern" x="14740.0" y="11156.0"><properties><property name="wx" value="14740.0"/><property name="wy" value="10604.0"/><property name="light" value="lantern"/></properties><point/></object>
+    <object id="555297" name="lantern" x="14740.0" y="10604.0"><properties><property name="wx" value="14740.0"/><property name="wy" value="11156.0"/><property name="light" value="lantern"/></properties><point/></object>
+    <object id="555298" name="lantern" x="14188.0" y="10604.0"><properties><property name="wx" value="14188.0"/><property name="wy" value="11156.0"/><property name="light" value="lantern"/></properties><point/></object>
+    <object id="555299" name="lantern" x="14372.0" y="11156.0"><properties><property name="wx" value="14372.0"/><property name="wy" value="10604.0"/><property name="light" value="lantern"/></properties><point/></object>
+    <object id="555300" name="lantern" x="14740.0" y="10972.0"><properties><property name="wx" value="14740.0"/><property name="wy" value="10788.0"/><property name="light" value="lantern"/></properties><point/></object>
+    <object id="555301" name="lantern" x="14556.0" y="10604.0"><properties><property name="wx" value="14556.0"/><property name="wy" value="11156.0"/><property name="light" value="lantern"/></properties><point/></object>
+    <object id="555302" name="lantern" x="14188.0" y="10788.0"><properties><property name="wx" value="14188.0"/><property name="wy" value="10972.0"/><property name="light" value="lantern"/></properties><point/></object>
+    <object id="555303" name="lantern" x="14556.0" y="11156.0"><properties><property name="wx" value="14556.0"/><property name="wy" value="10604.0"/><property name="light" value="lantern"/></properties><point/></object>
+    <object id="555304" name="lantern" x="14740.0" y="10788.0"><properties><property name="wx" value="14740.0"/><property name="wy" value="10972.0"/><property name="light" value="lantern"/></properties><point/></object>
+    <object id="555305" name="lantern" x="14372.0" y="10604.0"><properties><property name="wx" value="14372.0"/><property name="wy" value="11156.0"/><property name="light" value="lantern"/></properties><point/></object>
+    <object id="555306" name="lantern" x="14188.0" y="10972.0"><properties><property name="wx" value="14188.0"/><property name="wy" value="10788.0"/><property name="light" value="lantern"/></properties><point/></object>
+    <object id="555307" name="lantern" x="14404.0" y="10940.0"><properties><property name="wx" value="14404.0"/><property name="wy" value="10820.0"/><property name="light" value="lantern"/></properties><point/></object>
+    <object id="555308" name="lantern" x="14524.0" y="10940.0"><properties><property name="wx" value="14524.0"/><property name="wy" value="10820.0"/><property name="light" value="lantern"/></properties><point/></object>
+    <object id="555309" name="lantern" x="14404.0" y="10820.0"><properties><property name="wx" value="14404.0"/><property name="wy" value="10940.0"/><property name="light" value="lantern"/></properties><point/></object>
+    <object id="555310" name="lantern" x="14524.0" y="10820.0"><properties><property name="wx" value="14524.0"/><property name="wy" value="10940.0"/><property name="light" value="lantern"/></properties><point/></object>
+    <object id="555311" name="torch" x="14860.0" y="11064.0"><properties><property name="wx" value="14860.0"/><property name="wy" value="10696.0"/><property name="light" value="torch"/></properties><point/></object>
+    <object id="555312" name="torch" x="15188.0" y="11064.0"><properties><property name="wx" value="15188.0"/><property name="wy" value="10696.0"/><property name="light" value="torch"/></properties><point/></object>
+    <object id="555313" name="torch" x="15188.0" y="10736.0"><properties><property name="wx" value="15188.0"/><property name="wy" value="11024.0"/><property name="light" value="torch"/></properties><point/></object>
+    <object id="555314" name="torch" x="14860.0" y="10736.0"><properties><property name="wx" value="14860.0"/><property name="wy" value="11024.0"/><property name="light" value="torch"/></properties><point/></object>
   </objectgroup>
 </group>
 </map>

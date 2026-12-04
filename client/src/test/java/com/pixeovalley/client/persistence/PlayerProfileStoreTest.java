@@ -26,7 +26,8 @@ class PlayerProfileStoreTest {
     @Test
     void saveThenLoadRoundTripsIncludingPosition() {
         PlayerProfileStore store = new PlayerProfileStore(new File(dir, "save/profile.json"));
-        store.save(PlayerProfile.newPlayer("Lan \"Mèo\"", "archer").withPosition(1234.5f, 678.25f));
+        store.save(PlayerProfile.newPlayer("Lan \"Mèo\"", "archer").withPosition(1234.5f, 678.25f)
+                .withDayHour(19.25f));
 
         Optional<PlayerProfile> loaded = store.load();
         assertTrue(loaded.isPresent());
@@ -34,6 +35,7 @@ class PlayerProfileStoreTest {
         assertEquals("archer", loaded.get().heroId());
         assertEquals(1234.5f, loaded.get().heroX());
         assertEquals(678.25f, loaded.get().heroY());
+        assertEquals(19.25f, loaded.get().dayHour());
     }
 
     @Test
