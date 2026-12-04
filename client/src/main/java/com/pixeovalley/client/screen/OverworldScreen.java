@@ -26,6 +26,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.pixeovalley.core.data.GameData;
 import com.badlogic.gdx.math.Vector2;
+import com.pixeovalley.core.sim.CharacterRules;
 import com.pixeovalley.core.sim.Hero;
 import com.pixeovalley.core.sim.ItemDef;
 import com.pixeovalley.core.sim.ItemInstance;
@@ -312,7 +313,8 @@ public final class OverworldScreen extends ScreenAdapter {
                 savedProfile == null ? 0 : savedProfile.questProgress());
         OverworldRun.World world = new OverworldRun.World(mapWidth, mapHeight, land, monsters, ctx.data.zones(), npcs);
         this.run = new OverworldRun(worldConfig, world, worldHero, progression, questTracker, ctx.vault,
-                ctx.data.lootTable(), new Random(), startX, startY);
+                ctx.data.lootTable(), ctx.data.character(), new Random(), startX, startY);
+        applyForgeDiscount();
         // Trang bị đang mặc trong kho cộng vào chỉ số; mặc trước khi khôi phục máu đã lưu để máu tối đa đã gồm
         // trang bị.
         run.setEquipment(loadoutItems());
@@ -418,10 +420,10 @@ public final class OverworldScreen extends ScreenAdapter {
             panelOpen = true;
         } else if (characterPanel.isOpen()) {
             // Bảng Nhân vật chặn thao tác với thế giới; học hoặc nâng cấp kỹ năng ngay tại bảng.
-            String learn = characterPanel.update(c, Gdx.graphics.getWidth(), Gdx.graphics.getHeight(),
-                    run.progression(), skills);
-            if (learn != null) {
-                learnSkill(learn);
+            CharacterPanel.Request request = characterPanel.update(c, Gdx.graphics.getWidth(),
+                    Gdx.graphics.getHeight(), run.progression(), skills, run.character());
+            if (request != null) {
+                handleCharacterRequest(request);
             }
             panelOpen = true;
         } else if (bagPanel.isOpen()) {
@@ -534,7 +536,7 @@ public final class OverworldScreen extends ScreenAdapter {
         if (characterPanel.isOpen()) {
             String heroName = ctx.profile != null ? ctx.profile.name() : heroDef.name();
             characterPanel.draw(painter, hudCamera.viewportWidth, hudCamera.viewportHeight, heroName, sprite,
-                    run.progression(), skills, run.expPerLevel(), heroStatLines());
+                    run.progression(), skills, run.expPerLevel(), heroStatLines(), run.character());
         }
     }
 
@@ -1568,7 +1570,38 @@ public final class OverworldScreen extends ScreenAdapter {
     private List<String> heroStatLines() {
         return List.of("Máu tối đa: " + Math.round(hero.maxHp()), "MP tối đa: " + Math.round(hero.maxMp()),
                 "Tấn công: " + Math.round(hero.attackPower()),
-                String.format("Tỉ lệ chí mạng: %.0f%%", hero.critChance() * 100));
+                String.format("Phòng thủ: %.1f", hero.defense()),
+                String.format("Tỉ lệ chí mạng: %.0f%%", hero.critChance() * 100),
+                String.format("Tốc độ đánh: %.2f/s", 1.0 / hero.cooldownSeconds()));
+    }
+
+    /** Học kỹ năng, cộng điểm tiềm năng hoặc chọn nghề theo yêu cầu từ bảng Nhân vật. */
+    private void handleCharacterRequest(CharacterPanel.Request request) {
+        switch (request.kind()) {
+            case SKILL -> learnSkill(request.id());
+            case POTENTIAL -> characterPanel.showNotice(switch (run.addPotential(request.id())) {
+                case OK -> "Đã cộng 1 điểm vào " + run.character().attribute(request.id()).name() + ".";
+                case NO_POINTS -> "Hết điểm tiềm năng. Lên cấp để nhận thêm.";
+                case UNKNOWN -> "Thuộc tính không tồn tại.";
+            });
+            case PROFESSION -> {
+                CharacterRules.Profession p = run.character().profession(request.id());
+                characterPanel.showNotice(switch (run.chooseProfession(request.id())) {
+                    case OK -> "Đã theo nghề " + p.name() + ".";
+                    case LOCKED -> p.name() + " mở khóa ở Cấp " + p.unlockLevel() + ".";
+                    case ALREADY -> "Đang theo nghề " + p.name() + " rồi.";
+                    case NOT_ENOUGH_GOLD -> "Cần " + run.character().professionChangeGold() + " vàng để đổi nghề.";
+                    case UNKNOWN -> "Nghề không tồn tại.";
+                });
+                applyForgeDiscount();
+                ctx.saveVault();
+            }
+        }
+    }
+
+    /** Lò rèn giảm giá theo nghề đang theo (Thợ Rèn). */
+    private void applyForgeDiscount() {
+        forgePanel.setGoldMultiplier(1 - run.professionEffects().forgeGoldDiscount());
     }
 
     /** NPC chỉ hiện tên khi ở gần hero (pixel bản đồ), để các tên không chồng lên nhau. */

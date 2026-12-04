@@ -95,6 +95,24 @@ public final class Forge {
 
     private final Config config;
 
+    /** Hệ số nhân giá vàng (1 là giá gốc; Thợ Rèn được giảm). */
+    private double goldMultiplier = 1.0;
+
+    /** Đặt hệ số nhân giá vàng cho mọi thao tác, ví dụ 0.8 khi được giảm 20%. */
+    public void setGoldMultiplier(double multiplier) {
+        goldMultiplier = Math.max(0, multiplier);
+    }
+
+    /** Giá vàng thực trả cho một mức giá gốc, sau hệ số nhân, làm tròn. */
+    public long price(long baseGold) {
+        return Math.round(baseGold * goldMultiplier);
+    }
+
+    /** Giá vàng để rèn trang bị đang ở cấp {@code level} lên cấp kế. */
+    public long enhancePrice(int level) {
+        return price(config.enhanceGold() * (level + 1));
+    }
+
     public Forge(Config config) {
         this.config = config;
     }
@@ -116,13 +134,13 @@ public final class Forge {
         if (recipe == null) {
             return Result.NO_RECIPE;
         }
-        if (vault.gold() < recipe.gold()) {
+        if (vault.gold() < price(recipe.gold())) {
             return Result.NOT_ENOUGH_GOLD;
         }
         if (!vault.hasMaterials(recipe.inputs())) {
             return Result.NOT_ENOUGH_MATERIALS;
         }
-        vault.spend(recipe.inputs(), recipe.gold());
+        vault.spend(recipe.inputs(), price(recipe.gold()));
         vault.addToBag(OwnedItem.of(recipe.outputId(), recipe.rarity()));
         return Result.OK;
     }
@@ -137,7 +155,7 @@ public final class Forge {
         if (level >= config.maxEnhance()) {
             return Result.MAX_LEVEL;
         }
-        long gold = config.enhanceGold() * (level + 1);
+        long gold = enhancePrice(level);
         Map<String, Integer> materials = new LinkedHashMap<>();
         config.enhanceMaterials().forEach((id, n) -> materials.put(id, n * (level + 1)));
         if (vault.gold() < gold) {
@@ -200,13 +218,13 @@ public final class Forge {
             return Result.NO_RECIPE;
         }
         Transmute t = config.transmutes().get(index);
-        if (vault.gold() < t.gold()) {
+        if (vault.gold() < price(t.gold())) {
             return Result.NOT_ENOUGH_GOLD;
         }
         if (!vault.hasMaterials(t.from())) {
             return Result.NOT_ENOUGH_MATERIALS;
         }
-        vault.spend(t.from(), t.gold());
+        vault.spend(t.from(), price(t.gold()));
         vault.addMaterials(t.to());
         return Result.OK;
     }
@@ -224,14 +242,14 @@ public final class Forge {
         if (rule.pool().isEmpty()) {
             return Result.NO_OPTION;
         }
-        if (vault.gold() < rule.gold()) {
+        if (vault.gold() < price(rule.gold())) {
             return Result.NOT_ENOUGH_GOLD;
         }
         if (!vault.hasMaterials(rule.materials())) {
             return Result.NOT_ENOUGH_MATERIALS;
         }
         StatRoll roll = rule.pool().get(rng.nextInt(rule.pool().size()));
-        vault.spend(rule.materials(), rule.gold());
+        vault.spend(rule.materials(), price(rule.gold()));
         vault.replaceBagItem(index, item.get().withExtra(new OwnedItem.Bonus(OwnedItem.Kind.ENGRAVING,
                 roll.stat().name(), roll.stat(), roll.value())));
         return Result.OK;
@@ -251,13 +269,13 @@ public final class Forge {
             return Result.ALREADY_INSCRIBED;
         }
         Rune r = rune.get();
-        if (vault.gold() < r.gold()) {
+        if (vault.gold() < price(r.gold())) {
             return Result.NOT_ENOUGH_GOLD;
         }
         if (!vault.hasMaterials(r.materials())) {
             return Result.NOT_ENOUGH_MATERIALS;
         }
-        vault.spend(r.materials(), r.gold());
+        vault.spend(r.materials(), price(r.gold()));
         vault.replaceBagItem(index, item.get().withExtra(new OwnedItem.Bonus(OwnedItem.Kind.RUNE, r.id(), r.stat(),
                 r.value())));
         return Result.OK;

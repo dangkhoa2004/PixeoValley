@@ -73,7 +73,8 @@ class OverworldRunTest {
                                     QuestTracker quests, LootTable loot, float x, float y) {
         OverworldRun.World world = new OverworldRun.World(MAP_W, MAP_H, LEFT_LAND, monsters, List.of(SAFE, FIELD),
                 List.of(GIVER));
-        return new OverworldRun(config, world, hero, Progression.fresh(), quests, vault, loot, new Random(1), x, y);
+        return new OverworldRun(config, world, hero, Progression.fresh(), quests, vault, loot, CharacterRules.NONE,
+                new Random(1), x, y);
     }
 
     private static QuestTracker activeKillQuest() {
@@ -294,7 +295,7 @@ class OverworldRunTest {
         OverworldRun.World world = new OverworldRun.World(MAP_W, MAP_H, LEFT_LAND, List.of(dummy),
                 List.of(SAFE, FIELD), List.of(GIVER));
         OverworldRun run = new OverworldRun(config, world, hero, almost, activeKillQuest(), new Vault(), NO_LOOT,
-                new Random(1), 1020, 1000);
+                CharacterRules.NONE, new Random(1), 1020, 1000);
         run.update(0.016f, 0, 0, false);
         assertEquals(2, run.progression().level());
         Map<Stat, Double> growth = config.levelBonus(2);
@@ -312,7 +313,7 @@ class OverworldRunTest {
         OverworldRun.World world = new OverworldRun.World(MAP_W, MAP_H, LEFT_LAND, List.of(), List.of(SAFE, FIELD),
                 List.of(GIVER));
         new OverworldRun(config, world, hero, new Progression(10, 0, 0, Map.of()), activeKillQuest(), new Vault(),
-                NO_LOOT, new Random(1), 500, 500);
+                NO_LOOT, CharacterRules.NONE, new Random(1), 500, 500);
         assertEquals(base + config.levelBonus(10).getOrDefault(Stat.MAX_HP, 0.0), hero.maxHp(), 1e-9);
     }
 
@@ -349,5 +350,78 @@ class OverworldRunTest {
         assertEquals(OverworldRun.PotionResult.OK, run.usePotion(0));
         assertEquals(OverworldRun.PotionResult.NO_POTION, run.quickPotion());
         assertEquals(OverworldRun.PotionResult.NOT_A_POTION, run.usePotion(0));
+    }
+
+    /** Một thuộc tính +10 tấn công mỗi điểm, 2 điểm mỗi cấp; nghề "brewer" (cấp 3, bình máu +100%) và "digger". */
+    private static final CharacterRules RULES = new CharacterRules(2,
+            List.of(new CharacterRules.Attribute("strength", "Sức mạnh", "", Map.of(Stat.ATTACK, 10.0))), 100,
+            List.of(new CharacterRules.Profession("brewer", "Pha chế", 3, "",
+                            new CharacterRules.Effects(0, 1.0, 0, 0, 0, 0)),
+                    new CharacterRules.Profession("digger", "Đào", 1, "",
+                            new CharacterRules.Effects(0, 0, 0, 0, 0, 2))));
+
+    private static OverworldRun runWithRules(WorldHero hero, Progression progression, Vault vault,
+                                             List<WorldMonster> monsters, LootTable loot) {
+        OverworldRun.World world = new OverworldRun.World(MAP_W, MAP_H, LEFT_LAND, monsters, List.of(SAFE, FIELD),
+                List.of(GIVER));
+        return new OverworldRun(config(), world, hero, progression, activeKillQuest(), vault, loot, RULES,
+                new Random(1), 1020, 1000);
+    }
+
+    @Test
+    void potentialPointsRaiseStatsAndRunOut() {
+        WorldHero hero = hero(config(), 0);
+        double attack = hero.attackPower();
+        // Cấp 2: được 2 điểm tiềm năng.
+        OverworldRun run = runWithRules(hero, new Progression(2, 0, 0, Map.of()), new Vault(), List.of(), NO_LOOT);
+        double withLevel = hero.attackPower();
+        assertEquals(OverworldRun.PotentialResult.OK, run.addPotential("strength"));
+        assertEquals(OverworldRun.PotentialResult.OK, run.addPotential("strength"));
+        assertEquals(OverworldRun.PotentialResult.NO_POINTS, run.addPotential("strength"));
+        assertEquals(OverworldRun.PotentialResult.UNKNOWN, run.addPotential("luck"));
+        assertEquals(withLevel + 20, hero.attackPower(), 1e-9);
+        assertTrue(withLevel >= attack);
+        assertEquals(2, run.progression().potential("strength"));
+        assertTrue(run.consumeSaveRequest());
+    }
+
+    @Test
+    void professionUnlocksByLevelAndSwitchingCostsGold() {
+        Vault vault = new Vault();
+        OverworldRun run = runWithRules(hero(config(), 0), new Progression(2, 0, 0, Map.of()), vault, List.of(),
+                NO_LOOT);
+        assertEquals(OverworldRun.ProfessionResult.LOCKED, run.chooseProfession("brewer"));
+        assertEquals(OverworldRun.ProfessionResult.OK, run.chooseProfession("digger"));
+        assertEquals(OverworldRun.ProfessionResult.ALREADY, run.chooseProfession("digger"));
+        assertEquals("digger", run.progression().profession());
+
+        OverworldRun later = runWithRules(hero(config(), 0),
+                new Progression(5, 0, 0, Map.of(), Map.of(), "digger"), vault, List.of(), NO_LOOT);
+        assertEquals(OverworldRun.ProfessionResult.NOT_ENOUGH_GOLD, later.chooseProfession("brewer"));
+        vault.addGold(150);
+        assertEquals(OverworldRun.ProfessionResult.OK, later.chooseProfession("brewer"));
+        assertEquals(50, vault.gold());
+    }
+
+    @Test
+    void professionEffectsApplyToPotionsAndMaterials() {
+        Vault vault = new Vault();
+        vault.addToBag(OwnedItem.of("small", Rarity.COMMON));
+        WorldHero hero = hero(config(), 0);
+        OverworldRun brewer = runWithRules(hero, new Progression(3, 0, 0, Map.of(), Map.of(), "brewer"), vault,
+                List.of(), NO_LOOT);
+        hero.takeDamage(60);
+        double before = hero.hp();
+        assertEquals(OverworldRun.PotionResult.OK, brewer.quickPotion());
+        // Bình nhỏ hồi 20, Pha chế hồi gấp đôi.
+        assertEquals(before + 40, hero.hp(), 1e-9);
+
+        Vault mine = new Vault();
+        WorldMonster dummy = new WorldMonster(DUMMY, 1000, 1000, LEFT_LAND, "field");
+        OverworldRun digger = runWithRules(hero(config(), 0), new Progression(1, 0, 0, Map.of(), Map.of(), "digger"),
+                mine, List.of(dummy), ALWAYS_LOOT);
+        digger.update(0.016f, 0, 0, false);
+        // ALWAYS_LOOT rơi 2 quặng, Đào thêm 2.
+        assertEquals(Map.of("ore_iron", 4), mine.materials());
     }
 }

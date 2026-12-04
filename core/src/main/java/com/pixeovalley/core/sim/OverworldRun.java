@@ -3,6 +3,8 @@ package com.pixeovalley.core.sim;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
@@ -31,6 +33,7 @@ public final class OverworldRun {
     private final QuestTracker quests;
     private final Vault vault;
     private final LootTable loot;
+    private final CharacterRules character;
     private final Random random;
     private final LandCheck land;
     private final float mapWidth;
@@ -66,12 +69,13 @@ public final class OverworldRun {
 
     /**
      * @param vault  kho của người chơi: nhận vàng, nguyên liệu và trang bị khi hạ quái và hoàn thành nhiệm vụ
-     * @param loot   bảng rơi đồ khi hạ quái
-     * @param startX vị trí chân hero; số âm nghĩa là đặt ở giữa bản đồ
+     * @param loot      bảng rơi đồ khi hạ quái
+     * @param character luật tiềm năng và nghề nghiệp
+     * @param startX    vị trí chân hero; số âm nghĩa là đặt ở giữa bản đồ
      */
     public OverworldRun(WorldConfig config, World world, WorldHero hero, Progression progression,
-                        QuestTracker quests, Vault vault, LootTable loot, Random random, float startX,
-                        float startY) {
+                        QuestTracker quests, Vault vault, LootTable loot, CharacterRules character, Random random,
+                        float startX, float startY) {
         this.config = config;
         this.hero = hero;
         this.combat = new WorldCombat(hero, config, random);
@@ -79,6 +83,7 @@ public final class OverworldRun {
         this.quests = quests;
         this.vault = vault;
         this.loot = loot;
+        this.character = character;
         this.random = random;
         this.land = world.land();
         this.mapWidth = world.width();
@@ -89,7 +94,69 @@ public final class OverworldRun {
         this.x = startX >= 0 ? startX : mapWidth / 2;
         this.y = startY >= 0 ? startY : mapHeight / 2;
         this.currentZone = zoneAt(x, y);
-        hero.applyLevel(progression.level());
+        applyGrowth();
+    }
+
+    /** Áp chỉ số phát triển hiện tại cho hero: theo cấp (world.json) cộng tiềm năng đã cộng (character.json). */
+    private void applyGrowth() {
+        Map<Stat, Double> growth = new EnumMap<>(Stat.class);
+        growth.putAll(hero.levelBonus(progression.level()));
+        character.potentialBonus(progression).forEach((stat, v) -> growth.merge(stat, v, Double::sum));
+        hero.applyGrowth(growth);
+    }
+
+    /** Kết quả cộng điểm tiềm năng. */
+    public enum PotentialResult { OK, NO_POINTS, UNKNOWN }
+
+    /** Cộng một điểm tiềm năng vào thuộc tính {@code attributeId}. */
+    public PotentialResult addPotential(String attributeId) {
+        if (character.attribute(attributeId) == null) {
+            return PotentialResult.UNKNOWN;
+        }
+        if (character.freePoints(progression) <= 0) {
+            return PotentialResult.NO_POINTS;
+        }
+        progression = progression.addPotential(attributeId);
+        applyGrowth();
+        saveRequested = true;
+        return PotentialResult.OK;
+    }
+
+    /** Kết quả chọn nghề. */
+    public enum ProfessionResult { OK, UNKNOWN, LOCKED, ALREADY, NOT_ENOUGH_GOLD }
+
+    /**
+     * Chọn nghề {@code professionId}. Nghề đầu tiên chọn miễn phí; đổi sang nghề khác tốn
+     * {@link CharacterRules#professionChangeGold()} vàng.
+     */
+    public ProfessionResult chooseProfession(String professionId) {
+        CharacterRules.Profession p = character.profession(professionId);
+        if (p == null) {
+            return ProfessionResult.UNKNOWN;
+        }
+        if (progression.level() < p.unlockLevel()) {
+            return ProfessionResult.LOCKED;
+        }
+        if (p.id().equals(progression.profession())) {
+            return ProfessionResult.ALREADY;
+        }
+        long cost = progression.profession().isEmpty() ? 0 : character.professionChangeGold();
+        if (!vault.spend(Map.of(), cost)) {
+            return ProfessionResult.NOT_ENOUGH_GOLD;
+        }
+        progression = progression.withProfession(p.id());
+        saveRequested = true;
+        return ProfessionResult.OK;
+    }
+
+    /** Luật tiềm năng và nghề nghiệp. */
+    public CharacterRules character() {
+        return character;
+    }
+
+    /** Hiệu ứng của nghề đang chọn. */
+    public CharacterRules.Effects professionEffects() {
+        return character.effects(progression);
     }
 
     /**
@@ -166,7 +233,7 @@ public final class OverworldRun {
             return PotionResult.FULL_HP;
         }
         vault.removeBagItem(bagIndex);
-        double healed = hero.heal(def.heal());
+        double healed = hero.heal(def.heal() * (1 + professionEffects().potionHealBonus()));
         potionCooldown = POTION_COOLDOWN;
         events.add(new OverworldEvent.Hit(new WorldHit(x, y, healed, WorldHit.Kind.HEAL, WorldHit.Target.HERO)));
         saveRequested = true;
@@ -402,7 +469,8 @@ public final class OverworldRun {
     /** Quái bị hạ: cộng EXP và vàng (theo hệ số EXP và vàng từ trang bị), cập nhật nhiệm vụ tiêu diệt. */
     private void onKill(WorldMonster m) {
         int exp = (int) Math.round(m.def().exp() * hero.expMultiplier());
-        int gold = (int) Math.round(config.goldForKill(m.def().gold()) * hero.goldMultiplier());
+        int gold = (int) Math.round(config.goldForKill(m.def().gold()) * hero.goldMultiplier()
+                * (1 + professionEffects().goldBonus()));
         vault.addGold(gold);
         events.add(new OverworldEvent.Killed(m, exp, gold));
         gainExp(exp);
@@ -416,7 +484,7 @@ public final class OverworldRun {
 
     /** Tung đồ rơi: nguyên liệu vào kho, trang bị và bình máu vào túi; túi đầy thì bán ngay lấy vàng. */
     private void dropLoot(WorldMonster m) {
-        LootTable.Drop drop = loot.roll(m.def(), random);
+        LootTable.Drop drop = loot.roll(m.def(), random, professionEffects());
         if (drop.isEmpty()) {
             return;
         }
@@ -439,7 +507,7 @@ public final class OverworldRun {
         int before = progression.level();
         progression = progression.gainExp(amount, config.expPerLevel());
         if (progression.level() > before) {
-            hero.applyLevel(progression.level());
+            applyGrowth();
             events.add(new OverworldEvent.LevelUp(progression.level()));
         }
     }

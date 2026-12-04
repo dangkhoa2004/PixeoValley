@@ -36,15 +36,11 @@ public final class PlayerProfileStore {
                 text = text.substring(1);
             }
             JsonValue json = new JsonReader().parse(text);
-            Map<String, Integer> skills = new HashMap<>();
-            JsonValue skillJson = json.get("skills");
-            if (skillJson != null) {
-                for (JsonValue s = skillJson.child; s != null; s = s.next) {
-                    skills.put(s.name, s.asInt());
-                }
-            }
+            Map<String, Integer> skills = readCounts(json.get("skills"));
+            Map<String, Integer> potential = readCounts(json.get("potential"));
             Progression progression = new Progression(Math.max(1, json.getInt("level", 1)),
-                    Math.max(0, json.getLong("exp", 0)), Math.max(0, json.getInt("points", 0)), skills);
+                    Math.max(0, json.getLong("exp", 0)), Math.max(0, json.getInt("points", 0)), skills, potential,
+                    json.getString("profession", ""));
             PlayerProfile profile = new PlayerProfile(
                     json.getString("name", ""),
                     json.getString("hero", ""),
@@ -65,13 +61,8 @@ public final class PlayerProfileStore {
 
     /** Ghi hồ sơ xuống đĩa; lỗi ghi bị bỏ qua. */
     public void save(PlayerProfile profile) {
-        StringBuilder skills = new StringBuilder();
-        for (Map.Entry<String, Integer> e : profile.progression().skillLevels().entrySet()) {
-            if (skills.length() > 0) {
-                skills.append(", ");
-            }
-            skills.append('"').append(escape(e.getKey())).append("\": ").append(e.getValue());
-        }
+        String skills = writeCounts(profile.progression().skillLevels());
+        String potential = writeCounts(profile.progression().potential());
         String json = "{\n"
                 + "  \"name\": \"" + escape(profile.name()) + "\",\n"
                 + "  \"hero\": \"" + escape(profile.heroId()) + "\",\n"
@@ -86,7 +77,9 @@ public final class PlayerProfileStore {
                 + "  \"level\": " + profile.progression().level() + ",\n"
                 + "  \"exp\": " + profile.progression().exp() + ",\n"
                 + "  \"points\": " + profile.progression().skillPoints() + ",\n"
-                + "  \"skills\": {" + skills + "}\n"
+                + "  \"skills\": {" + skills + "},\n"
+                + "  \"potential\": {" + potential + "},\n"
+                + "  \"profession\": \"" + escape(profile.progression().profession()) + "\"\n"
                 + "}\n";
         try {
             File parent = file.getAbsoluteFile().getParentFile();
@@ -102,6 +95,29 @@ public final class PlayerProfileStore {
     /** Máu/MP làm tròn hai chữ số thập phân để file không ghi số lẻ kiểu 64.699974 (dấu chấm cho mọi máy). */
     private static String vital(float value) {
         return String.format(java.util.Locale.ROOT, "%.2f", value);
+    }
+
+    /** Đọc {"id": số, ...}; thiếu mục thì trả về map rỗng. */
+    private static Map<String, Integer> readCounts(JsonValue obj) {
+        Map<String, Integer> out = new HashMap<>();
+        if (obj != null) {
+            for (JsonValue v = obj.child; v != null; v = v.next) {
+                out.put(v.name, v.asInt());
+            }
+        }
+        return out;
+    }
+
+    /** Ghi map id -> số thành phần thân của một đối tượng JSON. */
+    private static String writeCounts(Map<String, Integer> counts) {
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<String, Integer> e : counts.entrySet()) {
+            if (sb.length() > 0) {
+                sb.append(", ");
+            }
+            sb.append('"').append(escape(e.getKey())).append("\": ").append(e.getValue());
+        }
+        return sb.toString();
     }
 
     private static String escape(String s) {

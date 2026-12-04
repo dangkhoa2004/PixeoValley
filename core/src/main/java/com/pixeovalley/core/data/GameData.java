@@ -1,5 +1,6 @@
 package com.pixeovalley.core.data;
 
+import com.pixeovalley.core.sim.CharacterRules;
 import com.pixeovalley.core.sim.EquipSlot;
 import com.pixeovalley.core.sim.Forge;
 import com.pixeovalley.core.sim.Hero;
@@ -29,6 +30,7 @@ import java.util.function.Function;
  * @param monsterProjectiles đường dẫn ảnh đạn của các quái tầm xa, theo id quái
  * @param items              mọi vật phẩm: trang bị, tiêu hao rồi nguyên liệu (theo thứ tự trong items.json)
  * @param loot               luật rơi đồ khi hạ quái (loot.json)
+ * @param character          tiềm năng và nghề nghiệp (character.json)
  */
 public record GameData(
         List<HeroDef> heroes,
@@ -41,7 +43,8 @@ public record GameData(
         List<QuestDef> quests,
         List<ZoneDef> zones,
         WorldConfig world,
-        Forge.Config forge) {
+        Forge.Config forge,
+        CharacterRules character) {
 
     /**
      * Một nhân vật có thể chọn: chỉ số, sprite, ảnh đạn (null nếu đánh cận chiến) và âm thanh đòn đánh
@@ -116,13 +119,34 @@ public record GameData(
                 parseQuests(JsonNode.parse(read.apply("assets/data/quests.json"))),
                 parseZones(JsonNode.parse(read.apply("assets/data/zones.json"))),
                 parseWorld(JsonNode.parse(read.apply("assets/data/world.json"))),
-                parseForge(JsonNode.parse(read.apply("assets/data/forge.json"))));
+                parseForge(JsonNode.parse(read.apply("assets/data/forge.json"))),
+                parseCharacter(JsonNode.parse(read.apply("assets/data/character.json"))));
     }
 
     /** Bảng rơi đồ dựng sẵn cho thế giới chính: luật trong loot.json, bể trang bị và mốc EXP của quái yếu nhất. */
     public LootTable lootTable() {
         int minExp = monsters.stream().mapToInt(MonsterDef::exp).min().orElse(0);
         return new LootTable(loot, items, minExp);
+    }
+
+    private static CharacterRules parseCharacter(JsonNode json) {
+        JsonNode potential = json.get("potential");
+        List<CharacterRules.Attribute> attributes = new ArrayList<>();
+        for (JsonNode a : potential.get("attributes").children()) {
+            attributes.add(new CharacterRules.Attribute(a.getString("id"), a.getString("name"),
+                    a.getString("description", ""), parseStatMap(a.get("stats"))));
+        }
+        List<CharacterRules.Profession> professions = new ArrayList<>();
+        for (JsonNode p : json.get("professions").children()) {
+            JsonNode e = p.get("effects");
+            CharacterRules.Effects effects = new CharacterRules.Effects(e.getDouble("forgeGoldDiscount", 0),
+                    e.getDouble("potionHealBonus", 0), e.getDouble("itemDropBonus", 0), e.getDouble("goldBonus", 0),
+                    e.getDouble("materialDropBonus", 0), e.getInt("materialExtra", 0));
+            professions.add(new CharacterRules.Profession(p.getString("id"), p.getString("name"),
+                    p.getInt("unlockLevel", 1), p.getString("description", ""), effects));
+        }
+        return new CharacterRules(potential.getInt("pointsPerLevel", 0), attributes,
+                json.getLong("professionChangeGold", 0), professions);
     }
 
     private static LootTable.Rules parseLoot(JsonNode json) {

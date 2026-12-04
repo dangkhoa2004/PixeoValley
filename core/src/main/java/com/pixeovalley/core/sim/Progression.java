@@ -5,7 +5,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Tiến trình phát triển của hero: cấp, EXP, điểm kỹ năng và cấp của từng kỹ năng.
+ * Tiến trình phát triển của hero: cấp, EXP, điểm kỹ năng, cấp của từng kỹ năng, điểm tiềm năng đã cộng vào từng
+ * thuộc tính và nghề đang chọn (xem {@link CharacterRules}).
  *
  * <p>Đối tượng bất biến: mỗi thay đổi trả về một {@code Progression} mới. Đường cong EXP là
  * {@code expPerLevel x cấp hiện tại} (lấy từ world.json), được truyền vào khi cần.
@@ -16,8 +17,20 @@ public final class Progression {
     private final long exp;
     private final int skillPoints;
     private final Map<String, Integer> skillLevels;
+    private final Map<String, Integer> potential;
+    private final String profession;
 
+    /** Tiến trình chưa cộng điểm tiềm năng và chưa chọn nghề. */
     public Progression(int level, long exp, int skillPoints, Map<String, Integer> skillLevels) {
+        this(level, exp, skillPoints, skillLevels, Map.of(), "");
+    }
+
+    /**
+     * @param potential  điểm đã cộng vào từng thuộc tính tiềm năng (id thuộc tính -> số điểm)
+     * @param profession id nghề đang chọn; rỗng nghĩa là chưa chọn
+     */
+    public Progression(int level, long exp, int skillPoints, Map<String, Integer> skillLevels,
+                       Map<String, Integer> potential, String profession) {
         if (level < 1 || exp < 0 || skillPoints < 0) {
             throw new IllegalArgumentException("Tiến trình không hợp lệ");
         }
@@ -25,6 +38,14 @@ public final class Progression {
         this.exp = exp;
         this.skillPoints = skillPoints;
         this.skillLevels = Collections.unmodifiableMap(new HashMap<>(skillLevels));
+        Map<String, Integer> points = new HashMap<>();
+        potential.forEach((id, n) -> {
+            if (n > 0) {
+                points.put(id, n);
+            }
+        });
+        this.potential = Collections.unmodifiableMap(points);
+        this.profession = profession == null ? "" : profession;
     }
 
     /** Hero mới: cấp 1, không EXP, không điểm kỹ năng, mọi kỹ năng chưa học. */
@@ -62,7 +83,8 @@ public final class Progression {
             newLevel++;
             need = (long) expPerLevel * newLevel;
         }
-        return new Progression(newLevel, remaining, skillPoints + (newLevel - level), skillLevels);
+        return new Progression(newLevel, remaining, skillPoints + (newLevel - level), skillLevels, potential,
+                profession);
     }
 
     /** Cấp hiện tại của kỹ năng {@code skillId}; 0 nghĩa là chưa học. */
@@ -94,6 +116,36 @@ public final class Progression {
         }
         Map<String, Integer> next = new HashMap<>(skillLevels);
         next.put(skillId, skillLevel(skillId) + 1);
-        return new Progression(level, exp, skillPoints - learnCost(skillId), next);
+        return new Progression(level, exp, skillPoints - learnCost(skillId), next, potential, profession);
+    }
+
+    /** Số điểm tiềm năng đã cộng vào thuộc tính {@code attributeId}. */
+    public int potential(String attributeId) {
+        return potential.getOrDefault(attributeId, 0);
+    }
+
+    public Map<String, Integer> potential() {
+        return potential;
+    }
+
+    /** Tổng điểm tiềm năng đã cộng. */
+    public int spentPotential() {
+        return potential.values().stream().mapToInt(Integer::intValue).sum();
+    }
+
+    /** Cộng một điểm tiềm năng vào thuộc tính {@code attributeId} (người gọi kiểm tra còn điểm). */
+    public Progression addPotential(String attributeId) {
+        Map<String, Integer> next = new HashMap<>(potential);
+        next.merge(attributeId, 1, Integer::sum);
+        return new Progression(level, exp, skillPoints, skillLevels, next, profession);
+    }
+
+    /** Id nghề đang chọn; rỗng nghĩa là chưa chọn. */
+    public String profession() {
+        return profession;
+    }
+
+    public Progression withProfession(String professionId) {
+        return new Progression(level, exp, skillPoints, skillLevels, potential, professionId);
     }
 }

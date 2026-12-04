@@ -105,20 +105,26 @@ public final class LootTable {
         return Math.min(rules.maxChanceMultiplier(), 1 + steps);
     }
 
-    /** Tung đồ rơi khi hạ {@code monster}. */
+    /** Tung đồ rơi khi hạ {@code monster}, không có hiệu ứng nghề. */
     public Drop roll(MonsterDef monster, Random rng) {
+        return roll(monster, rng, CharacterRules.Effects.NONE);
+    }
+
+    /** Tung đồ rơi khi hạ {@code monster}, có hiệu ứng nghề (Thợ Săn, Khai Khoáng). */
+    public Drop roll(MonsterDef monster, Random rng, CharacterRules.Effects bonus) {
         double mul = chanceMultiplier(monster);
+        double itemMul = mul * (1 + bonus.itemDropBonus());
         Map<String, Integer> materials = new LinkedHashMap<>();
-        if (materialWeight > 0 && rng.nextDouble() < rules.materialChance() * mul) {
+        if (materialWeight > 0 && rng.nextDouble() < rules.materialChance() * mul * (1 + bonus.materialDropBonus())) {
             MaterialDrop pick = pickMaterial(rng);
-            int count = pick.min() + rng.nextInt(pick.max() - pick.min() + 1);
+            int count = pick.min() + rng.nextInt(pick.max() - pick.min() + 1) + bonus.materialExtra();
             materials.put(pick.id(), count);
         }
         List<OwnedItem> items = new ArrayList<>();
-        if (equipmentWeight > 0 && rng.nextDouble() < rules.equipmentChance() * mul) {
+        if (equipmentWeight > 0 && rng.nextDouble() < rules.equipmentChance() * itemMul) {
             items.add(OwnedItem.of(pick(equipmentPool, equipmentWeight, rng).id(), Rarity.roll(rng)));
         }
-        if (potionWeight > 0 && rng.nextDouble() < rules.potionChance() * mul) {
+        if (potionWeight > 0 && rng.nextDouble() < rules.potionChance() * itemMul) {
             items.add(OwnedItem.of(pick(potionPool, potionWeight, rng).id(), Rarity.COMMON));
         }
         return materials.isEmpty() && items.isEmpty() ? Drop.NONE : new Drop(materials, items);

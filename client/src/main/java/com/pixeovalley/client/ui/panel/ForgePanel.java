@@ -481,7 +481,7 @@ public final class ForgePanel {
                 if (tr == null) {
                     return "Công thức không tồn tại.";
                 }
-                if (vault.gold() < tr.gold()) {
+                if (vault.gold() < forge.price(tr.gold())) {
                     return "Không đủ vàng.";
                 }
                 return vault.hasMaterials(tr.from()) ? null : "Không đủ nguyên liệu.";
@@ -505,7 +505,7 @@ public final class ForgePanel {
                 if (level >= forge.config().maxEnhance()) {
                     return "Trang bị đã đạt cấp rèn tối đa.";
                 }
-                if (vault.gold() < forge.config().enhanceGold() * (level + 1)) {
+                if (vault.gold() < forge.enhancePrice(level)) {
                     return "Không đủ vàng.";
                 }
                 return vault.hasMaterials(scaled(forge.config().enhanceMaterials(), level + 1))
@@ -524,7 +524,7 @@ public final class ForgePanel {
             }
             case ENGRAVE -> {
                 Forge.Engrave rule = forge.config().engrave();
-                if (vault.gold() < rule.gold()) {
+                if (vault.gold() < forge.price(rule.gold())) {
                     return "Không đủ vàng.";
                 }
                 return vault.hasMaterials(rule.materials()) ? null : "Không đủ nguyên liệu.";
@@ -537,7 +537,7 @@ public final class ForgePanel {
                 if (item.extra(OwnedItem.Kind.RUNE).isPresent()) {
                     return "Trang bị đã có cổ ngữ.";
                 }
-                if (vault.gold() < rune.get().gold()) {
+                if (vault.gold() < forge.price(rune.get().gold())) {
                     return "Không đủ vàng.";
                 }
                 return vault.hasMaterials(rune.get().materials()) ? null : "Không đủ nguyên liệu.";
@@ -602,11 +602,11 @@ public final class ForgePanel {
     }
 
     /** Lý do chưa chế tạo được công thức (thiếu nguyên liệu hoặc vàng), hoặc null nếu đủ. */
-    private static String lackReason(Vault vault, Recipe recipe) {
+    private String lackReason(Vault vault, Recipe recipe) {
         if (!vault.hasMaterials(recipe.inputs())) {
             return "Không đủ nguyên liệu.";
         }
-        if (vault.gold() < recipe.gold()) {
+        if (vault.gold() < forge.price(recipe.gold())) {
             return "Không đủ vàng.";
         }
         return null;
@@ -619,6 +619,11 @@ public final class ForgePanel {
     }
 
     /** Màu theo độ hiếm, dùng cho tên vật phẩm, nhãn và viền thẻ. */
+    /** Hệ số nhân giá vàng (ví dụ 0.8 khi nghề Thợ Rèn giảm 20%); giá hiển thị và giá trả luôn khớp nhau. */
+    public void setGoldMultiplier(double multiplier) {
+        forge.setGoldMultiplier(multiplier);
+    }
+
     public static Color rarityColor(Rarity rarity) {
         return switch (rarity) {
             case COMMON -> COMMON_COLOR;
@@ -733,7 +738,8 @@ public final class ForgePanel {
                 Recipe recipe = recipes.get(index);
                 boolean ready = lackReason(vault, recipe) == null;
                 return new Row(itemName(recipe.outputId()), iconOf(recipe.outputId()), recipe.rarity(),
-                        recipe.rarity().name(), recipe.gold() + " vàng  ·  " + (ready ? "Đủ nguyên liệu" : "Còn thiếu"),
+                        recipe.rarity().name(),
+                        forge.price(recipe.gold()) + " vàng  ·  " + (ready ? "Đủ nguyên liệu" : "Còn thiếu"),
                         ready ? OK : LACK);
             }
             case ALCHEMY -> {
@@ -741,7 +747,8 @@ public final class ForgePanel {
                 boolean ready = blocker(vault, tab, index, 0) == null;
                 String to = tr.to().keySet().stream().findFirst().orElse(null);
                 return new Row(tr.name(), iconOf(to), Rarity.COMMON, "GIẢ KIM",
-                        tr.gold() + " vàng  ·  " + (ready ? "Đủ nguyên liệu" : "Còn thiếu"), ready ? OK : LACK);
+                        forge.price(tr.gold()) + " vàng  ·  " + (ready ? "Đủ nguyên liệu" : "Còn thiếu"),
+                        ready ? OK : LACK);
             }
             default -> {
                 OwnedItem item = vault.bag().get(index);
@@ -755,7 +762,7 @@ public final class ForgePanel {
                         } else {
                             boolean ready = blocker(vault, tab, index, 0) == null;
                             status = "Rèn +" + (item.enhance() + 1) + ": "
-                                    + forge.config().enhanceGold() * (item.enhance() + 1) + " vàng";
+                                    + forge.enhancePrice(item.enhance()) + " vàng";
                             color = ready ? OK : LACK;
                         }
                     }
@@ -872,27 +879,27 @@ public final class ForgePanel {
                 Recipe recipe = recipeAt(selected);
                 if (recipe != null) {
                     addMaterialSlots(slots, vault, recipe.inputs());
-                    addGoldSlot(slots, vault, recipe.gold());
+                    addGoldSlot(slots, vault, forge.price(recipe.gold()));
                 }
             }
             case ENHANCE -> {
                 OwnedItem item = bagItem(vault, selected);
                 if (item != null) {
                     addMaterialSlots(slots, vault, scaled(forge.config().enhanceMaterials(), item.enhance() + 1));
-                    addGoldSlot(slots, vault, forge.config().enhanceGold() * (item.enhance() + 1));
+                    addGoldSlot(slots, vault, forge.enhancePrice(item.enhance()));
                 }
             }
             case ALCHEMY -> {
                 Forge.Transmute tr = transmuteAt(selected);
                 if (tr != null) {
                     addMaterialSlots(slots, vault, tr.from());
-                    addGoldSlot(slots, vault, tr.gold());
+                    addGoldSlot(slots, vault, forge.price(tr.gold()));
                 }
             }
             case ENGRAVE -> {
                 Forge.Engrave rule = forge.config().engrave();
                 addMaterialSlots(slots, vault, rule.materials());
-                addGoldSlot(slots, vault, rule.gold());
+                addGoldSlot(slots, vault, forge.price(rule.gold()));
             }
             case SOCKET -> {
                 List<Forge.Gem> gems = forge.config().gems();
@@ -1102,8 +1109,8 @@ public final class ForgePanel {
             out.add(new Line("   " + itemName(e.getKey()) + " (" + have + "/" + e.getValue() + ")", true,
                     have >= e.getValue() ? OK : LACK));
         }
-        out.add(new Line("   Vàng (" + vault.gold() + "/" + tr.gold() + ")", true,
-                vault.gold() >= tr.gold() ? OK : LACK));
+        out.add(new Line("   Vàng (" + vault.gold() + "/" + forge.price(tr.gold()) + ")", true,
+                vault.gold() >= forge.price(tr.gold()) ? OK : LACK));
         out.add(new Line("Nhận được:", true, MUTED));
         for (Map.Entry<String, Integer> e : tr.to().entrySet()) {
             out.add(new Line("   " + e.getValue() + " × " + itemName(e.getKey()), true, GOOD));
@@ -1132,8 +1139,9 @@ public final class ForgePanel {
                     TEXT));
         }
         out.add(new Line("Đục lại sẽ thay dòng hiện tại.", true, MUTED));
-        out.add(new Line("Chi phí: " + rule.gold() + " vàng (" + vault.gold() + "/" + rule.gold() + ")", true,
-                vault.gold() >= rule.gold() ? OK : LACK));
+        long engraveGold = forge.price(rule.gold());
+        out.add(new Line("Chi phí: " + engraveGold + " vàng (" + vault.gold() + "/" + engraveGold + ")", true,
+                vault.gold() >= forge.price(rule.gold()) ? OK : LACK));
     }
 
     private void inscribeDetail(Vault vault, List<Line> out) {
@@ -1159,8 +1167,9 @@ public final class ForgePanel {
         ItemInstance after = Vault.instantiate(item.withExtra(new OwnedItem.Bonus(OwnedItem.Kind.RUNE, rune.id(),
                 rune.stat(), rune.value())), def);
         addCompare(out, before.stats(), after.stats());
-        out.add(new Line("Chi phí: " + rune.gold() + " vàng (" + vault.gold() + "/" + rune.gold() + ")", true,
-                vault.gold() >= rune.gold() ? OK : LACK));
+        long runeGold = forge.price(rune.gold());
+        out.add(new Line("Chi phí: " + runeGold + " vàng (" + vault.gold() + "/" + runeGold + ")", true,
+                vault.gold() >= forge.price(rune.gold()) ? OK : LACK));
         for (Map.Entry<String, Integer> e : rune.materials().entrySet()) {
             int have = vault.materials().getOrDefault(e.getKey(), 0);
             out.add(new Line("   " + itemName(e.getKey()) + " (" + have + "/" + e.getValue() + ")", true,

@@ -1,0 +1,30 @@
+{
+  "potential": {
+    "pointsPerLevel": 3,
+    "attributes": [
+      { "id": "strength", "name": "Sức mạnh", "description": "Mỗi điểm: +1.5 tấn công.",
+        "stats": { "ATTACK": 1.5 } },
+      { "id": "intellect", "name": "Trí tuệ", "description": "Mỗi điểm: +0.5% tỉ lệ, +3% sát thương chí mạng.",
+        "stats": { "CRIT_CHANCE": 0.005, "CRIT_DAMAGE": 0.03 } },
+      { "id": "vitality", "name": "Thể lực", "description": "Mỗi điểm: +8 máu tối đa, +0.2 phòng thủ.",
+        "stats": { "MAX_HP": 8, "DEFENSE": 0.2 } },
+      { "id": "agility", "name": "Nhanh nhẹn", "description": "Mỗi điểm: +1.5% tốc độ đánh, +0.5% tốc độ di chuyển.",
+        "stats": { "ATTACK_SPEED_PERCENT": 1.5, "MOVE_SPEED_PERCENT": 0.5 } }
+    ]
+  },
+  "professionChangeGold": 200,
+  "professions": [
+    { "id": "smith", "name": "Thợ Rèn", "unlockLevel": 5,
+      "description": "Mọi thao tác ở lò rèn rẻ hơn 20% vàng.",
+      "effects": { "forgeGoldDiscount": 0.2 } },
+    { "id": "alchemist", "name": "Giả Kim Thuật", "unlockLevel": 10,
+      "description": "Bình máu hồi thêm 50%.",
+      "effects": { "potionHealBonus": 0.5 } },
+    { "id": "hunter", "name": "Thợ Săn", "unlockLevel": 15,
+      "description": "Tỉ lệ rơi trang bị và bình máu +50%, vàng khi hạ quái +20%.",
+      "effects": { "itemDropBonus": 0.5, "goldBonus": 0.2 } },
+    { "id": "miner", "name": "Khai Khoáng", "unlockLevel": 20,
+      "description": "Tỉ lệ rơi nguyên liệu +30%, mỗi lần rơi thêm 1 nguyên liệu.",
+      "effects": { "materialDropBonus": 0.3, "materialExtra": 1 } }
+  ]
+}

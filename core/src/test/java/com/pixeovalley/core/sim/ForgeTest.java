@@ -226,4 +226,13 @@ class ForgeTest {
 
         assertEquals(List.of(item), restored.bag());
     }
+
+    @Test
+    void goldMultiplierDiscountsEveryPrice() {
+        Forge forge = new Forge(CONFIG);
+        long full = forge.enhancePrice(2);
+        forge.setGoldMultiplier(0.8);
+        assertEquals(Math.round(full * 0.8), forge.enhancePrice(2));
+        assertEquals(80, forge.price(100));
+    }
 }

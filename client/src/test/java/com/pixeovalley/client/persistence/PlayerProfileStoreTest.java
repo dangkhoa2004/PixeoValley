@@ -61,4 +61,17 @@ class PlayerProfileStoreTest {
         Files.writeString(file.toPath(), "{ không phải json", StandardCharsets.UTF_8);
         assertFalse(new PlayerProfileStore(file).load().isPresent());
     }
+
+    @Test
+    void potentialAndProfessionRoundTrip() {
+        PlayerProfileStore store = new PlayerProfileStore(new File(dir, "profile.json"));
+        com.pixeovalley.core.sim.Progression progression = new com.pixeovalley.core.sim.Progression(7, 12, 1,
+                java.util.Map.of("fireball", 2), java.util.Map.of("strength", 3, "agility", 1), "smith");
+        store.save(PlayerProfile.newPlayer("Lan", "knight").withProgression(progression));
+        com.pixeovalley.core.sim.Progression loaded = store.load().orElseThrow().progression();
+        assertEquals(3, loaded.potential("strength"));
+        assertEquals(1, loaded.potential("agility"));
+        assertEquals("smith", loaded.profession());
+        assertEquals(2, loaded.skillLevel("fireball"));
+    }
 }
