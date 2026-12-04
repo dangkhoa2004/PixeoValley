@@ -109,4 +109,16 @@ class GameContentTest {
         }
         assertTrue(missing.isEmpty(), "Thiếu file âm thanh: " + missing);
     }
+
+    @Test
+    void killQuestTextMatchesRequiredCount() {
+        List<String> wrong = new ArrayList<>();
+        for (QuestDef q : load().quests()) {
+            QuestDef.Objective o = q.objective();
+            if (o.type() == QuestDef.Objective.Type.KILL && !o.text().contains(" " + o.count() + " ")) {
+                wrong.add(q.id() + ": cần " + o.count() + " nhưng ghi \"" + o.text() + "\"");
+            }
+        }
+        assertTrue(wrong.isEmpty(), "Số quái trong chữ nhiệm vụ phải khớp số yêu cầu: " + wrong);
+    }
 }

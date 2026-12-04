@@ -96,7 +96,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_01",
-        "count": 65,
+        "count": 10,
         "text": "Tiêu diệt 10 quái ở Thung Lũng Xương"
       },
       "done": [
@@ -201,7 +201,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_02",
-        "count": 80,
+        "count": 12,
         "text": "Tiêu diệt 12 quái ở Bãi Săn Sói"
       },
       "done": [
@@ -306,7 +306,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_03",
-        "count": 90,
+        "count": 14,
         "text": "Tiêu diệt 14 quái ở Đồi Hắc Phong"
       },
       "done": [
@@ -411,7 +411,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_04",
-        "count": 105,
+        "count": 16,
         "text": "Tiêu diệt 16 quái ở Rừng Oán Hồn"
       },
       "done": [
@@ -516,7 +516,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_05",
-        "count": 115,
+        "count": 18,
         "text": "Tiêu diệt 18 quái ở Đầm Sương Mù"
       },
       "done": [
@@ -621,7 +621,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_06",
-        "count": 130,
+        "count": 20,
         "text": "Tiêu diệt 20 quái ở Hẻm Núi Đỏ"
       },
       "done": [
@@ -726,7 +726,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_07",
-        "count": 145,
+        "count": 22,
         "text": "Tiêu diệt 22 quái ở Đồng Hoang Lửa"
       },
       "done": [
@@ -831,7 +831,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_08",
-        "count": 155,
+        "count": 24,
         "text": "Tiêu diệt 24 quái ở Bình Nguyên Tử Khí"
       },
       "done": [
@@ -936,7 +936,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_01",
-        "count": 170,
+        "count": 26,
         "text": "Tiêu diệt 26 quái ở Thung Lũng Xương"
       },
       "done": [
@@ -1041,7 +1041,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_02",
-        "count": 180,
+        "count": 28,
         "text": "Tiêu diệt 28 quái ở Bãi Săn Sói"
       },
       "done": [
@@ -1146,7 +1146,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_03",
-        "count": 65,
+        "count": 10,
         "text": "Tiêu diệt 10 quái ở Đồi Hắc Phong"
       },
       "done": [
@@ -1251,7 +1251,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_04",
-        "count": 80,
+        "count": 12,
         "text": "Tiêu diệt 12 quái ở Rừng Oán Hồn"
       },
       "done": [
@@ -1356,7 +1356,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_05",
-        "count": 90,
+        "count": 14,
         "text": "Tiêu diệt 14 quái ở Đầm Sương Mù"
       },
       "done": [
@@ -1461,7 +1461,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_06",
-        "count": 105,
+        "count": 16,
         "text": "Tiêu diệt 16 quái ở Hẻm Núi Đỏ"
       },
       "done": [
@@ -1566,7 +1566,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_07",
-        "count": 115,
+        "count": 18,
         "text": "Tiêu diệt 18 quái ở Đồng Hoang Lửa"
       },
       "done": [
@@ -1671,7 +1671,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_08",
-        "count": 130,
+        "count": 20,
         "text": "Tiêu diệt 20 quái ở Bình Nguyên Tử Khí"
       },
       "done": [
@@ -1776,7 +1776,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_01",
-        "count": 145,
+        "count": 22,
         "text": "Tiêu diệt 22 quái ở Thung Lũng Xương"
       },
       "done": [
@@ -1881,7 +1881,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_02",
-        "count": 155,
+        "count": 24,
         "text": "Tiêu diệt 24 quái ở Bãi Săn Sói"
       },
       "done": [
@@ -1986,7 +1986,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_03",
-        "count": 170,
+        "count": 26,
         "text": "Tiêu diệt 26 quái ở Đồi Hắc Phong"
       },
       "done": [
@@ -2091,7 +2091,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_04",
-        "count": 180,
+        "count": 28,
         "text": "Tiêu diệt 28 quái ở Rừng Oán Hồn"
       },
       "done": [
@@ -2196,7 +2196,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_05",
-        "count": 65,
+        "count": 10,
         "text": "Tiêu diệt 10 quái ở Đầm Sương Mù"
       },
       "done": [
@@ -2301,7 +2301,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_06",
-        "count": 80,
+        "count": 12,
         "text": "Tiêu diệt 12 quái ở Hẻm Núi Đỏ"
       },
       "done": [
@@ -2406,7 +2406,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_07",
-        "count": 90,
+        "count": 14,
         "text": "Tiêu diệt 14 quái ở Đồng Hoang Lửa"
       },
       "done": [
@@ -2511,7 +2511,7 @@
       "objective": {
         "type": "KILL",
         "target": "zone_08",
-        "count": 105,
+        "count": 16,
         "text": "Tiêu diệt 16 quái ở Bình Nguyên Tử Khí"
       },
       "done": [
