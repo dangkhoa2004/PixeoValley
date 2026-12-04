@@ -27,6 +27,7 @@ import com.pixeovalley.core.sim.Hero;
 import com.pixeovalley.core.sim.ItemDef;
 import com.pixeovalley.core.sim.ItemInstance;
 import com.pixeovalley.core.sim.MonsterDef;
+import com.pixeovalley.core.sim.MonsterScaling;
 import com.pixeovalley.core.sim.NpcDef;
 import com.pixeovalley.core.sim.OverworldEvent;
 import com.pixeovalley.core.sim.OverworldRun;
@@ -222,10 +223,12 @@ public final class OverworldScreen extends ScreenAdapter {
         var land = WorldGround.of(map);
         List<WorldMonster> monsters = new ArrayList<>();
         for (WorldMonsterSpawn spawn : WorldEntities.monsters(map)) {
-            MonsterDef def = monsterDefs.get(spawn.monsterId());
-            if (def == null) {
+            MonsterDef base = monsterDefs.get(spawn.monsterId());
+            if (base == null) {
                 continue;
             }
+            // Quái theo vùng mạnh dần: chỉ số lấy theo hệ số của vùng, sprite và đạn vẫn theo loại gốc.
+            MonsterDef def = MonsterScaling.forZone(base, ctx.data.zones(), spawn.zoneId());
             if (!monsterSprites.containsKey(def.id())) {
                 monsterSprites.put(def.id(), ctx.assets.monster(def));
             }
@@ -553,7 +556,9 @@ public final class OverworldScreen extends ScreenAdapter {
                 case OverworldEvent.QuestUpdate q -> quests.current().ifPresent(quest -> showNotice(
                         q.event() == QuestTracker.Event.OBJECTIVE_DONE
                                 ? "Mục tiêu hoàn thành: hãy quay về " + npcName(quest.giver()) + " để nhận thưởng."
-                                : "Nhiệm vụ: " + quests.progress() + "/" + quest.objective().count() + " quái."));
+                                : "Nhiệm vụ: " + quests.progress() + "/" + quest.objective().count()
+                                + (quest.objective().type() == QuestDef.Objective.Type.COLLECT
+                                        ? " nguyên liệu." : " quái.")));
                 case OverworldEvent.LevelUp l -> showNotice("Lên cấp " + l.level() + "! Nhận điểm kỹ năng để học thêm.");
                 case OverworldEvent.Revived r -> showNotice("Bạn đã gục ngã và hồi sinh giữa bản đồ.");
                 case OverworldEvent.HeroAttack a ->

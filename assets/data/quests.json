@@ -19,7 +19,7 @@
         "Nhờ có Gorin Thợ Săn, ta đã có manh mối mới."
       ],
       "gold": 5,
-      "exp": 30
+      "exp": 18
     },
     {
       "id": "main_002",
@@ -40,7 +40,7 @@
         "Nhờ có Vorn Thợ Mỏ, ta đã có manh mối mới."
       ],
       "gold": 10,
-      "exp": 34
+      "exp": 20
     },
     {
       "id": "main_003",
@@ -61,7 +61,7 @@
         "Ngươi đã đến Thung Lũng Xương rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 10,
-      "exp": 38
+      "exp": 23
     },
     {
       "id": "main_004",
@@ -82,7 +82,7 @@
         "Nhờ có Ren Đưa Tin, ta đã có manh mối mới."
       ],
       "gold": 10,
-      "exp": 42
+      "exp": 25
     },
     {
       "id": "main_005",
@@ -103,7 +103,7 @@
         "Nhờ có Sơn Lính Gác, ta đã có manh mối mới."
       ],
       "gold": 15,
-      "exp": 46
+      "exp": 27
     },
     {
       "id": "main_006",
@@ -124,7 +124,7 @@
         "Ngươi đã đến Bãi Săn Sói rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 15,
-      "exp": 50
+      "exp": 29
     },
     {
       "id": "main_007",
@@ -145,7 +145,7 @@
         "Nhờ có Thuần Thợ Đá, ta đã có manh mối mới."
       ],
       "gold": 15,
-      "exp": 54
+      "exp": 31
     },
     {
       "id": "main_008",
@@ -166,7 +166,7 @@
         "Nhờ có Lâm Luyện Kim, ta đã có manh mối mới."
       ],
       "gold": 15,
-      "exp": 58
+      "exp": 34
     },
     {
       "id": "main_009",
@@ -187,7 +187,7 @@
         "Ngươi đã đến Đồi Hắc Phong rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 20,
-      "exp": 62
+      "exp": 36
     },
     {
       "id": "main_010",
@@ -208,7 +208,7 @@
         "Nhờ có Rolf Đầu Bếp, ta đã có manh mối mới."
       ],
       "gold": 20,
-      "exp": 66
+      "exp": 38
     },
     {
       "id": "main_011",
@@ -229,7 +229,7 @@
         "Nhờ có Ilse Thợ Dệt, ta đã có manh mối mới."
       ],
       "gold": 20,
-      "exp": 70
+      "exp": 40
     },
     {
       "id": "main_012",
@@ -250,7 +250,7 @@
         "Ngươi đã đến Rừng Oán Hồn rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 25,
-      "exp": 74
+      "exp": 42
     },
     {
       "id": "main_013",
@@ -271,7 +271,7 @@
         "Nhờ có Aldric Thủ Thư, ta đã có manh mối mới."
       ],
       "gold": 25,
-      "exp": 78
+      "exp": 44
     },
     {
       "id": "main_014",
@@ -292,7 +292,7 @@
         "Nhờ có Lysa Học Giả, ta đã có manh mối mới."
       ],
       "gold": 25,
-      "exp": 82
+      "exp": 46
     },
     {
       "id": "main_015",
@@ -313,7 +313,7 @@
         "Ngươi đã đến Đầm Sương Mù rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 30,
-      "exp": 86
+      "exp": 48
     },
     {
       "id": "main_016",
@@ -334,7 +334,7 @@
         "Nhờ có Vesna Thợ Gốm, ta đã có manh mối mới."
       ],
       "gold": 30,
-      "exp": 90
+      "exp": 50
     },
     {
       "id": "main_017",
@@ -355,7 +355,7 @@
         "Nhờ có Ondra Pháp Sư Cũ, ta đã có manh mối mới."
       ],
       "gold": 30,
-      "exp": 94
+      "exp": 52
     },
     {
       "id": "main_018",
@@ -376,7 +376,7 @@
         "Ngươi đã đến Hẻm Núi Đỏ rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 35,
-      "exp": 98
+      "exp": 54
     },
     {
       "id": "main_019",
@@ -397,7 +397,7 @@
         "Nhờ có Mai Giữ Kho, ta đã có manh mối mới."
       ],
       "gold": 35,
-      "exp": 102
+      "exp": 56
     },
     {
       "id": "main_020",
@@ -418,7 +418,7 @@
         "Nhờ có Orla Mục Sư, ta đã có manh mối mới."
       ],
       "gold": 35,
-      "exp": 106
+      "exp": 58
     },
     {
       "id": "main_021",
@@ -439,7 +439,7 @@
         "Ngươi đã đến Đồng Hoang Lửa rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 40,
-      "exp": 110
+      "exp": 60
     },
     {
       "id": "main_022",
@@ -460,7 +460,7 @@
         "Nhờ có Eldrin Pháp Sư, ta đã có manh mối mới."
       ],
       "gold": 40,
-      "exp": 114
+      "exp": 61
     },
     {
       "id": "main_023",
@@ -481,7 +481,7 @@
         "Nhờ có Nyra Chỉ Dẫn, ta đã có manh mối mới."
       ],
       "gold": 40,
-      "exp": 118
+      "exp": 63
     },
     {
       "id": "main_024",
@@ -502,7 +502,7 @@
         "Ngươi đã đến Bình Nguyên Tử Khí rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 45,
-      "exp": 122
+      "exp": 65
     },
     {
       "id": "main_025",
@@ -523,7 +523,7 @@
         "Nhờ có Gideon Hiệp Sĩ Cũ, ta đã có manh mối mới."
       ],
       "gold": 45,
-      "exp": 126
+      "exp": 67
     },
     {
       "id": "main_026",
@@ -544,7 +544,7 @@
         "Nhờ có Bran Thợ Rèn, ta đã có manh mối mới."
       ],
       "gold": 45,
-      "exp": 130
+      "exp": 68
     },
     {
       "id": "main_027",
@@ -565,7 +565,7 @@
         "Ngươi đã đến Thung Lũng Xương rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 45,
-      "exp": 134
+      "exp": 70
     },
     {
       "id": "main_028",
@@ -586,7 +586,7 @@
         "Nhờ có Hamon Nông Dân, ta đã có manh mối mới."
       ],
       "gold": 50,
-      "exp": 138
+      "exp": 72
     },
     {
       "id": "main_029",
@@ -607,7 +607,7 @@
         "Nhờ có Tobin Chăn Ngựa, ta đã có manh mối mới."
       ],
       "gold": 50,
-      "exp": 142
+      "exp": 74
     },
     {
       "id": "main_030",
@@ -628,7 +628,7 @@
         "Ngươi đã đến Bãi Săn Sói rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 50,
-      "exp": 146
+      "exp": 75
     },
     {
       "id": "main_031",
@@ -649,7 +649,7 @@
         "Nhờ có Gorin Thợ Săn, ta đã có manh mối mới."
       ],
       "gold": 55,
-      "exp": 150
+      "exp": 77
     },
     {
       "id": "main_032",
@@ -670,7 +670,7 @@
         "Nhờ có Vorn Thợ Mỏ, ta đã có manh mối mới."
       ],
       "gold": 55,
-      "exp": 154
+      "exp": 78
     },
     {
       "id": "main_033",
@@ -691,7 +691,7 @@
         "Ngươi đã đến Đồi Hắc Phong rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 55,
-      "exp": 158
+      "exp": 80
     },
     {
       "id": "main_034",
@@ -712,7 +712,7 @@
         "Nhờ có Ren Đưa Tin, ta đã có manh mối mới."
       ],
       "gold": 60,
-      "exp": 162
+      "exp": 81
     },
     {
       "id": "main_035",
@@ -733,7 +733,7 @@
         "Nhờ có Sơn Lính Gác, ta đã có manh mối mới."
       ],
       "gold": 60,
-      "exp": 166
+      "exp": 83
     },
     {
       "id": "main_036",
@@ -754,7 +754,7 @@
         "Ngươi đã đến Rừng Oán Hồn rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 60,
-      "exp": 170
+      "exp": 84
     },
     {
       "id": "main_037",
@@ -775,7 +775,7 @@
         "Nhờ có Thuần Thợ Đá, ta đã có manh mối mới."
       ],
       "gold": 65,
-      "exp": 174
+      "exp": 86
     },
     {
       "id": "main_038",
@@ -796,7 +796,7 @@
         "Nhờ có Lâm Luyện Kim, ta đã có manh mối mới."
       ],
       "gold": 65,
-      "exp": 178
+      "exp": 87
     },
     {
       "id": "main_039",
@@ -817,7 +817,7 @@
         "Ngươi đã đến Đầm Sương Mù rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 65,
-      "exp": 182
+      "exp": 89
     },
     {
       "id": "main_040",
@@ -838,7 +838,7 @@
         "Nhờ có Rolf Đầu Bếp, ta đã có manh mối mới."
       ],
       "gold": 70,
-      "exp": 186
+      "exp": 90
     },
     {
       "id": "main_041",
@@ -859,7 +859,7 @@
         "Nhờ có Ilse Thợ Dệt, ta đã có manh mối mới."
       ],
       "gold": 70,
-      "exp": 190
+      "exp": 92
     },
     {
       "id": "main_042",
@@ -880,7 +880,7 @@
         "Ngươi đã đến Hẻm Núi Đỏ rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 70,
-      "exp": 194
+      "exp": 93
     },
     {
       "id": "main_043",
@@ -901,7 +901,7 @@
         "Nhờ có Aldric Thủ Thư, ta đã có manh mối mới."
       ],
       "gold": 70,
-      "exp": 198
+      "exp": 94
     },
     {
       "id": "main_044",
@@ -922,7 +922,7 @@
         "Nhờ có Lysa Học Giả, ta đã có manh mối mới."
       ],
       "gold": 75,
-      "exp": 202
+      "exp": 96
     },
     {
       "id": "main_045",
@@ -943,7 +943,7 @@
         "Ngươi đã đến Đồng Hoang Lửa rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 75,
-      "exp": 206
+      "exp": 97
     },
     {
       "id": "main_046",
@@ -964,7 +964,7 @@
         "Nhờ có Vesna Thợ Gốm, ta đã có manh mối mới."
       ],
       "gold": 75,
-      "exp": 210
+      "exp": 98
     },
     {
       "id": "main_047",
@@ -985,7 +985,7 @@
         "Nhờ có Ondra Pháp Sư Cũ, ta đã có manh mối mới."
       ],
       "gold": 80,
-      "exp": 214
+      "exp": 99
     },
     {
       "id": "main_048",
@@ -1006,7 +1006,7 @@
         "Ngươi đã đến Bình Nguyên Tử Khí rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 80,
-      "exp": 218
+      "exp": 101
     },
     {
       "id": "main_049",
@@ -1027,7 +1027,7 @@
         "Nhờ có Mai Giữ Kho, ta đã có manh mối mới."
       ],
       "gold": 80,
-      "exp": 222
+      "exp": 102
     },
     {
       "id": "main_050",
@@ -1048,7 +1048,7 @@
         "Nhờ có Orla Mục Sư, ta đã có manh mối mới."
       ],
       "gold": 85,
-      "exp": 226
+      "exp": 103
     },
     {
       "id": "main_051",
@@ -1069,7 +1069,7 @@
         "Ngươi đã đến Thung Lũng Xương rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 85,
-      "exp": 230
+      "exp": 104
     },
     {
       "id": "main_052",
@@ -1090,7 +1090,7 @@
         "Nhờ có Eldrin Pháp Sư, ta đã có manh mối mới."
       ],
       "gold": 85,
-      "exp": 234
+      "exp": 105
     },
     {
       "id": "main_053",
@@ -1111,7 +1111,7 @@
         "Nhờ có Nyra Chỉ Dẫn, ta đã có manh mối mới."
       ],
       "gold": 90,
-      "exp": 238
+      "exp": 106
     },
     {
       "id": "main_054",
@@ -1132,7 +1132,7 @@
         "Ngươi đã đến Bãi Săn Sói rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 90,
-      "exp": 242
+      "exp": 107
     },
     {
       "id": "main_055",
@@ -1153,7 +1153,7 @@
         "Nhờ có Gideon Hiệp Sĩ Cũ, ta đã có manh mối mới."
       ],
       "gold": 90,
-      "exp": 246
+      "exp": 109
     },
     {
       "id": "main_056",
@@ -1174,7 +1174,7 @@
         "Nhờ có Bran Thợ Rèn, ta đã có manh mối mới."
       ],
       "gold": 95,
-      "exp": 250
+      "exp": 110
     },
     {
       "id": "main_057",
@@ -1195,7 +1195,7 @@
         "Ngươi đã đến Đồi Hắc Phong rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 95,
-      "exp": 254
+      "exp": 111
     },
     {
       "id": "main_058",
@@ -1216,7 +1216,7 @@
         "Nhờ có Hamon Nông Dân, ta đã có manh mối mới."
       ],
       "gold": 95,
-      "exp": 258
+      "exp": 112
     },
     {
       "id": "main_059",
@@ -1237,7 +1237,7 @@
         "Nhờ có Tobin Chăn Ngựa, ta đã có manh mối mới."
       ],
       "gold": 100,
-      "exp": 262
+      "exp": 113
     },
     {
       "id": "main_060",
@@ -1258,7 +1258,7 @@
         "Ngươi đã đến Rừng Oán Hồn rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 100,
-      "exp": 266
+      "exp": 113
     },
     {
       "id": "main_061",
@@ -1279,7 +1279,7 @@
         "Nhờ có Gorin Thợ Săn, ta đã có manh mối mới."
       ],
       "gold": 100,
-      "exp": 270
+      "exp": 114
     },
     {
       "id": "main_062",
@@ -1300,7 +1300,7 @@
         "Nhờ có Vorn Thợ Mỏ, ta đã có manh mối mới."
       ],
       "gold": 100,
-      "exp": 274
+      "exp": 115
     },
     {
       "id": "main_063",
@@ -1321,7 +1321,7 @@
         "Ngươi đã đến Đầm Sương Mù rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 105,
-      "exp": 278
+      "exp": 116
     },
     {
       "id": "main_064",
@@ -1342,7 +1342,7 @@
         "Nhờ có Ren Đưa Tin, ta đã có manh mối mới."
       ],
       "gold": 105,
-      "exp": 282
+      "exp": 117
     },
     {
       "id": "main_065",
@@ -1363,7 +1363,7 @@
         "Nhờ có Sơn Lính Gác, ta đã có manh mối mới."
       ],
       "gold": 105,
-      "exp": 286
+      "exp": 118
     },
     {
       "id": "main_066",
@@ -1384,7 +1384,7 @@
         "Ngươi đã đến Hẻm Núi Đỏ rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 110,
-      "exp": 290
+      "exp": 119
     },
     {
       "id": "main_067",
@@ -1405,7 +1405,7 @@
         "Nhờ có Thuần Thợ Đá, ta đã có manh mối mới."
       ],
       "gold": 110,
-      "exp": 294
+      "exp": 119
     },
     {
       "id": "main_068",
@@ -1426,7 +1426,7 @@
         "Nhờ có Lâm Luyện Kim, ta đã có manh mối mới."
       ],
       "gold": 110,
-      "exp": 298
+      "exp": 120
     },
     {
       "id": "main_069",
@@ -1447,7 +1447,7 @@
         "Ngươi đã đến Đồng Hoang Lửa rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 115,
-      "exp": 302
+      "exp": 121
     },
     {
       "id": "main_070",
@@ -1468,7 +1468,7 @@
         "Nhờ có Rolf Đầu Bếp, ta đã có manh mối mới."
       ],
       "gold": 115,
-      "exp": 306
+      "exp": 122
     },
     {
       "id": "main_071",
@@ -1489,7 +1489,7 @@
         "Nhờ có Ilse Thợ Dệt, ta đã có manh mối mới."
       ],
       "gold": 115,
-      "exp": 310
+      "exp": 122
     },
     {
       "id": "main_072",
@@ -1510,7 +1510,7 @@
         "Ngươi đã đến Bình Nguyên Tử Khí rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 120,
-      "exp": 314
+      "exp": 123
     },
     {
       "id": "main_073",
@@ -1531,7 +1531,7 @@
         "Nhờ có Aldric Thủ Thư, ta đã có manh mối mới."
       ],
       "gold": 120,
-      "exp": 318
+      "exp": 123
     },
     {
       "id": "main_074",
@@ -1552,7 +1552,7 @@
         "Nhờ có Lysa Học Giả, ta đã có manh mối mới."
       ],
       "gold": 120,
-      "exp": 322
+      "exp": 124
     },
     {
       "id": "main_075",
@@ -1573,7 +1573,7 @@
         "Ngươi đã đến Thung Lũng Xương rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 125,
-      "exp": 326
+      "exp": 125
     },
     {
       "id": "main_076",
@@ -1594,7 +1594,7 @@
         "Nhờ có Vesna Thợ Gốm, ta đã có manh mối mới."
       ],
       "gold": 125,
-      "exp": 330
+      "exp": 125
     },
     {
       "id": "main_077",
@@ -1615,7 +1615,7 @@
         "Nhờ có Ondra Pháp Sư Cũ, ta đã có manh mối mới."
       ],
       "gold": 125,
-      "exp": 334
+      "exp": 126
     },
     {
       "id": "main_078",
@@ -1636,7 +1636,7 @@
         "Ngươi đã đến Bãi Săn Sói rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 130,
-      "exp": 338
+      "exp": 126
     },
     {
       "id": "main_079",
@@ -1657,7 +1657,7 @@
         "Nhờ có Mai Giữ Kho, ta đã có manh mối mới."
       ],
       "gold": 130,
-      "exp": 342
+      "exp": 127
     },
     {
       "id": "main_080",
@@ -1678,7 +1678,7 @@
         "Nhờ có Orla Mục Sư, ta đã có manh mối mới."
       ],
       "gold": 130,
-      "exp": 346
+      "exp": 127
     },
     {
       "id": "main_081",
@@ -1699,7 +1699,7 @@
         "Ngươi đã đến Đồi Hắc Phong rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 130,
-      "exp": 350
+      "exp": 128
     },
     {
       "id": "main_082",
@@ -1720,7 +1720,7 @@
         "Nhờ có Eldrin Pháp Sư, ta đã có manh mối mới."
       ],
       "gold": 135,
-      "exp": 354
+      "exp": 128
     },
     {
       "id": "main_083",
@@ -1741,7 +1741,7 @@
         "Nhờ có Nyra Chỉ Dẫn, ta đã có manh mối mới."
       ],
       "gold": 135,
-      "exp": 358
+      "exp": 128
     },
     {
       "id": "main_084",
@@ -1762,7 +1762,7 @@
         "Ngươi đã đến Rừng Oán Hồn rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 135,
-      "exp": 362
+      "exp": 129
     },
     {
       "id": "main_085",
@@ -1783,7 +1783,7 @@
         "Nhờ có Gideon Hiệp Sĩ Cũ, ta đã có manh mối mới."
       ],
       "gold": 140,
-      "exp": 366
+      "exp": 129
     },
     {
       "id": "main_086",
@@ -1804,7 +1804,7 @@
         "Nhờ có Bran Thợ Rèn, ta đã có manh mối mới."
       ],
       "gold": 140,
-      "exp": 370
+      "exp": 130
     },
     {
       "id": "main_087",
@@ -1825,7 +1825,7 @@
         "Ngươi đã đến Đầm Sương Mù rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 140,
-      "exp": 374
+      "exp": 130
     },
     {
       "id": "main_088",
@@ -1846,7 +1846,7 @@
         "Nhờ có Hamon Nông Dân, ta đã có manh mối mới."
       ],
       "gold": 145,
-      "exp": 378
+      "exp": 130
     },
     {
       "id": "main_089",
@@ -1867,7 +1867,7 @@
         "Nhờ có Tobin Chăn Ngựa, ta đã có manh mối mới."
       ],
       "gold": 145,
-      "exp": 382
+      "exp": 130
     },
     {
       "id": "main_090",
@@ -1888,7 +1888,7 @@
         "Ngươi đã đến Hẻm Núi Đỏ rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 145,
-      "exp": 386
+      "exp": 131
     },
     {
       "id": "main_091",
@@ -1909,7 +1909,7 @@
         "Nhờ có Gorin Thợ Săn, ta đã có manh mối mới."
       ],
       "gold": 150,
-      "exp": 390
+      "exp": 131
     },
     {
       "id": "main_092",
@@ -1930,7 +1930,7 @@
         "Nhờ có Vorn Thợ Mỏ, ta đã có manh mối mới."
       ],
       "gold": 150,
-      "exp": 394
+      "exp": 131
     },
     {
       "id": "main_093",
@@ -1951,7 +1951,7 @@
         "Ngươi đã đến Đồng Hoang Lửa rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 150,
-      "exp": 398
+      "exp": 131
     },
     {
       "id": "main_094",
@@ -1972,7 +1972,7 @@
         "Nhờ có Ren Đưa Tin, ta đã có manh mối mới."
       ],
       "gold": 155,
-      "exp": 402
+      "exp": 131
     },
     {
       "id": "main_095",
@@ -1993,7 +1993,7 @@
         "Nhờ có Sơn Lính Gác, ta đã có manh mối mới."
       ],
       "gold": 155,
-      "exp": 406
+      "exp": 131
     },
     {
       "id": "main_096",
@@ -2014,7 +2014,7 @@
         "Ngươi đã đến Bình Nguyên Tử Khí rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 155,
-      "exp": 410
+      "exp": 131
     },
     {
       "id": "main_097",
@@ -2035,7 +2035,7 @@
         "Nhờ có Thuần Thợ Đá, ta đã có manh mối mới."
       ],
       "gold": 160,
-      "exp": 414
+      "exp": 132
     },
     {
       "id": "main_098",
@@ -2056,7 +2056,7 @@
         "Nhờ có Lâm Luyện Kim, ta đã có manh mối mới."
       ],
       "gold": 160,
-      "exp": 418
+      "exp": 132
     },
     {
       "id": "main_099",
@@ -2077,7 +2077,7 @@
         "Ngươi đã đến Thung Lũng Xương rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 160,
-      "exp": 422
+      "exp": 132
     },
     {
       "id": "main_100",
@@ -2098,7 +2098,7 @@
         "Nhờ có Rolf Đầu Bếp, ta đã có manh mối mới."
       ],
       "gold": 160,
-      "exp": 426
+      "exp": 132
     },
     {
       "id": "main_101",
@@ -2119,7 +2119,7 @@
         "Nhờ có Ilse Thợ Dệt, ta đã có manh mối mới."
       ],
       "gold": 165,
-      "exp": 430
+      "exp": 132
     },
     {
       "id": "main_102",
@@ -2140,7 +2140,7 @@
         "Ngươi đã đến Bãi Săn Sói rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 165,
-      "exp": 434
+      "exp": 131
     },
     {
       "id": "main_103",
@@ -2161,7 +2161,7 @@
         "Nhờ có Aldric Thủ Thư, ta đã có manh mối mới."
       ],
       "gold": 165,
-      "exp": 438
+      "exp": 131
     },
     {
       "id": "main_104",
@@ -2182,7 +2182,7 @@
         "Nhờ có Lysa Học Giả, ta đã có manh mối mới."
       ],
       "gold": 170,
-      "exp": 442
+      "exp": 131
     },
     {
       "id": "main_105",
@@ -2203,7 +2203,7 @@
         "Ngươi đã đến Đồi Hắc Phong rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 170,
-      "exp": 446
+      "exp": 131
     },
     {
       "id": "main_106",
@@ -2224,7 +2224,7 @@
         "Nhờ có Vesna Thợ Gốm, ta đã có manh mối mới."
       ],
       "gold": 170,
-      "exp": 450
+      "exp": 131
     },
     {
       "id": "main_107",
@@ -2245,7 +2245,7 @@
         "Nhờ có Ondra Pháp Sư Cũ, ta đã có manh mối mới."
       ],
       "gold": 175,
-      "exp": 454
+      "exp": 131
     },
     {
       "id": "main_108",
@@ -2266,7 +2266,7 @@
         "Ngươi đã đến Rừng Oán Hồn rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 175,
-      "exp": 458
+      "exp": 131
     },
     {
       "id": "main_109",
@@ -2287,7 +2287,7 @@
         "Nhờ có Mai Giữ Kho, ta đã có manh mối mới."
       ],
       "gold": 175,
-      "exp": 462
+      "exp": 130
     },
     {
       "id": "main_110",
@@ -2308,7 +2308,7 @@
         "Nhờ có Orla Mục Sư, ta đã có manh mối mới."
       ],
       "gold": 180,
-      "exp": 466
+      "exp": 130
     },
     {
       "id": "main_111",
@@ -2329,7 +2329,7 @@
         "Ngươi đã đến Đầm Sương Mù rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 180,
-      "exp": 470
+      "exp": 130
     },
     {
       "id": "main_112",
@@ -2350,7 +2350,7 @@
         "Nhờ có Eldrin Pháp Sư, ta đã có manh mối mới."
       ],
       "gold": 180,
-      "exp": 474
+      "exp": 130
     },
     {
       "id": "main_113",
@@ -2371,7 +2371,7 @@
         "Nhờ có Nyra Chỉ Dẫn, ta đã có manh mối mới."
       ],
       "gold": 185,
-      "exp": 478
+      "exp": 129
     },
     {
       "id": "main_114",
@@ -2392,7 +2392,7 @@
         "Ngươi đã đến Hẻm Núi Đỏ rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 185,
-      "exp": 482
+      "exp": 129
     },
     {
       "id": "main_115",
@@ -2413,7 +2413,7 @@
         "Nhờ có Gideon Hiệp Sĩ Cũ, ta đã có manh mối mới."
       ],
       "gold": 185,
-      "exp": 486
+      "exp": 129
     },
     {
       "id": "main_116",
@@ -2434,7 +2434,7 @@
         "Nhờ có Bran Thợ Rèn, ta đã có manh mối mới."
       ],
       "gold": 185,
-      "exp": 490
+      "exp": 128
     },
     {
       "id": "main_117",
@@ -2455,7 +2455,7 @@
         "Ngươi đã đến Đồng Hoang Lửa rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 190,
-      "exp": 494
+      "exp": 128
     },
     {
       "id": "main_118",
@@ -2476,7 +2476,7 @@
         "Nhờ có Hamon Nông Dân, ta đã có manh mối mới."
       ],
       "gold": 190,
-      "exp": 498
+      "exp": 127
     },
     {
       "id": "main_119",
@@ -2497,7 +2497,7 @@
         "Nhờ có Tobin Chăn Ngựa, ta đã có manh mối mới."
       ],
       "gold": 190,
-      "exp": 502
+      "exp": 127
     },
     {
       "id": "main_120",
@@ -2518,7 +2518,7 @@
         "Ngươi đã đến Bình Nguyên Tử Khí rồi à. Cảm ơn, ta đã ghi nhận."
       ],
       "gold": 195,
-      "exp": 506
+      "exp": 126
     }
   ]
 }

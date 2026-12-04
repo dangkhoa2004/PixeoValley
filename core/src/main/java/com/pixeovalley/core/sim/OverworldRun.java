@@ -178,6 +178,7 @@ public final class OverworldRun {
             resolve(combat.basicAttack(monsters, x, y), null);
         }
         updateZone();
+        updateCollect();
     }
 
     /** Đánh thường vào quái gần nhất trong tầm (bấm ô Đánh). */
@@ -509,6 +510,15 @@ public final class OverworldRun {
         if (progression.level() > before) {
             applyGrowth();
             events.add(new OverworldEvent.LevelUp(progression.level()));
+        }
+    }
+
+    /** Kiểm tra mục tiêu thu thập theo kho hiện tại (nhặt, giả kim đều có thể làm đủ). */
+    private void updateCollect() {
+        QuestTracker.Event event = quests.onMaterials(vault.materials());
+        if (event == QuestTracker.Event.PROGRESS || event == QuestTracker.Event.OBJECTIVE_DONE) {
+            events.add(new OverworldEvent.QuestUpdate(event));
+            saveRequested = true;
         }
     }
 

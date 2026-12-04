@@ -121,4 +121,20 @@ class GameContentTest {
         }
         assertTrue(wrong.isEmpty(), "Số quái trong chữ nhiệm vụ phải khớp số yêu cầu: " + wrong);
     }
+
+    /** Hệ số quái tăng dần theo thứ tự vùng chiến sự, và nhiệm vụ không quá nhiều EXP (tránh lên cấp quá nhanh). */
+    @Test
+    void monsterScaleRisesAcrossCombatZonesAndQuestExpStaysModest() {
+        GameData data = load();
+        double last = 0;
+        for (int i = 1; i <= 8; i++) {
+            String id = "zone_0" + i;
+            ZoneDef zone = data.zones().stream().filter(z -> z.id().equals(id)).findFirst().orElseThrow();
+            assertTrue(zone.monsterScale() > last, "hệ số vùng " + zone.id() + " phải lớn hơn vùng trước");
+            last = zone.monsterScale();
+        }
+        long questExp = data.quests().stream().mapToLong(QuestDef::exp).sum();
+        // 20 cấp đầu tốn khoảng 11.400 EXP (60 x cấp); nhiệm vụ không nên đưa người chơi vượt xa mốc đó.
+        assertTrue(questExp < 14_000, "EXP nhiệm vụ quá cao: " + questExp);
+    }
 }

@@ -7,7 +7,7 @@ import java.util.Optional;
  * Tiến trình nhiệm vụ chính tuyến. Nhiệm vụ đi theo thứ tự; mỗi nhiệm vụ có 3 pha:
  * {@link #PHASE_OFFER} (chưa nhận, nói chuyện với người giao để nhận), {@link #PHASE_ACTIVE} (đang làm mục tiêu),
  * {@link #PHASE_READY} (đã xong mục tiêu, quay lại người giao để nhận thưởng).
- * Với mục tiêu KILL, {@link #progress()} đếm số quái đã hạ trong vùng mục tiêu.
+ * Với mục tiêu KILL, {@link #progress()} đếm số quái đã hạ trong vùng mục tiêu; với COLLECT, số nguyên liệu đang có.
  */
 public final class QuestTracker {
 
@@ -107,6 +107,33 @@ public final class QuestTracker {
             phase = PHASE_READY;
             return Event.OBJECTIVE_DONE;
         }
+        return Event.PROGRESS;
+    }
+
+    /**
+     * Kho nguyên liệu thay đổi: với mục tiêu COLLECT, đủ số lượng thì sang pha xong, chưa đủ thì cập nhật tiến trình.
+     * Nguyên liệu không bị tiêu hao khi nộp, nên hero có thể bỏ thêm đồ đi sau khi đã đủ.
+     */
+    public Event onMaterials(java.util.Map<String, Integer> materials) {
+        Optional<QuestDef> current = current();
+        if (current.isEmpty() || phase != PHASE_ACTIVE) {
+            return Event.NONE;
+        }
+        QuestDef.Objective obj = current.get().objective();
+        if (obj.type() != QuestDef.Objective.Type.COLLECT) {
+            return Event.NONE;
+        }
+        int have = materials.getOrDefault(obj.target(), 0);
+        int next = Math.min(obj.count(), have);
+        if (have >= obj.count()) {
+            progress = obj.count();
+            phase = PHASE_READY;
+            return Event.OBJECTIVE_DONE;
+        }
+        if (next == progress) {
+            return Event.NONE;
+        }
+        progress = next;
         return Event.PROGRESS;
     }
 

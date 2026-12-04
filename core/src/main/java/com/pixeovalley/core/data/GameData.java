@@ -263,7 +263,8 @@ public record GameData(
         for (JsonNode z : json.get("zones").children()) {
             zones.add(new ZoneDef(z.getString("id"), z.getString("name"),
                     ZoneDef.Type.valueOf(z.getString("type")),
-                    z.getFloat("x"), z.getFloat("y"), z.getFloat("w"), z.getFloat("h")));
+                    z.getFloat("x"), z.getFloat("y"), z.getFloat("w"), z.getFloat("h"),
+                    z.getDouble("monsterScale", 1.0)));
         }
         return zones;
     }

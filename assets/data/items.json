@@ -13,7 +13,9 @@
     { "id": "necklace_01", "name": "Dây chuyền", "slot": "ACCESSORY", "icon": "items/equipments/necklace_01.png", "weight": 4, "stats": { "MAX_HP": 10, "LIFE_STEAL": 0.03 } },
     { "id": "flame_axe", "name": "Rìu lửa", "slot": "WEAPON", "icon": "items/weapons/axe_01.png", "weight": 0, "stats": { "ATTACK": 10, "CRIT_CHANCE": 0.03 } },
     { "id": "frost_plate", "name": "Giáp băng", "slot": "ARMOR", "icon": "items/equipments/armor_02.png", "weight": 0, "stats": { "MAX_HP": 50, "DEFENSE": 5 } },
-    { "id": "arcane_ring", "name": "Nhẫn phép", "slot": "ACCESSORY", "icon": "items/equipments/ring_01.png", "weight": 0, "stats": { "ATTACK": 4, "CRIT_DAMAGE": 0.15 } }
+    { "id": "arcane_ring", "name": "Nhẫn phép", "slot": "ACCESSORY", "icon": "items/equipments/ring_01.png", "weight": 0, "stats": { "ATTACK": 4, "CRIT_DAMAGE": 0.15 } },
+    { "id": "greatsword_02", "name": "Trọng kiếm", "slot": "WEAPON", "icon": "items/weapons/battleaxe_02.png", "weight": 0, "stats": { "ATTACK": 16, "DEFENSE": 2 } },
+    { "id": "plate_02", "name": "Giáp tinh luyện", "slot": "ARMOR", "icon": "items/equipments/armor_02.png", "weight": 0, "stats": { "MAX_HP": 80, "DEFENSE": 9 } }
   ],
   "consumables": [
     { "id": "potion_01", "name": "Bình hồi máu nhỏ", "icon": "items/icons/potion_01.png", "heal": 30, "weight": 10 },

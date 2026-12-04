@@ -5,6 +5,8 @@
     { "id": "frost_plate", "name": "Giáp băng", "output": "frost_plate", "rarity": "RARE",
       "inputs": { "ore_iron": 6, "mana_essence": 1 }, "gold": 180 },
     { "id": "arcane_ring", "name": "Nhẫn phép", "output": "arcane_ring", "rarity": "EPIC",
-      "inputs": { "mana_essence": 3, "ember_shard": 2 }, "gold": 360 }
+      "inputs": { "mana_essence": 3, "ember_shard": 2 }, "gold": 360 },
+    { "id": "greatsword_02", "name": "Trọng kiếm", "output": "greatsword_02", "rarity": "EPIC", "inputs": { "ore_iron": 10, "ember_shard": 6, "mana_essence": 3 }, "gold": 600 },
+    { "id": "plate_02", "name": "Giáp tinh luyện", "output": "plate_02", "rarity": "EPIC", "inputs": { "ore_iron": 8, "mana_essence": 4 }, "gold": 500 }
   ]
 }
