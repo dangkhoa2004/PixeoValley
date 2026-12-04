@@ -9,13 +9,13 @@ import java.util.Map;
 /**
  * Logic thuần của Túi đồ: lọc theo tab, di chuyển con trỏ trong lưới và cuộn theo hàng. Không phụ thuộc libGDX,
  * nên kiểm thử được bằng JUnit. Lưới hiển thị {@link #COLS} x {@link #ROWS} ô; {@link #CAPACITY} là sức chứa danh
- * nghĩa hiển thị trên đầu bảng (kho chưa giới hạn số món).
+ * hiển thị trên đầu bảng, lấy từ {@code Vault.BAG_CAPACITY} (đồ rơi khi túi đầy được bán ngay).
  */
 public final class BagView {
 
     public static final int COLS = 4;
     public static final int ROWS = 5;
-    public static final int CAPACITY = COLS * ROWS;
+    public static final int CAPACITY = com.pixeovalley.core.sim.Vault.BAG_CAPACITY;
 
     /** Tab lọc danh mục, theo thứ tự hiển thị. */
     public enum Tab {

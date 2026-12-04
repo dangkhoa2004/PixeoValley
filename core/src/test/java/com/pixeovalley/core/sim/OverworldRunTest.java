@@ -30,6 +30,18 @@ class OverworldRunTest {
             new QuestDef.Objective(QuestDef.Objective.Type.KILL, "field", 2, "Hạ 2 quái"), List.of("Tốt lắm."),
             40, 30);
 
+    /** Kiếm rơi được (weight 1) và giáp chỉ rèn ra (weight 0). */
+    private static final ItemDef LOOT_SWORD = new ItemDef("sword", "Kiếm", EquipSlot.WEAPON, "",
+            Map.of(Stat.ATTACK, 5.0), 0, 1);
+    private static final ItemDef CRAFT_ONLY = new ItemDef("plate", "Giáp rèn", EquipSlot.ARMOR, "",
+            Map.of(Stat.DEFENSE, 5.0), 0, 0);
+    /** Không bao giờ rơi gì. */
+    private static final LootTable NO_LOOT = new LootTable(new LootTable.Rules(0, 0, 25, 1, List.of()),
+            List.of(), 0);
+    /** Lần nào cũng rơi 2 quặng sắt và một thanh kiếm. */
+    private static final LootTable ALWAYS_LOOT = new LootTable(new LootTable.Rules(1, 1, 25, 1,
+            List.of(new LootTable.MaterialDrop("ore_iron", 1, 2, 2))), List.of(LOOT_SWORD, CRAFT_ONLY), 0);
+
     private static WorldConfig config() {
         return GameData.load(path -> {
             try {
@@ -51,9 +63,14 @@ class OverworldRunTest {
 
     private static OverworldRun run(WorldConfig config, WorldHero hero, List<WorldMonster> monsters, Vault vault,
                                     QuestTracker quests, float x, float y) {
+        return run(config, hero, monsters, vault, quests, NO_LOOT, x, y);
+    }
+
+    private static OverworldRun run(WorldConfig config, WorldHero hero, List<WorldMonster> monsters, Vault vault,
+                                    QuestTracker quests, LootTable loot, float x, float y) {
         OverworldRun.World world = new OverworldRun.World(MAP_W, MAP_H, LEFT_LAND, monsters, List.of(SAFE, FIELD),
                 List.of(GIVER));
-        return new OverworldRun(config, world, hero, Progression.fresh(), quests, vault, new Random(1), x, y);
+        return new OverworldRun(config, world, hero, Progression.fresh(), quests, vault, loot, new Random(1), x, y);
     }
 
     private static QuestTracker activeKillQuest() {
@@ -214,5 +231,39 @@ class OverworldRunTest {
         double expected = Combat.damageTaken(shared, 10);
         assertEquals(expected, hero.takeDamage(10), 1e-9);
         assertEquals(6, expected, 1e-9);
+    }
+
+    @Test
+    void killDropsMaterialsAndEquipmentIntoTheVault() {
+        WorldConfig config = config();
+        Vault vault = new Vault();
+        WorldMonster dummy = new WorldMonster(DUMMY, 1000, 1000, LEFT_LAND, "field");
+        OverworldRun run = run(config, hero(config, 0), List.of(dummy), vault, activeKillQuest(), ALWAYS_LOOT,
+                1020, 1000);
+        run.update(0.016f, 0, 0, false);
+        assertEquals(Map.of("ore_iron", 2), vault.materials());
+        assertEquals(1, vault.bag().size());
+        assertEquals("sword", vault.bag().get(0).itemId());
+        OverworldEvent.Looted looted = run.drainEvents().stream().filter(e -> e instanceof OverworldEvent.Looted)
+                .map(e -> (OverworldEvent.Looted) e).findFirst().orElseThrow();
+        assertEquals(0, looted.soldGold());
+    }
+
+    @Test
+    void equipmentDroppedIntoAFullBagIsSoldForGold() {
+        WorldConfig config = config();
+        Vault vault = new Vault();
+        for (int i = 0; i < Vault.BAG_CAPACITY; i++) {
+            vault.addToBag(OwnedItem.of("sword", Rarity.COMMON));
+        }
+        WorldMonster dummy = new WorldMonster(DUMMY, 1000, 1000, LEFT_LAND, "field");
+        OverworldRun run = run(config, hero(config, 0), List.of(dummy), vault, activeKillQuest(), ALWAYS_LOOT,
+                1020, 1000);
+        run.update(0.016f, 0, 0, false);
+        assertEquals(Vault.BAG_CAPACITY, vault.bag().size());
+        OverworldEvent.Looted looted = run.drainEvents().stream().filter(e -> e instanceof OverworldEvent.Looted)
+                .map(e -> (OverworldEvent.Looted) e).findFirst().orElseThrow();
+        assertTrue(looted.soldGold() > 0);
+        assertEquals(config.goldForKill(DUMMY.gold()) + looted.soldGold(), vault.gold());
     }
 }

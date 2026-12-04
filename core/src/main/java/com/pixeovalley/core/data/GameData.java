@@ -4,6 +4,7 @@ import com.pixeovalley.core.sim.EquipSlot;
 import com.pixeovalley.core.sim.Forge;
 import com.pixeovalley.core.sim.Hero;
 import com.pixeovalley.core.sim.ItemDef;
+import com.pixeovalley.core.sim.LootTable;
 import com.pixeovalley.core.sim.MonsterDef;
 import com.pixeovalley.core.sim.NpcDef;
 import com.pixeovalley.core.sim.QuestDef;
@@ -27,12 +28,14 @@ import java.util.function.Function;
  *
  * @param monsterProjectiles đường dẫn ảnh đạn của các quái tầm xa, theo id quái
  * @param items              mọi vật phẩm: trang bị, tiêu hao rồi nguyên liệu (theo thứ tự trong items.json)
+ * @param loot               luật rơi đồ khi hạ quái (loot.json)
  */
 public record GameData(
         List<HeroDef> heroes,
         List<MonsterDef> monsters,
         Map<String, String> monsterProjectiles,
         List<ItemDef> items,
+        LootTable.Rules loot,
         List<Recipe> recipes,
         List<NpcDef> npcs,
         List<QuestDef> quests,
@@ -107,12 +110,29 @@ public record GameData(
                 monsters,
                 monsterProjectiles,
                 items,
+                parseLoot(JsonNode.parse(read.apply("assets/data/loot.json"))),
                 parseRecipes(JsonNode.parse(read.apply("assets/data/recipes.json"))),
                 parseNpcs(JsonNode.parse(read.apply("assets/data/npcs.json"))),
                 parseQuests(JsonNode.parse(read.apply("assets/data/quests.json"))),
                 parseZones(JsonNode.parse(read.apply("assets/data/zones.json"))),
                 parseWorld(JsonNode.parse(read.apply("assets/data/world.json"))),
                 parseForge(JsonNode.parse(read.apply("assets/data/forge.json"))));
+    }
+
+    /** Bảng rơi đồ dựng sẵn cho thế giới chính: luật trong loot.json, bể trang bị và mốc EXP của quái yếu nhất. */
+    public LootTable lootTable() {
+        int minExp = monsters.stream().mapToInt(MonsterDef::exp).min().orElse(0);
+        return new LootTable(loot, items, minExp);
+    }
+
+    private static LootTable.Rules parseLoot(JsonNode json) {
+        List<LootTable.MaterialDrop> materials = new ArrayList<>();
+        for (JsonNode m : json.get("materials").children()) {
+            materials.add(new LootTable.MaterialDrop(m.getString("id"), m.getInt("weight", 1), m.getInt("min", 1),
+                    m.getInt("max", 1)));
+        }
+        return new LootTable.Rules(json.getDouble("materialChance", 0), json.getDouble("equipmentChance", 0),
+                json.getDouble("expPerChanceStep", 25), json.getDouble("maxChanceMultiplier", 1), materials);
     }
 
     private static Forge.Config parseForge(JsonNode json) {

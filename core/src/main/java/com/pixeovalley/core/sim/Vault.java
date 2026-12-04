@@ -14,6 +14,9 @@ import java.util.Optional;
  */
 public final class Vault {
 
+    /** Số trang bị tối đa trong túi; đồ rơi khi túi đầy được bán ngay lấy vàng. */
+    public static final int BAG_CAPACITY = 20;
+
     /** Túi đồ: trang bị đã chế tạo, chờ rèn, ép ngọc hoặc trang bị. */
     private final List<OwnedItem> bag = new ArrayList<>();
     private final Map<String, Integer> materials = new LinkedHashMap<>();
@@ -32,6 +35,11 @@ public final class Vault {
     /** Cộng vàng từ phần thưởng nhiệm vụ. Số âm bị bỏ qua. */
     public void addGold(long amount) {
         gold += Math.max(0, amount);
+    }
+
+    /** Túi còn chỗ cho thêm trang bị không. */
+    public boolean bagHasRoom() {
+        return bag.size() < BAG_CAPACITY;
     }
 
     /** Túi đồ hiện có (bản sao, chỉ đọc). */

@@ -1,5 +1,8 @@
 package com.pixeovalley.core.sim;
 
+import java.util.List;
+import java.util.Map;
+
 /** Sự kiện do {@link OverworldRun} phát ra để lớp hiển thị vẽ số bay lên, hiệu ứng và thông báo. */
 public sealed interface OverworldEvent {
 
@@ -9,6 +12,13 @@ public sealed interface OverworldEvent {
 
     /** Quái bị hạ: EXP và vàng đã cộng (sau hệ số từ trang bị). */
     record Killed(WorldMonster monster, int exp, int gold) implements OverworldEvent {
+    }
+
+    /**
+     * Đồ rơi khi hạ quái, đã vào kho: nguyên liệu (id, số lượng), trang bị vào túi, và vàng từ trang bị bị bán ngay
+     * vì túi đầy.
+     */
+    record Looted(WorldMonster monster, Map<String, Integer> materials, List<OwnedItem> equipment, int soldGold) implements OverworldEvent {
     }
 
     /** Hero lên cấp mới (nhận thêm điểm kỹ năng). */

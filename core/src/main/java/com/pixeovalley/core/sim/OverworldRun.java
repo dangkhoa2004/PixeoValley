@@ -24,6 +24,8 @@ public final class OverworldRun {
     private final WorldCombat combat;
     private final QuestTracker quests;
     private final Vault vault;
+    private final LootTable loot;
+    private final Random random;
     private final LandCheck land;
     private final float mapWidth;
     private final float mapHeight;
@@ -56,17 +58,21 @@ public final class OverworldRun {
     }
 
     /**
-     * @param vault  kho của người chơi: nhận vàng khi hạ quái và hoàn thành nhiệm vụ
+     * @param vault  kho của người chơi: nhận vàng, nguyên liệu và trang bị khi hạ quái và hoàn thành nhiệm vụ
+     * @param loot   bảng rơi đồ khi hạ quái
      * @param startX vị trí chân hero; số âm nghĩa là đặt ở giữa bản đồ
      */
     public OverworldRun(WorldConfig config, World world, WorldHero hero, Progression progression,
-                        QuestTracker quests, Vault vault, Random random, float startX, float startY) {
+                        QuestTracker quests, Vault vault, LootTable loot, Random random, float startX,
+                        float startY) {
         this.config = config;
         this.hero = hero;
         this.combat = new WorldCombat(hero, config, random);
         this.progression = progression;
         this.quests = quests;
         this.vault = vault;
+        this.loot = loot;
+        this.random = random;
         this.land = world.land();
         this.mapWidth = world.width();
         this.mapHeight = world.height();
@@ -338,11 +344,33 @@ public final class OverworldRun {
         vault.addGold(gold);
         events.add(new OverworldEvent.Killed(m, exp, gold));
         gainExp(exp);
+        dropLoot(m);
         QuestTracker.Event event = quests.onKill(m.zoneId());
         if (event == QuestTracker.Event.PROGRESS || event == QuestTracker.Event.OBJECTIVE_DONE) {
             events.add(new OverworldEvent.QuestUpdate(event));
         }
         saveRequested = true;
+    }
+
+    /** Tung đồ rơi: nguyên liệu vào kho, trang bị vào túi; túi đầy thì bán ngay lấy vàng. */
+    private void dropLoot(WorldMonster m) {
+        LootTable.Drop drop = loot.roll(m.def(), random);
+        if (drop.isEmpty()) {
+            return;
+        }
+        vault.addMaterials(drop.materials());
+        List<OwnedItem> kept = new ArrayList<>();
+        int sold = 0;
+        for (OwnedItem item : drop.equipment()) {
+            if (vault.bagHasRoom()) {
+                vault.addToBag(item);
+                kept.add(item);
+            } else {
+                sold += loot.sellValue(item);
+            }
+        }
+        vault.addGold(sold);
+        events.add(new OverworldEvent.Looted(m, drop.materials(), kept, sold));
     }
 
     private void gainExp(long amount) {

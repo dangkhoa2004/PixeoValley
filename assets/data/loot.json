@@ -1,0 +1,11 @@
+{
+  "materialChance": 0.35,
+  "equipmentChance": 0.05,
+  "expPerChanceStep": 25,
+  "maxChanceMultiplier": 3,
+  "materials": [
+    { "id": "ore_iron", "weight": 10, "min": 1, "max": 2 },
+    { "id": "ember_shard", "weight": 5, "min": 1, "max": 1 },
+    { "id": "mana_essence", "weight": 2, "min": 1, "max": 1 }
+  ]
+}

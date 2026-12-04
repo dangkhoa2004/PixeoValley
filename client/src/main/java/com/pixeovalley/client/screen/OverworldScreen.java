@@ -33,6 +33,7 @@ import com.pixeovalley.core.sim.MonsterDef;
 import com.pixeovalley.core.sim.NpcDef;
 import com.pixeovalley.core.sim.OverworldEvent;
 import com.pixeovalley.core.sim.OverworldRun;
+import com.pixeovalley.core.sim.OwnedItem;
 import com.pixeovalley.core.sim.PlayerProfile;
 import com.pixeovalley.core.sim.Progression;
 import com.pixeovalley.core.sim.QuestDef;
@@ -129,6 +130,7 @@ public final class OverworldScreen extends ScreenAdapter {
     private static final Color HEAL_TEXT = new Color(0.45f, 1f, 0.5f, 1f);
     private static final Color DAMAGE_TEXT = new Color(1f, 0.35f, 0.35f, 1f);
     private static final Color CRIT_TEXT = new Color(1f, 0.85f, 0.3f, 1f);
+    private static final Color LOOT_TEXT = new Color(0.95f, 0.9f, 0.65f, 1f);
     /** Tên thư mục biome trong TMX (sau khi bỏ chữ " Biome") và tên hiển thị tiếng Việt. */
     private static final Map<String, String> BIOME_NAMES = Map.of(
             "Beach", "Bãi biển", "Desert", "Sa mạc", "Forest", "Rừng", "Highland", "Cao nguyên",
@@ -165,6 +167,7 @@ public final class OverworldScreen extends ScreenAdapter {
     /** Ánh sáng ngày đêm; null nếu máy không biên dịch được shader (khi đó vẽ như ban ngày). */
     private final LightRenderer lights;
     private final float[] ambient = new float[3];
+    private final Map<String, ItemDef> itemDefs = new HashMap<>();
     /** Ảnh tròn mềm cho bóng dưới chân hero, NPC và quái. */
     private final Texture shadowTexture = SoftCircle.create(64);
     /** Vị trí camera minimap lần vẽ trước; minimap chỉ vẽ lại khi camera dịch chuyển. */
@@ -293,8 +296,8 @@ public final class OverworldScreen extends ScreenAdapter {
                 savedProfile == null ? 0 : savedProfile.questPhase(),
                 savedProfile == null ? 0 : savedProfile.questProgress());
         OverworldRun.World world = new OverworldRun.World(mapWidth, mapHeight, land, monsters, ctx.data.zones(), npcs);
-        this.run = new OverworldRun(worldConfig, world, worldHero, progression, questTracker, ctx.vault, new Random(),
-                startX, startY);
+        this.run = new OverworldRun(worldConfig, world, worldHero, progression, questTracker, ctx.vault,
+                ctx.data.lootTable(), new Random(), startX, startY);
         // Trang bị đang mặc trong kho cộng vào chỉ số; mặc trước khi khôi phục máu đã lưu để máu tối đa đã gồm
         // trang bị.
         run.setEquipment(loadoutItems());
@@ -576,6 +579,7 @@ public final class OverworldScreen extends ScreenAdapter {
                     effects.text(m.x(), m.y() + 40, "+" + k.exp() + " EXP", EXP_TEXT);
                     effects.text(m.x(), m.y() + 56, "+" + k.gold() + " vàng", GOLD_TEXT);
                 }
+                case OverworldEvent.Looted l -> showLoot(l);
                 case OverworldEvent.QuestUpdate q -> quests.current().ifPresent(quest -> showNotice(
                         q.event() == QuestTracker.Event.OBJECTIVE_DONE
                                 ? "Mục tiêu hoàn thành: hãy quay về " + npcName(quest.giver()) + " để nhận thưởng."
@@ -632,18 +636,43 @@ public final class OverworldScreen extends ScreenAdapter {
 
     /** Trang bị đang mặc trong kho, dựng thành vật phẩm có chỉ số. */
     private List<ItemInstance> loadoutItems() {
-        Map<String, ItemDef> defs = new HashMap<>();
-        for (ItemDef def : ctx.data.items()) {
-            defs.put(def.id(), def);
-        }
         List<ItemInstance> items = new ArrayList<>();
         ctx.vault.loadout().values().forEach(owned -> {
-            ItemDef def = defs.get(owned.itemId());
+            ItemDef def = itemDef(owned.itemId());
             if (def != null) {
                 items.add(Vault.instantiate(owned, def));
             }
         });
         return items;
+    }
+
+    /** Định nghĩa vật phẩm theo id; bảng tra dựng một lần, dùng lại cho đổi đồ và đồ rơi. */
+    private ItemDef itemDef(String id) {
+        if (itemDefs.isEmpty()) {
+            for (ItemDef def : ctx.data.items()) {
+                itemDefs.put(def.id(), def);
+            }
+        }
+        return itemDefs.get(id);
+    }
+
+    /** Chữ bay lên cho đồ rơi: nguyên liệu màu vàng nhạt, trang bị theo màu độ hiếm; báo khi túi đầy phải bán. */
+    private void showLoot(OverworldEvent.Looted loot) {
+        WorldMonster m = loot.monster();
+        float y = m.y() + 72;
+        for (Map.Entry<String, Integer> e : loot.materials().entrySet()) {
+            ItemDef def = itemDef(e.getKey());
+            effects.text(m.x(), y, "+" + e.getValue() + " " + (def == null ? e.getKey() : def.name()), LOOT_TEXT);
+            y += 16;
+        }
+        for (OwnedItem item : loot.equipment()) {
+            ItemDef def = itemDef(item.itemId());
+            effects.text(m.x(), y, def == null ? item.itemId() : def.name(), ForgePanel.rarityColor(item.rarity()));
+            y += 16;
+        }
+        if (loot.soldGold() > 0) {
+            showNotice("Túi đồ đầy: trang bị rơi ra được bán ngay, +" + loot.soldGold() + " vàng.");
+        }
     }
 
     /**
