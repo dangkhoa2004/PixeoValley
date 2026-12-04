@@ -278,4 +278,38 @@ class OverworldRunTest {
         assertFalse(run.drainEvents().stream().anyMatch(e -> e instanceof OverworldEvent.HeroAttack),
                 "không có mục tiêu thì không báo đòn đánh");
     }
+
+    @Test
+    void levelUpRaisesStatsFromWorldConfig() {
+        WorldConfig config = config();
+        WorldHero hero = hero(config, 0);
+        double hpBefore = hero.maxHp();
+        double attackBefore = hero.attackPower();
+        // Còn thiếu 1 EXP là lên cấp 2; hạ bù nhìn (50 EXP) sẽ lên cấp.
+        Progression almost = new Progression(1, config.expPerLevel() - 1, 0, Map.of());
+        WorldMonster dummy = new WorldMonster(DUMMY, 1000, 1000, LEFT_LAND, "field");
+        OverworldRun.World world = new OverworldRun.World(MAP_W, MAP_H, LEFT_LAND, List.of(dummy),
+                List.of(SAFE, FIELD), List.of(GIVER));
+        OverworldRun run = new OverworldRun(config, world, hero, almost, activeKillQuest(), new Vault(), NO_LOOT,
+                new Random(1), 1020, 1000);
+        run.update(0.016f, 0, 0, false);
+        assertEquals(2, run.progression().level());
+        Map<Stat, Double> growth = config.levelBonus(2);
+        assertEquals(hpBefore + growth.getOrDefault(Stat.MAX_HP, 0.0), hero.maxHp(), 1e-9);
+        assertEquals(attackBefore + growth.getOrDefault(Stat.ATTACK, 0.0), hero.attackPower(), 1e-9);
+        assertEquals(hero.maxHp(), hero.hp(), 1e-9, "máu tăng thêm khi lên cấp được cộng vào máu hiện tại");
+        assertTrue(run.drainEvents().contains(new OverworldEvent.LevelUp(2)));
+    }
+
+    @Test
+    void loadingAHigherLevelProfileAppliesItsStats() {
+        WorldConfig config = config();
+        WorldHero hero = hero(config, 0);
+        double base = hero.maxHp();
+        OverworldRun.World world = new OverworldRun.World(MAP_W, MAP_H, LEFT_LAND, List.of(), List.of(SAFE, FIELD),
+                List.of(GIVER));
+        new OverworldRun(config, world, hero, new Progression(10, 0, 0, Map.of()), activeKillQuest(), new Vault(),
+                NO_LOOT, new Random(1), 500, 500);
+        assertEquals(base + config.levelBonus(10).getOrDefault(Stat.MAX_HP, 0.0), hero.maxHp(), 1e-9);
+    }
 }

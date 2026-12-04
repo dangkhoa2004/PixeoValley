@@ -82,6 +82,7 @@ public final class OverworldRun {
         this.x = startX >= 0 ? startX : mapWidth / 2;
         this.y = startY >= 0 ? startY : mapHeight / 2;
         this.currentZone = zoneAt(x, y);
+        hero.applyLevel(progression.level());
     }
 
     /**
@@ -380,6 +381,7 @@ public final class OverworldRun {
         int before = progression.level();
         progression = progression.gainExp(amount, config.expPerLevel());
         if (progression.level() > before) {
+            hero.applyLevel(progression.level());
             events.add(new OverworldEvent.LevelUp(progression.level()));
         }
     }

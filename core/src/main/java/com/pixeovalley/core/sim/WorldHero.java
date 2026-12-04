@@ -102,6 +102,12 @@ public final class WorldHero {
         }
     }
 
+    /** Áp chỉ số cộng thêm của cấp {@code level} theo world.json; MP được giữ trong giới hạn mới. */
+    public void applyLevel(int level) {
+        hero.setLevelBonus(config.levelBonus(level));
+        mp = Math.min(mp, maxMp());
+    }
+
     /** Nhận sát thương thô; trừ giảm sát thương và phòng thủ theo {@link Combat}. Trả về lượng máu thực mất. */
     public double takeDamage(double rawDamage) {
         double before = hero.hp();

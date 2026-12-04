@@ -6,7 +6,8 @@ import java.util.Map;
 
 /**
  * Mô hình chỉ số của nhân vật người chơi: máu, trang bị, bonus tạm thời và hồi chiêu đánh thường.
- * Chỉ số cuối = chỉ số gốc (hero.json) + chỉ số trang bị đang mặc + bonus tạm thời (ví dụ kỹ năng tăng tấn công).
+ * Chỉ số cuối = chỉ số gốc (hero.json) + chỉ số theo cấp + trang bị đang mặc + bonus tạm thời (ví dụ kỹ năng tăng
+ * tấn công).
  * Thuần Java; luật chơi ở thế giới chính dùng nó qua {@link WorldHero}.
  */
 public final class Hero {
@@ -14,6 +15,8 @@ public final class Hero {
     private final HeroStats base;
     private final Map<EquipSlot, ItemInstance> equipped = new EnumMap<>(EquipSlot.class);
     private final Map<String, TimedBonus> timedBonuses = new HashMap<>();
+    /** Chỉ số cộng thêm theo cấp nhân vật. */
+    private final Map<Stat, Double> levelBonus = new EnumMap<>(Stat.class);
     private double hp;
     private double attackCooldown;
 
@@ -85,8 +88,22 @@ public final class Hero {
         return total;
     }
 
+    /**
+     * Đặt chỉ số cộng thêm theo cấp (thay cho giá trị cũ). Máu tối đa tăng thêm bao nhiêu thì máu hiện tại cũng
+     * tăng bấy nhiêu, như khi mặc trang bị tăng máu.
+     */
+    public void setLevelBonus(Map<Stat, Double> values) {
+        double maxBefore = maxHp();
+        levelBonus.clear();
+        levelBonus.putAll(values);
+        double gained = maxHp() - maxBefore;
+        if (hp > 0) {
+            hp = Math.max(1, Math.min(maxHp(), hp + Math.max(0, gained)));
+        }
+    }
+
     public double bonus(Stat stat) {
-        double total = equipmentBonus(stat);
+        double total = equipmentBonus(stat) + levelBonus.getOrDefault(stat, 0.0);
         for (TimedBonus timed : timedBonuses.values()) {
             total += timed.values().getOrDefault(stat, 0.0);
         }

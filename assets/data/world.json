@@ -86,6 +86,11 @@
     }
   ],
   "exp": {
-    "perLevel": 3500
+    "perLevel": 60
+  },
+  "levelGrowth": {
+    "MAX_HP": 12,
+    "ATTACK": 1.5,
+    "DEFENSE": 0.3
   }
 }

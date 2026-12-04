@@ -198,7 +198,16 @@ public record GameData(
         return new WorldConfig(json.get("exp").getInt("perLevel"), mana.getDouble("base"), mana.getDouble("perMaxHp"),
                 mana.getDouble("regenCombatPerSecond"), mana.getDouble("regenPeacePerSecond"),
                 regen.getDouble("delaySeconds"), regen.getDouble("percentPerSecond"),
-                json.get("gold").getDouble("perKillMultiplier"), skills);
+                json.get("gold").getDouble("perKillMultiplier"), skills, parseStatMap(json.get("levelGrowth")));
+    }
+
+    /** Đọc {"STAT": số, ...}; thiếu mục thì trả về map rỗng. */
+    private static Map<Stat, Double> parseStatMap(JsonNode obj) {
+        Map<Stat, Double> out = new EnumMap<>(Stat.class);
+        for (JsonNode s : JsonNode.childrenOf(obj)) {
+            out.put(Stat.valueOf(s.name()), s.asDouble());
+        }
+        return out;
     }
 
     private static List<NpcDef> parseNpcs(JsonNode json) {
