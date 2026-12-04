@@ -1,0 +1,85 @@
+// Game desktop libGDX: render 2.5D, input, UI, âm thanh. Gameplay lấy từ module core.
+plugins {
+    id 'application'
+}
+
+dependencies {
+    implementation project(':core')
+    implementation "com.badlogicgames.gdx:gdx:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
+    // Gamepad: API controller của libGDX (Controllers.getControllers()) nằm trong gdx-controllers.
+    implementation "com.badlogicgames.gdx-controllers:gdx-controllers-core:$gdxControllersVersion"
+    implementation "com.badlogicgames.gdx-controllers:gdx-controllers-desktop:$gdxControllersVersion"
+    runtimeOnly "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+    runtimeOnly "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-desktop"
+}
+
+application {
+    mainClass = 'com.pixeovalley.client.PixeoValleyMain'
+    // Game 2D nhẹ: GC nối tiếp và JIT một tầng giúp khởi động nhanh, tốn ít RAM hơn.
+    // -Xmx1g: nạp overworld.tmx dùng khoảng 350 MB heap (đo bằng TmxMapLoader); phần còn lại cho texture và UI.
+    applicationDefaultJvmArgs = ['-XX:+UseSerialGC', '-Xmx1g']
+}
+
+// Game đọc "assets/..." và "save/..." tương đối với thư mục gốc dự án.
+tasks.named('run') {
+    workingDir = rootProject.projectDir
+}
+
+/** Ảnh tileset được các file .tsx trong assets/maps tham chiếu, dạng đường dẫn tương đối "maps/...". */
+def usedTilesetImages = {
+    def mapsDir = rootProject.file('assets/maps')
+    def used = [] as Set
+    mapsDir.eachFileRecurse { file ->
+        if (file.name.endsWith('.tsx')) {
+            (file.text =~ /<image[^>]*source="([^"]+)"/).each { match ->
+                def image = new File(file.parentFile, match[1]).canonicalFile
+                used << 'maps/' + mapsDir.canonicalFile.toPath().relativize(image.toPath()).toString().replace('\\', '/')
+            }
+        }
+    }
+    used
+}.memoize()
+
+// Bản chạy trực tiếp: gradlew dist → dist/PixeoValley/PixeoValley.bat.
+// Chạy file .bat không cần Gradle nên mở nhanh hơn gradle run.
+tasks.register('dist', Sync) {
+    dependsOn 'jar'
+    from(tasks.named('jar')) { into 'lib' }
+    // Chỉ giữ native cho Windows 64-bit; file WAV 24-bit gốc không dùng trong game (đã có bản sfx/light).
+    from(configurations.runtimeClasspath) {
+        into 'lib'
+        exclude { it.file.name ==~ /.*natives-(linux|macos|windows-x86).*/ }
+    }
+    from(rootProject.file('assets')) {
+        into 'assets'
+        exclude 'sfx/*.wav'
+        // assets/maps chứa cả file làm map (script sinh map, ảnh tham khảo, file dự án Tiled) và
+        // tileset chưa dùng. Bản chạy chỉ cần .tmx, .tsx và ảnh mà các .tsx tham chiếu.
+        exclude { element ->
+            def path = element.relativePath.pathString
+            if (element.directory || !path.startsWith('maps/')) {
+                return false
+            }
+            if (path.endsWith('.tmx') || path.endsWith('.tsx')) {
+                return false
+            }
+            return !usedTilesetImages().contains(path)
+        }
+    }
+    into rootProject.layout.projectDirectory.dir('dist/PixeoValley')
+    // Sync xóa file lạ trong thư mục đích; giữ save/ để build lại không làm mất hồ sơ người chơi.
+    preserve {
+        include 'save/**'
+    }
+    doLast {
+        def bat = new File(destinationDir, 'PixeoValley.bat')
+        bat.text = [
+                '@echo off',
+                'cd /d "%~dp0"',
+                'if defined JAVA_HOME (set "JAVA=%JAVA_HOME%\\bin\\java.exe") else (set "JAVA=java")',
+                '"%JAVA%" -XX:+UseSerialGC -Xmx1g -cp "lib\\*" com.pixeovalley.client.PixeoValleyMain'
+        ].join('\r\n') + '\r\n'
+    }
+}

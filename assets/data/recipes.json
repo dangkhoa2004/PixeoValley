@@ -1,0 +1,10 @@
+{
+  "recipes": [
+    { "id": "flame_axe", "name": "Rìu lửa", "output": "flame_axe", "rarity": "RARE",
+      "inputs": { "ember_shard": 4, "ore_iron": 3 }, "gold": 180 },
+    { "id": "frost_plate", "name": "Giáp băng", "output": "frost_plate", "rarity": "RARE",
+      "inputs": { "ore_iron": 6, "mana_essence": 1 }, "gold": 180 },
+    { "id": "arcane_ring", "name": "Nhẫn phép", "output": "arcane_ring", "rarity": "EPIC",
+      "inputs": { "mana_essence": 3, "ember_shard": 2 }, "gold": 360 }
+  ]
+}

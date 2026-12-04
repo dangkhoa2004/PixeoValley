@@ -1,0 +1,39 @@
+{
+  "maxEnhance": 5,
+  "maxSockets": 2,
+  "enhanceGold": 200,
+  "enhanceMaterials": { "ore_iron": 1 },
+  "gems": [
+    { "material": "ember_shard", "stat": "ATTACK", "value": 2 },
+    { "material": "ore_iron", "stat": "DEFENSE", "value": 1 },
+    { "material": "mana_essence", "stat": "MAX_HP", "value": 10 }
+  ],
+  "disassemble": {
+    "COMMON": { "ore_iron": 1 },
+    "UNCOMMON": { "ore_iron": 2 },
+    "RARE": { "ore_iron": 2, "ember_shard": 1 },
+    "EPIC": { "ember_shard": 2, "mana_essence": 1 },
+    "LEGENDARY": { "mana_essence": 3, "ember_shard": 2 }
+  },
+  "transmutes": [
+    { "id": "iron_to_ember", "name": "Quặng sắt → Mảnh lửa", "from": { "ore_iron": 3 }, "to": { "ember_shard": 1 }, "gold": 40 },
+    { "id": "ember_to_essence", "name": "Mảnh lửa → Tinh hoa phép", "from": { "ember_shard": 3 }, "to": { "mana_essence": 1 }, "gold": 60 },
+    { "id": "essence_to_iron", "name": "Tinh hoa phép → Quặng sắt", "from": { "mana_essence": 1 }, "to": { "ore_iron": 4 }, "gold": 30 }
+  ],
+  "engrave": {
+    "gold": 120,
+    "materials": { "ore_iron": 2 },
+    "pool": [
+      { "stat": "ATTACK", "value": 2 },
+      { "stat": "DEFENSE", "value": 2 },
+      { "stat": "MAX_HP", "value": 15 },
+      { "stat": "ATTACK_SPEED_PERCENT", "value": 6 },
+      { "stat": "CRIT_CHANCE", "value": 0.03 }
+    ]
+  },
+  "runes": [
+    { "id": "rune_flame", "name": "Cổ ngữ Lửa", "stat": "ATTACK_PERCENT", "value": 8, "gold": 200, "materials": { "ember_shard": 3 } },
+    { "id": "rune_frost", "name": "Cổ ngữ Băng", "stat": "DEFENSE", "value": 4, "gold": 200, "materials": { "mana_essence": 2 } },
+    { "id": "rune_vital", "name": "Cổ ngữ Sinh Mệnh", "stat": "MAX_HP_PERCENT", "value": 10, "gold": 260, "materials": { "mana_essence": 1, "ember_shard": 2 } }
+  ]
+}

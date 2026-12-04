@@ -1,0 +1,29 @@
+{
+  "equipment": [
+    { "id": "sword_01", "name": "Kiếm sắt", "slot": "WEAPON", "icon": "items/weapons/sword_01.png", "weight": 10, "stats": { "ATTACK": 5 } },
+    { "id": "axe_01", "name": "Rìu chiến", "slot": "WEAPON", "icon": "items/weapons/axe_01.png", "weight": 6, "stats": { "ATTACK": 7, "CRIT_CHANCE": 0.02 } },
+    { "id": "spear_01", "name": "Thương", "slot": "WEAPON", "icon": "items/weapons/spear_01.png", "weight": 8, "stats": { "ATTACK": 4, "ATTACK_SPEED_PERCENT": 8 } },
+    { "id": "hammer_01", "name": "Búa nặng", "slot": "WEAPON", "icon": "items/weapons/hammer_01.png", "weight": 4, "stats": { "ATTACK": 9, "DEFENSE": 1 } },
+    { "id": "staff_01", "name": "Gậy phép", "slot": "WEAPON", "icon": "items/weapons/staff_01.png", "weight": 6, "stats": { "ATTACK": 3, "MAX_HP": 15 } },
+    { "id": "bow_01", "name": "Cung gỗ", "slot": "WEAPON", "icon": "items/weapons/bow_01.png", "weight": 6, "stats": { "ATTACK": 4, "CRIT_CHANCE": 0.04 } },
+    { "id": "armor_01", "name": "Giáp da", "slot": "ARMOR", "icon": "items/equipments/armor_01.png", "weight": 8, "stats": { "MAX_HP": 25, "DEFENSE": 2 } },
+    { "id": "armor_02", "name": "Giáp xích", "slot": "ARMOR", "icon": "items/equipments/armor_02.png", "weight": 5, "stats": { "MAX_HP": 40, "DEFENSE": 4 } },
+    { "id": "helmet_01", "name": "Mũ sắt", "slot": "HELMET", "icon": "items/equipments/helmet_01.png", "weight": 8, "stats": { "MAX_HP": 10, "DEFENSE": 2 } },
+    { "id": "ring_01", "name": "Nhẫn", "slot": "ACCESSORY", "icon": "items/equipments/ring_01.png", "weight": 5, "stats": { "ATTACK": 2, "CRIT_CHANCE": 0.03 } },
+    { "id": "necklace_01", "name": "Dây chuyền", "slot": "ACCESSORY", "icon": "items/equipments/necklace_01.png", "weight": 4, "stats": { "MAX_HP": 10, "LIFE_STEAL": 0.03 } },
+    { "id": "flame_axe", "name": "Rìu lửa", "slot": "WEAPON", "icon": "items/weapons/axe_01.png", "weight": 0, "stats": { "ATTACK": 10, "CRIT_CHANCE": 0.03 } },
+    { "id": "frost_plate", "name": "Giáp băng", "slot": "ARMOR", "icon": "items/equipments/armor_02.png", "weight": 0, "stats": { "MAX_HP": 50, "DEFENSE": 5 } },
+    { "id": "arcane_ring", "name": "Nhẫn phép", "slot": "ACCESSORY", "icon": "items/equipments/ring_01.png", "weight": 0, "stats": { "ATTACK": 4, "CRIT_DAMAGE": 0.15 } }
+  ],
+  "consumables": [
+    { "id": "potion_01", "name": "Bình hồi máu nhỏ", "icon": "items/icons/potion_01.png", "heal": 30, "weight": 10 },
+    { "id": "potion_02", "name": "Bình hồi máu", "icon": "items/icons/potion_02.png", "heal": 60, "weight": 6 },
+    { "id": "potion_03", "name": "Bình hồi máu lớn", "icon": "items/icons/potion_03.png", "heal": 100, "weight": 3 },
+    { "id": "elixir_01", "name": "Tinh chất", "icon": "items/consumes/elixir_01.png", "heal": 80, "weight": 2 }
+  ],
+  "materials": [
+    { "id": "ore_iron", "name": "Quặng sắt", "icon": "items/icons/ingot_01.png", "weight": 10 },
+    { "id": "ember_shard", "name": "Mảnh lửa", "icon": "items/icons/shard_01.png", "weight": 6 },
+    { "id": "mana_essence", "name": "Tinh hoa phép", "icon": "items/icons/gem_01.png", "weight": 3 }
+  ]
+}

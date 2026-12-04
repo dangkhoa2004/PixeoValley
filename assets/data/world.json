@@ -1,0 +1,85 @@
+{
+  "gold": { "perKillMultiplier": 0.2 },
+  "mana": {
+    "base": 60,
+    "perMaxHp": 0.5,
+    "regenCombatPerSecond": 3,
+    "regenPeacePerSecond": 10
+  },
+  "heroRegen": {
+    "delaySeconds": 5,
+    "percentPerSecond": 1.5
+  },
+  "skills": [
+    {
+      "id": "fireball",
+      "name": "Cầu Lửa",
+      "kind": "SINGLE_DAMAGE",
+      "mpCost": 15,
+      "cooldown": 4,
+      "range": 160,
+      "multiplier": 2.2,
+      "description": "Bắn một quả cầu lửa vào quái gần nhất trong tầm.",
+      "maxLevel": 5
+    },
+    {
+      "id": "whirlwind",
+      "name": "Chém Quét",
+      "kind": "AREA_DAMAGE",
+      "mpCost": 12,
+      "cooldown": 5,
+      "radius": 56,
+      "multiplier": 1.6,
+      "description": "Quét một vòng quanh hero, đánh tất cả quái trong bán kính.",
+      "maxLevel": 5
+    },
+    {
+      "id": "heal",
+      "name": "Hồi Phục",
+      "kind": "HEAL",
+      "mpCost": 20,
+      "cooldown": 12,
+      "amount": 0.3,
+      "description": "Hồi một phần máu tối đa cho hero.",
+      "maxLevel": 5
+    },
+    {
+      "id": "chain",
+      "name": "Chuỗi Sét",
+      "kind": "CHAIN_DAMAGE",
+      "mpCost": 18,
+      "cooldown": 6,
+      "range": 160,
+      "maxTargets": 3,
+      "multiplier": 1.4,
+      "description": "Đánh quái gần nhất và nảy sang tối đa 3 mục tiêu khác.",
+      "maxLevel": 5
+    },
+    {
+      "id": "rage",
+      "name": "Thịnh Nộ",
+      "kind": "BUFF_ATTACK",
+      "mpCost": 15,
+      "cooldown": 15,
+      "amount": 0.5,
+      "duration": 8,
+      "description": "Tăng tấn công của hero trong thời gian ngắn.",
+      "maxLevel": 5
+    },
+    {
+      "id": "lifesteal",
+      "name": "Hút Máu",
+      "kind": "LIFESTEAL",
+      "mpCost": 15,
+      "cooldown": 8,
+      "range": 60,
+      "multiplier": 1.3,
+      "amount": 0.5,
+      "description": "Đánh một quái và hồi lại một phần sát thương gây ra.",
+      "maxLevel": 5
+    }
+  ],
+  "exp": {
+    "perLevel": 3500
+  }
+}

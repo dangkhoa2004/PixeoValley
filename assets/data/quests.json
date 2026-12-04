@@ -1,0 +1,2524 @@
+{
+  "quests": [
+    {
+      "id": "main_001",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_01",
+      "title": "Nhiệm vụ 1: Nói chuyện với Gorin Thợ Săn",
+      "offer": [
+        "Gorin Thợ Săn có thông tin ta cần.",
+        "Hãy đến tìm thợ săn ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_06",
+        "text": "Nói chuyện với Gorin Thợ Săn",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Gorin Thợ Săn, ta đã có manh mối mới."
+      ],
+      "gold": 5,
+      "exp": 30
+    },
+    {
+      "id": "main_002",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_02",
+      "title": "Nhiệm vụ 2: Nói chuyện với Vorn Thợ Mỏ",
+      "offer": [
+        "Vorn Thợ Mỏ có thông tin ta cần.",
+        "Hãy đến tìm thợ mỏ ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_13",
+        "text": "Nói chuyện với Vorn Thợ Mỏ",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Vorn Thợ Mỏ, ta đã có manh mối mới."
+      ],
+      "gold": 10,
+      "exp": 34
+    },
+    {
+      "id": "main_003",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_03",
+      "title": "Nhiệm vụ 3: Đến Thung Lũng Xương",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Thung Lũng Xương.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_01",
+        "text": "Đến Thung Lũng Xương",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Thung Lũng Xương rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 10,
+      "exp": 38
+    },
+    {
+      "id": "main_004",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_04",
+      "title": "Nhiệm vụ 4: Nói chuyện với Ren Đưa Tin",
+      "offer": [
+        "Ren Đưa Tin có thông tin ta cần.",
+        "Hãy đến tìm người đưa tin ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_27",
+        "text": "Nói chuyện với Ren Đưa Tin",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Ren Đưa Tin, ta đã có manh mối mới."
+      ],
+      "gold": 10,
+      "exp": 42
+    },
+    {
+      "id": "main_005",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_05",
+      "title": "Nhiệm vụ 5: Nói chuyện với Sơn Lính Gác",
+      "offer": [
+        "Sơn Lính Gác có thông tin ta cần.",
+        "Hãy đến tìm lính gác ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_01",
+        "count": 65,
+        "text": "Tiêu diệt 10 quái ở Thung Lũng Xương"
+      },
+      "done": [
+        "Nhờ có Sơn Lính Gác, ta đã có manh mối mới."
+      ],
+      "gold": 15,
+      "exp": 46
+    },
+    {
+      "id": "main_006",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_06",
+      "title": "Nhiệm vụ 6: Đến Bãi Săn Sói",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Bãi Săn Sói.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_02",
+        "text": "Đến Bãi Săn Sói",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Bãi Săn Sói rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 15,
+      "exp": 50
+    },
+    {
+      "id": "main_007",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_07",
+      "title": "Nhiệm vụ 7: Nói chuyện với Thuần Thợ Đá",
+      "offer": [
+        "Thuần Thợ Đá có thông tin ta cần.",
+        "Hãy đến tìm thợ đá ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_18",
+        "text": "Nói chuyện với Thuần Thợ Đá",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Thuần Thợ Đá, ta đã có manh mối mới."
+      ],
+      "gold": 15,
+      "exp": 54
+    },
+    {
+      "id": "main_008",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_08",
+      "title": "Nhiệm vụ 8: Nói chuyện với Lâm Luyện Kim",
+      "offer": [
+        "Lâm Luyện Kim có thông tin ta cần.",
+        "Hãy đến tìm nhà luyện kim ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_25",
+        "text": "Nói chuyện với Lâm Luyện Kim",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Lâm Luyện Kim, ta đã có manh mối mới."
+      ],
+      "gold": 15,
+      "exp": 58
+    },
+    {
+      "id": "main_009",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_09",
+      "title": "Nhiệm vụ 9: Đến Đồi Hắc Phong",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Đồi Hắc Phong.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_03",
+        "text": "Đến Đồi Hắc Phong",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Đồi Hắc Phong rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 20,
+      "exp": 62
+    },
+    {
+      "id": "main_010",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_10",
+      "title": "Nhiệm vụ 10: Nói chuyện với Rolf Đầu Bếp",
+      "offer": [
+        "Rolf Đầu Bếp có thông tin ta cần.",
+        "Hãy đến tìm đầu bếp ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_02",
+        "count": 80,
+        "text": "Tiêu diệt 12 quái ở Bãi Săn Sói"
+      },
+      "done": [
+        "Nhờ có Rolf Đầu Bếp, ta đã có manh mối mới."
+      ],
+      "gold": 20,
+      "exp": 66
+    },
+    {
+      "id": "main_011",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_11",
+      "title": "Nhiệm vụ 11: Nói chuyện với Ilse Thợ Dệt",
+      "offer": [
+        "Ilse Thợ Dệt có thông tin ta cần.",
+        "Hãy đến tìm thợ dệt ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_16",
+        "text": "Nói chuyện với Ilse Thợ Dệt",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Ilse Thợ Dệt, ta đã có manh mối mới."
+      ],
+      "gold": 20,
+      "exp": 70
+    },
+    {
+      "id": "main_012",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_12",
+      "title": "Nhiệm vụ 12: Đến Rừng Oán Hồn",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Rừng Oán Hồn.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_04",
+        "text": "Đến Rừng Oán Hồn",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Rừng Oán Hồn rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 25,
+      "exp": 74
+    },
+    {
+      "id": "main_013",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_13",
+      "title": "Nhiệm vụ 13: Nói chuyện với Aldric Thủ Thư",
+      "offer": [
+        "Aldric Thủ Thư có thông tin ta cần.",
+        "Hãy đến tìm thủ thư ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_30",
+        "text": "Nói chuyện với Aldric Thủ Thư",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Aldric Thủ Thư, ta đã có manh mối mới."
+      ],
+      "gold": 25,
+      "exp": 78
+    },
+    {
+      "id": "main_014",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_14",
+      "title": "Nhiệm vụ 14: Nói chuyện với Lysa Học Giả",
+      "offer": [
+        "Lysa Học Giả có thông tin ta cần.",
+        "Hãy đến tìm học giả ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_07",
+        "text": "Nói chuyện với Lysa Học Giả",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Lysa Học Giả, ta đã có manh mối mới."
+      ],
+      "gold": 25,
+      "exp": 82
+    },
+    {
+      "id": "main_015",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_15",
+      "title": "Nhiệm vụ 15: Đến Đầm Sương Mù",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Đầm Sương Mù.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_03",
+        "count": 90,
+        "text": "Tiêu diệt 14 quái ở Đồi Hắc Phong"
+      },
+      "done": [
+        "Ngươi đã đến Đầm Sương Mù rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 30,
+      "exp": 86
+    },
+    {
+      "id": "main_016",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_16",
+      "title": "Nhiệm vụ 16: Nói chuyện với Vesna Thợ Gốm",
+      "offer": [
+        "Vesna Thợ Gốm có thông tin ta cần.",
+        "Hãy đến tìm thợ gốm ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_21",
+        "text": "Nói chuyện với Vesna Thợ Gốm",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Vesna Thợ Gốm, ta đã có manh mối mới."
+      ],
+      "gold": 30,
+      "exp": 90
+    },
+    {
+      "id": "main_017",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_17",
+      "title": "Nhiệm vụ 17: Nói chuyện với Ondra Pháp Sư Cũ",
+      "offer": [
+        "Ondra Pháp Sư Cũ có thông tin ta cần.",
+        "Hãy đến tìm pháp sư về hưu ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_28",
+        "text": "Nói chuyện với Ondra Pháp Sư Cũ",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Ondra Pháp Sư Cũ, ta đã có manh mối mới."
+      ],
+      "gold": 30,
+      "exp": 94
+    },
+    {
+      "id": "main_018",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_18",
+      "title": "Nhiệm vụ 18: Đến Hẻm Núi Đỏ",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Hẻm Núi Đỏ.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_06",
+        "text": "Đến Hẻm Núi Đỏ",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Hẻm Núi Đỏ rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 35,
+      "exp": 98
+    },
+    {
+      "id": "main_019",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_19",
+      "title": "Nhiệm vụ 19: Nói chuyện với Mai Giữ Kho",
+      "offer": [
+        "Mai Giữ Kho có thông tin ta cần.",
+        "Hãy đến tìm người giữ kho ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_12",
+        "text": "Nói chuyện với Mai Giữ Kho",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Mai Giữ Kho, ta đã có manh mối mới."
+      ],
+      "gold": 35,
+      "exp": 102
+    },
+    {
+      "id": "main_020",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_20",
+      "title": "Nhiệm vụ 20: Nói chuyện với Orla Mục Sư",
+      "offer": [
+        "Orla Mục Sư có thông tin ta cần.",
+        "Hãy đến tìm mục sư ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_04",
+        "count": 105,
+        "text": "Tiêu diệt 16 quái ở Rừng Oán Hồn"
+      },
+      "done": [
+        "Nhờ có Orla Mục Sư, ta đã có manh mối mới."
+      ],
+      "gold": 35,
+      "exp": 106
+    },
+    {
+      "id": "main_021",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_21",
+      "title": "Nhiệm vụ 21: Đến Đồng Hoang Lửa",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Đồng Hoang Lửa.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_07",
+        "text": "Đến Đồng Hoang Lửa",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Đồng Hoang Lửa rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 40,
+      "exp": 110
+    },
+    {
+      "id": "main_022",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_22",
+      "title": "Nhiệm vụ 22: Nói chuyện với Eldrin Pháp Sư",
+      "offer": [
+        "Eldrin Pháp Sư có thông tin ta cần.",
+        "Hãy đến tìm pháp sư ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_03",
+        "text": "Nói chuyện với Eldrin Pháp Sư",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Eldrin Pháp Sư, ta đã có manh mối mới."
+      ],
+      "gold": 40,
+      "exp": 114
+    },
+    {
+      "id": "main_023",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_23",
+      "title": "Nhiệm vụ 23: Nói chuyện với Nyra Chỉ Dẫn",
+      "offer": [
+        "Nyra Chỉ Dẫn có thông tin ta cần.",
+        "Hãy đến tìm hướng dẫn viên ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_10",
+        "text": "Nói chuyện với Nyra Chỉ Dẫn",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Nyra Chỉ Dẫn, ta đã có manh mối mới."
+      ],
+      "gold": 40,
+      "exp": 118
+    },
+    {
+      "id": "main_024",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_24",
+      "title": "Nhiệm vụ 24: Đến Bình Nguyên Tử Khí",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Bình Nguyên Tử Khí.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_08",
+        "text": "Đến Bình Nguyên Tử Khí",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Bình Nguyên Tử Khí rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 45,
+      "exp": 122
+    },
+    {
+      "id": "main_025",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_25",
+      "title": "Nhiệm vụ 25: Nói chuyện với Gideon Hiệp Sĩ Cũ",
+      "offer": [
+        "Gideon Hiệp Sĩ Cũ có thông tin ta cần.",
+        "Hãy đến tìm hiệp sĩ về hưu ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_05",
+        "count": 115,
+        "text": "Tiêu diệt 18 quái ở Đầm Sương Mù"
+      },
+      "done": [
+        "Nhờ có Gideon Hiệp Sĩ Cũ, ta đã có manh mối mới."
+      ],
+      "gold": 45,
+      "exp": 126
+    },
+    {
+      "id": "main_026",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_26",
+      "title": "Nhiệm vụ 26: Nói chuyện với Bran Thợ Rèn",
+      "offer": [
+        "Bran Thợ Rèn có thông tin ta cần.",
+        "Hãy đến tìm thợ rèn ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_01",
+        "text": "Nói chuyện với Bran Thợ Rèn",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Bran Thợ Rèn, ta đã có manh mối mới."
+      ],
+      "gold": 45,
+      "exp": 130
+    },
+    {
+      "id": "main_027",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_27",
+      "title": "Nhiệm vụ 27: Đến Thung Lũng Xương",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Thung Lũng Xương.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_01",
+        "text": "Đến Thung Lũng Xương",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Thung Lũng Xương rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 45,
+      "exp": 134
+    },
+    {
+      "id": "main_028",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_28",
+      "title": "Nhiệm vụ 28: Nói chuyện với Hamon Nông Dân",
+      "offer": [
+        "Hamon Nông Dân có thông tin ta cần.",
+        "Hãy đến tìm nông dân ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_15",
+        "text": "Nói chuyện với Hamon Nông Dân",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Hamon Nông Dân, ta đã có manh mối mới."
+      ],
+      "gold": 50,
+      "exp": 138
+    },
+    {
+      "id": "main_029",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_29",
+      "title": "Nhiệm vụ 29: Nói chuyện với Tobin Chăn Ngựa",
+      "offer": [
+        "Tobin Chăn Ngựa có thông tin ta cần.",
+        "Hãy đến tìm người chăn ngựa ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_22",
+        "text": "Nói chuyện với Tobin Chăn Ngựa",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Tobin Chăn Ngựa, ta đã có manh mối mới."
+      ],
+      "gold": 50,
+      "exp": 142
+    },
+    {
+      "id": "main_030",
+      "act": "Hồi I: Tiếng gọi đầu tiên",
+      "giver": "npc_30",
+      "title": "Nhiệm vụ 30: Đến Bãi Săn Sói",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Bãi Săn Sói.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_06",
+        "count": 130,
+        "text": "Tiêu diệt 20 quái ở Hẻm Núi Đỏ"
+      },
+      "done": [
+        "Ngươi đã đến Bãi Săn Sói rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 50,
+      "exp": 146
+    },
+    {
+      "id": "main_031",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_01",
+      "title": "Nhiệm vụ 31: Nói chuyện với Gorin Thợ Săn",
+      "offer": [
+        "Gorin Thợ Săn có thông tin ta cần.",
+        "Hãy đến tìm thợ săn ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_06",
+        "text": "Nói chuyện với Gorin Thợ Săn",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Gorin Thợ Săn, ta đã có manh mối mới."
+      ],
+      "gold": 55,
+      "exp": 150
+    },
+    {
+      "id": "main_032",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_02",
+      "title": "Nhiệm vụ 32: Nói chuyện với Vorn Thợ Mỏ",
+      "offer": [
+        "Vorn Thợ Mỏ có thông tin ta cần.",
+        "Hãy đến tìm thợ mỏ ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_13",
+        "text": "Nói chuyện với Vorn Thợ Mỏ",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Vorn Thợ Mỏ, ta đã có manh mối mới."
+      ],
+      "gold": 55,
+      "exp": 154
+    },
+    {
+      "id": "main_033",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_03",
+      "title": "Nhiệm vụ 33: Đến Đồi Hắc Phong",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Đồi Hắc Phong.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_03",
+        "text": "Đến Đồi Hắc Phong",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Đồi Hắc Phong rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 55,
+      "exp": 158
+    },
+    {
+      "id": "main_034",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_04",
+      "title": "Nhiệm vụ 34: Nói chuyện với Ren Đưa Tin",
+      "offer": [
+        "Ren Đưa Tin có thông tin ta cần.",
+        "Hãy đến tìm người đưa tin ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_27",
+        "text": "Nói chuyện với Ren Đưa Tin",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Ren Đưa Tin, ta đã có manh mối mới."
+      ],
+      "gold": 60,
+      "exp": 162
+    },
+    {
+      "id": "main_035",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_05",
+      "title": "Nhiệm vụ 35: Nói chuyện với Sơn Lính Gác",
+      "offer": [
+        "Sơn Lính Gác có thông tin ta cần.",
+        "Hãy đến tìm lính gác ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_07",
+        "count": 145,
+        "text": "Tiêu diệt 22 quái ở Đồng Hoang Lửa"
+      },
+      "done": [
+        "Nhờ có Sơn Lính Gác, ta đã có manh mối mới."
+      ],
+      "gold": 60,
+      "exp": 166
+    },
+    {
+      "id": "main_036",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_06",
+      "title": "Nhiệm vụ 36: Đến Rừng Oán Hồn",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Rừng Oán Hồn.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_04",
+        "text": "Đến Rừng Oán Hồn",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Rừng Oán Hồn rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 60,
+      "exp": 170
+    },
+    {
+      "id": "main_037",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_07",
+      "title": "Nhiệm vụ 37: Nói chuyện với Thuần Thợ Đá",
+      "offer": [
+        "Thuần Thợ Đá có thông tin ta cần.",
+        "Hãy đến tìm thợ đá ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_18",
+        "text": "Nói chuyện với Thuần Thợ Đá",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Thuần Thợ Đá, ta đã có manh mối mới."
+      ],
+      "gold": 65,
+      "exp": 174
+    },
+    {
+      "id": "main_038",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_08",
+      "title": "Nhiệm vụ 38: Nói chuyện với Lâm Luyện Kim",
+      "offer": [
+        "Lâm Luyện Kim có thông tin ta cần.",
+        "Hãy đến tìm nhà luyện kim ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_25",
+        "text": "Nói chuyện với Lâm Luyện Kim",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Lâm Luyện Kim, ta đã có manh mối mới."
+      ],
+      "gold": 65,
+      "exp": 178
+    },
+    {
+      "id": "main_039",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_09",
+      "title": "Nhiệm vụ 39: Đến Đầm Sương Mù",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Đầm Sương Mù.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_05",
+        "text": "Đến Đầm Sương Mù",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Đầm Sương Mù rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 65,
+      "exp": 182
+    },
+    {
+      "id": "main_040",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_10",
+      "title": "Nhiệm vụ 40: Nói chuyện với Rolf Đầu Bếp",
+      "offer": [
+        "Rolf Đầu Bếp có thông tin ta cần.",
+        "Hãy đến tìm đầu bếp ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_08",
+        "count": 155,
+        "text": "Tiêu diệt 24 quái ở Bình Nguyên Tử Khí"
+      },
+      "done": [
+        "Nhờ có Rolf Đầu Bếp, ta đã có manh mối mới."
+      ],
+      "gold": 70,
+      "exp": 186
+    },
+    {
+      "id": "main_041",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_11",
+      "title": "Nhiệm vụ 41: Nói chuyện với Ilse Thợ Dệt",
+      "offer": [
+        "Ilse Thợ Dệt có thông tin ta cần.",
+        "Hãy đến tìm thợ dệt ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_16",
+        "text": "Nói chuyện với Ilse Thợ Dệt",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Ilse Thợ Dệt, ta đã có manh mối mới."
+      ],
+      "gold": 70,
+      "exp": 190
+    },
+    {
+      "id": "main_042",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_12",
+      "title": "Nhiệm vụ 42: Đến Hẻm Núi Đỏ",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Hẻm Núi Đỏ.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_06",
+        "text": "Đến Hẻm Núi Đỏ",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Hẻm Núi Đỏ rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 70,
+      "exp": 194
+    },
+    {
+      "id": "main_043",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_13",
+      "title": "Nhiệm vụ 43: Nói chuyện với Aldric Thủ Thư",
+      "offer": [
+        "Aldric Thủ Thư có thông tin ta cần.",
+        "Hãy đến tìm thủ thư ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_30",
+        "text": "Nói chuyện với Aldric Thủ Thư",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Aldric Thủ Thư, ta đã có manh mối mới."
+      ],
+      "gold": 70,
+      "exp": 198
+    },
+    {
+      "id": "main_044",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_14",
+      "title": "Nhiệm vụ 44: Nói chuyện với Lysa Học Giả",
+      "offer": [
+        "Lysa Học Giả có thông tin ta cần.",
+        "Hãy đến tìm học giả ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_07",
+        "text": "Nói chuyện với Lysa Học Giả",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Lysa Học Giả, ta đã có manh mối mới."
+      ],
+      "gold": 75,
+      "exp": 202
+    },
+    {
+      "id": "main_045",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_15",
+      "title": "Nhiệm vụ 45: Đến Đồng Hoang Lửa",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Đồng Hoang Lửa.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_01",
+        "count": 170,
+        "text": "Tiêu diệt 26 quái ở Thung Lũng Xương"
+      },
+      "done": [
+        "Ngươi đã đến Đồng Hoang Lửa rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 75,
+      "exp": 206
+    },
+    {
+      "id": "main_046",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_16",
+      "title": "Nhiệm vụ 46: Nói chuyện với Vesna Thợ Gốm",
+      "offer": [
+        "Vesna Thợ Gốm có thông tin ta cần.",
+        "Hãy đến tìm thợ gốm ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_21",
+        "text": "Nói chuyện với Vesna Thợ Gốm",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Vesna Thợ Gốm, ta đã có manh mối mới."
+      ],
+      "gold": 75,
+      "exp": 210
+    },
+    {
+      "id": "main_047",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_17",
+      "title": "Nhiệm vụ 47: Nói chuyện với Ondra Pháp Sư Cũ",
+      "offer": [
+        "Ondra Pháp Sư Cũ có thông tin ta cần.",
+        "Hãy đến tìm pháp sư về hưu ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_28",
+        "text": "Nói chuyện với Ondra Pháp Sư Cũ",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Ondra Pháp Sư Cũ, ta đã có manh mối mới."
+      ],
+      "gold": 80,
+      "exp": 214
+    },
+    {
+      "id": "main_048",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_18",
+      "title": "Nhiệm vụ 48: Đến Bình Nguyên Tử Khí",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Bình Nguyên Tử Khí.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_08",
+        "text": "Đến Bình Nguyên Tử Khí",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Bình Nguyên Tử Khí rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 80,
+      "exp": 218
+    },
+    {
+      "id": "main_049",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_19",
+      "title": "Nhiệm vụ 49: Nói chuyện với Mai Giữ Kho",
+      "offer": [
+        "Mai Giữ Kho có thông tin ta cần.",
+        "Hãy đến tìm người giữ kho ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_12",
+        "text": "Nói chuyện với Mai Giữ Kho",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Mai Giữ Kho, ta đã có manh mối mới."
+      ],
+      "gold": 80,
+      "exp": 222
+    },
+    {
+      "id": "main_050",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_20",
+      "title": "Nhiệm vụ 50: Nói chuyện với Orla Mục Sư",
+      "offer": [
+        "Orla Mục Sư có thông tin ta cần.",
+        "Hãy đến tìm mục sư ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_02",
+        "count": 180,
+        "text": "Tiêu diệt 28 quái ở Bãi Săn Sói"
+      },
+      "done": [
+        "Nhờ có Orla Mục Sư, ta đã có manh mối mới."
+      ],
+      "gold": 85,
+      "exp": 226
+    },
+    {
+      "id": "main_051",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_21",
+      "title": "Nhiệm vụ 51: Đến Thung Lũng Xương",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Thung Lũng Xương.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_01",
+        "text": "Đến Thung Lũng Xương",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Thung Lũng Xương rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 85,
+      "exp": 230
+    },
+    {
+      "id": "main_052",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_22",
+      "title": "Nhiệm vụ 52: Nói chuyện với Eldrin Pháp Sư",
+      "offer": [
+        "Eldrin Pháp Sư có thông tin ta cần.",
+        "Hãy đến tìm pháp sư ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_03",
+        "text": "Nói chuyện với Eldrin Pháp Sư",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Eldrin Pháp Sư, ta đã có manh mối mới."
+      ],
+      "gold": 85,
+      "exp": 234
+    },
+    {
+      "id": "main_053",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_23",
+      "title": "Nhiệm vụ 53: Nói chuyện với Nyra Chỉ Dẫn",
+      "offer": [
+        "Nyra Chỉ Dẫn có thông tin ta cần.",
+        "Hãy đến tìm hướng dẫn viên ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_10",
+        "text": "Nói chuyện với Nyra Chỉ Dẫn",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Nyra Chỉ Dẫn, ta đã có manh mối mới."
+      ],
+      "gold": 90,
+      "exp": 238
+    },
+    {
+      "id": "main_054",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_24",
+      "title": "Nhiệm vụ 54: Đến Bãi Săn Sói",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Bãi Săn Sói.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_02",
+        "text": "Đến Bãi Săn Sói",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Bãi Săn Sói rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 90,
+      "exp": 242
+    },
+    {
+      "id": "main_055",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_25",
+      "title": "Nhiệm vụ 55: Nói chuyện với Gideon Hiệp Sĩ Cũ",
+      "offer": [
+        "Gideon Hiệp Sĩ Cũ có thông tin ta cần.",
+        "Hãy đến tìm hiệp sĩ về hưu ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_03",
+        "count": 65,
+        "text": "Tiêu diệt 10 quái ở Đồi Hắc Phong"
+      },
+      "done": [
+        "Nhờ có Gideon Hiệp Sĩ Cũ, ta đã có manh mối mới."
+      ],
+      "gold": 90,
+      "exp": 246
+    },
+    {
+      "id": "main_056",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_26",
+      "title": "Nhiệm vụ 56: Nói chuyện với Bran Thợ Rèn",
+      "offer": [
+        "Bran Thợ Rèn có thông tin ta cần.",
+        "Hãy đến tìm thợ rèn ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_01",
+        "text": "Nói chuyện với Bran Thợ Rèn",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Bran Thợ Rèn, ta đã có manh mối mới."
+      ],
+      "gold": 95,
+      "exp": 250
+    },
+    {
+      "id": "main_057",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_27",
+      "title": "Nhiệm vụ 57: Đến Đồi Hắc Phong",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Đồi Hắc Phong.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_03",
+        "text": "Đến Đồi Hắc Phong",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Đồi Hắc Phong rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 95,
+      "exp": 254
+    },
+    {
+      "id": "main_058",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_28",
+      "title": "Nhiệm vụ 58: Nói chuyện với Hamon Nông Dân",
+      "offer": [
+        "Hamon Nông Dân có thông tin ta cần.",
+        "Hãy đến tìm nông dân ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_15",
+        "text": "Nói chuyện với Hamon Nông Dân",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Hamon Nông Dân, ta đã có manh mối mới."
+      ],
+      "gold": 95,
+      "exp": 258
+    },
+    {
+      "id": "main_059",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_29",
+      "title": "Nhiệm vụ 59: Nói chuyện với Tobin Chăn Ngựa",
+      "offer": [
+        "Tobin Chăn Ngựa có thông tin ta cần.",
+        "Hãy đến tìm người chăn ngựa ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_22",
+        "text": "Nói chuyện với Tobin Chăn Ngựa",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Tobin Chăn Ngựa, ta đã có manh mối mới."
+      ],
+      "gold": 100,
+      "exp": 262
+    },
+    {
+      "id": "main_060",
+      "act": "Hồi II: Bóng tối trỗi dậy",
+      "giver": "npc_30",
+      "title": "Nhiệm vụ 60: Đến Rừng Oán Hồn",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Rừng Oán Hồn.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_04",
+        "count": 80,
+        "text": "Tiêu diệt 12 quái ở Rừng Oán Hồn"
+      },
+      "done": [
+        "Ngươi đã đến Rừng Oán Hồn rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 100,
+      "exp": 266
+    },
+    {
+      "id": "main_061",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_01",
+      "title": "Nhiệm vụ 61: Nói chuyện với Gorin Thợ Săn",
+      "offer": [
+        "Gorin Thợ Săn có thông tin ta cần.",
+        "Hãy đến tìm thợ săn ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_06",
+        "text": "Nói chuyện với Gorin Thợ Săn",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Gorin Thợ Săn, ta đã có manh mối mới."
+      ],
+      "gold": 100,
+      "exp": 270
+    },
+    {
+      "id": "main_062",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_02",
+      "title": "Nhiệm vụ 62: Nói chuyện với Vorn Thợ Mỏ",
+      "offer": [
+        "Vorn Thợ Mỏ có thông tin ta cần.",
+        "Hãy đến tìm thợ mỏ ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_13",
+        "text": "Nói chuyện với Vorn Thợ Mỏ",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Vorn Thợ Mỏ, ta đã có manh mối mới."
+      ],
+      "gold": 100,
+      "exp": 274
+    },
+    {
+      "id": "main_063",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_03",
+      "title": "Nhiệm vụ 63: Đến Đầm Sương Mù",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Đầm Sương Mù.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_05",
+        "text": "Đến Đầm Sương Mù",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Đầm Sương Mù rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 105,
+      "exp": 278
+    },
+    {
+      "id": "main_064",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_04",
+      "title": "Nhiệm vụ 64: Nói chuyện với Ren Đưa Tin",
+      "offer": [
+        "Ren Đưa Tin có thông tin ta cần.",
+        "Hãy đến tìm người đưa tin ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_27",
+        "text": "Nói chuyện với Ren Đưa Tin",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Ren Đưa Tin, ta đã có manh mối mới."
+      ],
+      "gold": 105,
+      "exp": 282
+    },
+    {
+      "id": "main_065",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_05",
+      "title": "Nhiệm vụ 65: Nói chuyện với Sơn Lính Gác",
+      "offer": [
+        "Sơn Lính Gác có thông tin ta cần.",
+        "Hãy đến tìm lính gác ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_05",
+        "count": 90,
+        "text": "Tiêu diệt 14 quái ở Đầm Sương Mù"
+      },
+      "done": [
+        "Nhờ có Sơn Lính Gác, ta đã có manh mối mới."
+      ],
+      "gold": 105,
+      "exp": 286
+    },
+    {
+      "id": "main_066",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_06",
+      "title": "Nhiệm vụ 66: Đến Hẻm Núi Đỏ",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Hẻm Núi Đỏ.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_06",
+        "text": "Đến Hẻm Núi Đỏ",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Hẻm Núi Đỏ rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 110,
+      "exp": 290
+    },
+    {
+      "id": "main_067",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_07",
+      "title": "Nhiệm vụ 67: Nói chuyện với Thuần Thợ Đá",
+      "offer": [
+        "Thuần Thợ Đá có thông tin ta cần.",
+        "Hãy đến tìm thợ đá ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_18",
+        "text": "Nói chuyện với Thuần Thợ Đá",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Thuần Thợ Đá, ta đã có manh mối mới."
+      ],
+      "gold": 110,
+      "exp": 294
+    },
+    {
+      "id": "main_068",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_08",
+      "title": "Nhiệm vụ 68: Nói chuyện với Lâm Luyện Kim",
+      "offer": [
+        "Lâm Luyện Kim có thông tin ta cần.",
+        "Hãy đến tìm nhà luyện kim ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_25",
+        "text": "Nói chuyện với Lâm Luyện Kim",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Lâm Luyện Kim, ta đã có manh mối mới."
+      ],
+      "gold": 110,
+      "exp": 298
+    },
+    {
+      "id": "main_069",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_09",
+      "title": "Nhiệm vụ 69: Đến Đồng Hoang Lửa",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Đồng Hoang Lửa.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_07",
+        "text": "Đến Đồng Hoang Lửa",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Đồng Hoang Lửa rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 115,
+      "exp": 302
+    },
+    {
+      "id": "main_070",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_10",
+      "title": "Nhiệm vụ 70: Nói chuyện với Rolf Đầu Bếp",
+      "offer": [
+        "Rolf Đầu Bếp có thông tin ta cần.",
+        "Hãy đến tìm đầu bếp ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_06",
+        "count": 105,
+        "text": "Tiêu diệt 16 quái ở Hẻm Núi Đỏ"
+      },
+      "done": [
+        "Nhờ có Rolf Đầu Bếp, ta đã có manh mối mới."
+      ],
+      "gold": 115,
+      "exp": 306
+    },
+    {
+      "id": "main_071",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_11",
+      "title": "Nhiệm vụ 71: Nói chuyện với Ilse Thợ Dệt",
+      "offer": [
+        "Ilse Thợ Dệt có thông tin ta cần.",
+        "Hãy đến tìm thợ dệt ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_16",
+        "text": "Nói chuyện với Ilse Thợ Dệt",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Ilse Thợ Dệt, ta đã có manh mối mới."
+      ],
+      "gold": 115,
+      "exp": 310
+    },
+    {
+      "id": "main_072",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_12",
+      "title": "Nhiệm vụ 72: Đến Bình Nguyên Tử Khí",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Bình Nguyên Tử Khí.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_08",
+        "text": "Đến Bình Nguyên Tử Khí",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Bình Nguyên Tử Khí rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 120,
+      "exp": 314
+    },
+    {
+      "id": "main_073",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_13",
+      "title": "Nhiệm vụ 73: Nói chuyện với Aldric Thủ Thư",
+      "offer": [
+        "Aldric Thủ Thư có thông tin ta cần.",
+        "Hãy đến tìm thủ thư ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_30",
+        "text": "Nói chuyện với Aldric Thủ Thư",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Aldric Thủ Thư, ta đã có manh mối mới."
+      ],
+      "gold": 120,
+      "exp": 318
+    },
+    {
+      "id": "main_074",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_14",
+      "title": "Nhiệm vụ 74: Nói chuyện với Lysa Học Giả",
+      "offer": [
+        "Lysa Học Giả có thông tin ta cần.",
+        "Hãy đến tìm học giả ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_07",
+        "text": "Nói chuyện với Lysa Học Giả",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Lysa Học Giả, ta đã có manh mối mới."
+      ],
+      "gold": 120,
+      "exp": 322
+    },
+    {
+      "id": "main_075",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_15",
+      "title": "Nhiệm vụ 75: Đến Thung Lũng Xương",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Thung Lũng Xương.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_07",
+        "count": 115,
+        "text": "Tiêu diệt 18 quái ở Đồng Hoang Lửa"
+      },
+      "done": [
+        "Ngươi đã đến Thung Lũng Xương rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 125,
+      "exp": 326
+    },
+    {
+      "id": "main_076",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_16",
+      "title": "Nhiệm vụ 76: Nói chuyện với Vesna Thợ Gốm",
+      "offer": [
+        "Vesna Thợ Gốm có thông tin ta cần.",
+        "Hãy đến tìm thợ gốm ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_21",
+        "text": "Nói chuyện với Vesna Thợ Gốm",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Vesna Thợ Gốm, ta đã có manh mối mới."
+      ],
+      "gold": 125,
+      "exp": 330
+    },
+    {
+      "id": "main_077",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_17",
+      "title": "Nhiệm vụ 77: Nói chuyện với Ondra Pháp Sư Cũ",
+      "offer": [
+        "Ondra Pháp Sư Cũ có thông tin ta cần.",
+        "Hãy đến tìm pháp sư về hưu ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_28",
+        "text": "Nói chuyện với Ondra Pháp Sư Cũ",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Ondra Pháp Sư Cũ, ta đã có manh mối mới."
+      ],
+      "gold": 125,
+      "exp": 334
+    },
+    {
+      "id": "main_078",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_18",
+      "title": "Nhiệm vụ 78: Đến Bãi Săn Sói",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Bãi Săn Sói.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_02",
+        "text": "Đến Bãi Săn Sói",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Bãi Săn Sói rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 130,
+      "exp": 338
+    },
+    {
+      "id": "main_079",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_19",
+      "title": "Nhiệm vụ 79: Nói chuyện với Mai Giữ Kho",
+      "offer": [
+        "Mai Giữ Kho có thông tin ta cần.",
+        "Hãy đến tìm người giữ kho ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_12",
+        "text": "Nói chuyện với Mai Giữ Kho",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Mai Giữ Kho, ta đã có manh mối mới."
+      ],
+      "gold": 130,
+      "exp": 342
+    },
+    {
+      "id": "main_080",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_20",
+      "title": "Nhiệm vụ 80: Nói chuyện với Orla Mục Sư",
+      "offer": [
+        "Orla Mục Sư có thông tin ta cần.",
+        "Hãy đến tìm mục sư ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_08",
+        "count": 130,
+        "text": "Tiêu diệt 20 quái ở Bình Nguyên Tử Khí"
+      },
+      "done": [
+        "Nhờ có Orla Mục Sư, ta đã có manh mối mới."
+      ],
+      "gold": 130,
+      "exp": 346
+    },
+    {
+      "id": "main_081",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_21",
+      "title": "Nhiệm vụ 81: Đến Đồi Hắc Phong",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Đồi Hắc Phong.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_03",
+        "text": "Đến Đồi Hắc Phong",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Đồi Hắc Phong rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 130,
+      "exp": 350
+    },
+    {
+      "id": "main_082",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_22",
+      "title": "Nhiệm vụ 82: Nói chuyện với Eldrin Pháp Sư",
+      "offer": [
+        "Eldrin Pháp Sư có thông tin ta cần.",
+        "Hãy đến tìm pháp sư ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_03",
+        "text": "Nói chuyện với Eldrin Pháp Sư",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Eldrin Pháp Sư, ta đã có manh mối mới."
+      ],
+      "gold": 135,
+      "exp": 354
+    },
+    {
+      "id": "main_083",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_23",
+      "title": "Nhiệm vụ 83: Nói chuyện với Nyra Chỉ Dẫn",
+      "offer": [
+        "Nyra Chỉ Dẫn có thông tin ta cần.",
+        "Hãy đến tìm hướng dẫn viên ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_10",
+        "text": "Nói chuyện với Nyra Chỉ Dẫn",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Nyra Chỉ Dẫn, ta đã có manh mối mới."
+      ],
+      "gold": 135,
+      "exp": 358
+    },
+    {
+      "id": "main_084",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_24",
+      "title": "Nhiệm vụ 84: Đến Rừng Oán Hồn",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Rừng Oán Hồn.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_04",
+        "text": "Đến Rừng Oán Hồn",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Rừng Oán Hồn rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 135,
+      "exp": 362
+    },
+    {
+      "id": "main_085",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_25",
+      "title": "Nhiệm vụ 85: Nói chuyện với Gideon Hiệp Sĩ Cũ",
+      "offer": [
+        "Gideon Hiệp Sĩ Cũ có thông tin ta cần.",
+        "Hãy đến tìm hiệp sĩ về hưu ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_01",
+        "count": 145,
+        "text": "Tiêu diệt 22 quái ở Thung Lũng Xương"
+      },
+      "done": [
+        "Nhờ có Gideon Hiệp Sĩ Cũ, ta đã có manh mối mới."
+      ],
+      "gold": 140,
+      "exp": 366
+    },
+    {
+      "id": "main_086",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_26",
+      "title": "Nhiệm vụ 86: Nói chuyện với Bran Thợ Rèn",
+      "offer": [
+        "Bran Thợ Rèn có thông tin ta cần.",
+        "Hãy đến tìm thợ rèn ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_01",
+        "text": "Nói chuyện với Bran Thợ Rèn",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Bran Thợ Rèn, ta đã có manh mối mới."
+      ],
+      "gold": 140,
+      "exp": 370
+    },
+    {
+      "id": "main_087",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_27",
+      "title": "Nhiệm vụ 87: Đến Đầm Sương Mù",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Đầm Sương Mù.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_05",
+        "text": "Đến Đầm Sương Mù",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Đầm Sương Mù rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 140,
+      "exp": 374
+    },
+    {
+      "id": "main_088",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_28",
+      "title": "Nhiệm vụ 88: Nói chuyện với Hamon Nông Dân",
+      "offer": [
+        "Hamon Nông Dân có thông tin ta cần.",
+        "Hãy đến tìm nông dân ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_15",
+        "text": "Nói chuyện với Hamon Nông Dân",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Hamon Nông Dân, ta đã có manh mối mới."
+      ],
+      "gold": 145,
+      "exp": 378
+    },
+    {
+      "id": "main_089",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_29",
+      "title": "Nhiệm vụ 89: Nói chuyện với Tobin Chăn Ngựa",
+      "offer": [
+        "Tobin Chăn Ngựa có thông tin ta cần.",
+        "Hãy đến tìm người chăn ngựa ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_22",
+        "text": "Nói chuyện với Tobin Chăn Ngựa",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Tobin Chăn Ngựa, ta đã có manh mối mới."
+      ],
+      "gold": 145,
+      "exp": 382
+    },
+    {
+      "id": "main_090",
+      "act": "Hồi III: Lửa và băng",
+      "giver": "npc_30",
+      "title": "Nhiệm vụ 90: Đến Hẻm Núi Đỏ",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Hẻm Núi Đỏ.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_02",
+        "count": 155,
+        "text": "Tiêu diệt 24 quái ở Bãi Săn Sói"
+      },
+      "done": [
+        "Ngươi đã đến Hẻm Núi Đỏ rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 145,
+      "exp": 386
+    },
+    {
+      "id": "main_091",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_01",
+      "title": "Nhiệm vụ 91: Nói chuyện với Gorin Thợ Săn",
+      "offer": [
+        "Gorin Thợ Săn có thông tin ta cần.",
+        "Hãy đến tìm thợ săn ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_06",
+        "text": "Nói chuyện với Gorin Thợ Săn",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Gorin Thợ Săn, ta đã có manh mối mới."
+      ],
+      "gold": 150,
+      "exp": 390
+    },
+    {
+      "id": "main_092",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_02",
+      "title": "Nhiệm vụ 92: Nói chuyện với Vorn Thợ Mỏ",
+      "offer": [
+        "Vorn Thợ Mỏ có thông tin ta cần.",
+        "Hãy đến tìm thợ mỏ ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_13",
+        "text": "Nói chuyện với Vorn Thợ Mỏ",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Vorn Thợ Mỏ, ta đã có manh mối mới."
+      ],
+      "gold": 150,
+      "exp": 394
+    },
+    {
+      "id": "main_093",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_03",
+      "title": "Nhiệm vụ 93: Đến Đồng Hoang Lửa",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Đồng Hoang Lửa.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_07",
+        "text": "Đến Đồng Hoang Lửa",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Đồng Hoang Lửa rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 150,
+      "exp": 398
+    },
+    {
+      "id": "main_094",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_04",
+      "title": "Nhiệm vụ 94: Nói chuyện với Ren Đưa Tin",
+      "offer": [
+        "Ren Đưa Tin có thông tin ta cần.",
+        "Hãy đến tìm người đưa tin ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_27",
+        "text": "Nói chuyện với Ren Đưa Tin",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Ren Đưa Tin, ta đã có manh mối mới."
+      ],
+      "gold": 155,
+      "exp": 402
+    },
+    {
+      "id": "main_095",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_05",
+      "title": "Nhiệm vụ 95: Nói chuyện với Sơn Lính Gác",
+      "offer": [
+        "Sơn Lính Gác có thông tin ta cần.",
+        "Hãy đến tìm lính gác ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_03",
+        "count": 170,
+        "text": "Tiêu diệt 26 quái ở Đồi Hắc Phong"
+      },
+      "done": [
+        "Nhờ có Sơn Lính Gác, ta đã có manh mối mới."
+      ],
+      "gold": 155,
+      "exp": 406
+    },
+    {
+      "id": "main_096",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_06",
+      "title": "Nhiệm vụ 96: Đến Bình Nguyên Tử Khí",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Bình Nguyên Tử Khí.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_08",
+        "text": "Đến Bình Nguyên Tử Khí",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Bình Nguyên Tử Khí rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 155,
+      "exp": 410
+    },
+    {
+      "id": "main_097",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_07",
+      "title": "Nhiệm vụ 97: Nói chuyện với Thuần Thợ Đá",
+      "offer": [
+        "Thuần Thợ Đá có thông tin ta cần.",
+        "Hãy đến tìm thợ đá ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_18",
+        "text": "Nói chuyện với Thuần Thợ Đá",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Thuần Thợ Đá, ta đã có manh mối mới."
+      ],
+      "gold": 160,
+      "exp": 414
+    },
+    {
+      "id": "main_098",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_08",
+      "title": "Nhiệm vụ 98: Nói chuyện với Lâm Luyện Kim",
+      "offer": [
+        "Lâm Luyện Kim có thông tin ta cần.",
+        "Hãy đến tìm nhà luyện kim ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_25",
+        "text": "Nói chuyện với Lâm Luyện Kim",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Lâm Luyện Kim, ta đã có manh mối mới."
+      ],
+      "gold": 160,
+      "exp": 418
+    },
+    {
+      "id": "main_099",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_09",
+      "title": "Nhiệm vụ 99: Đến Thung Lũng Xương",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Thung Lũng Xương.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_01",
+        "text": "Đến Thung Lũng Xương",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Thung Lũng Xương rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 160,
+      "exp": 422
+    },
+    {
+      "id": "main_100",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_10",
+      "title": "Nhiệm vụ 100: Nói chuyện với Rolf Đầu Bếp",
+      "offer": [
+        "Rolf Đầu Bếp có thông tin ta cần.",
+        "Hãy đến tìm đầu bếp ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_04",
+        "count": 180,
+        "text": "Tiêu diệt 28 quái ở Rừng Oán Hồn"
+      },
+      "done": [
+        "Nhờ có Rolf Đầu Bếp, ta đã có manh mối mới."
+      ],
+      "gold": 160,
+      "exp": 426
+    },
+    {
+      "id": "main_101",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_11",
+      "title": "Nhiệm vụ 101: Nói chuyện với Ilse Thợ Dệt",
+      "offer": [
+        "Ilse Thợ Dệt có thông tin ta cần.",
+        "Hãy đến tìm thợ dệt ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_16",
+        "text": "Nói chuyện với Ilse Thợ Dệt",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Ilse Thợ Dệt, ta đã có manh mối mới."
+      ],
+      "gold": 165,
+      "exp": 430
+    },
+    {
+      "id": "main_102",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_12",
+      "title": "Nhiệm vụ 102: Đến Bãi Săn Sói",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Bãi Săn Sói.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_02",
+        "text": "Đến Bãi Săn Sói",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Bãi Săn Sói rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 165,
+      "exp": 434
+    },
+    {
+      "id": "main_103",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_13",
+      "title": "Nhiệm vụ 103: Nói chuyện với Aldric Thủ Thư",
+      "offer": [
+        "Aldric Thủ Thư có thông tin ta cần.",
+        "Hãy đến tìm thủ thư ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_30",
+        "text": "Nói chuyện với Aldric Thủ Thư",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Aldric Thủ Thư, ta đã có manh mối mới."
+      ],
+      "gold": 165,
+      "exp": 438
+    },
+    {
+      "id": "main_104",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_14",
+      "title": "Nhiệm vụ 104: Nói chuyện với Lysa Học Giả",
+      "offer": [
+        "Lysa Học Giả có thông tin ta cần.",
+        "Hãy đến tìm học giả ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_07",
+        "text": "Nói chuyện với Lysa Học Giả",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Lysa Học Giả, ta đã có manh mối mới."
+      ],
+      "gold": 170,
+      "exp": 442
+    },
+    {
+      "id": "main_105",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_15",
+      "title": "Nhiệm vụ 105: Đến Đồi Hắc Phong",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Đồi Hắc Phong.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_05",
+        "count": 65,
+        "text": "Tiêu diệt 10 quái ở Đầm Sương Mù"
+      },
+      "done": [
+        "Ngươi đã đến Đồi Hắc Phong rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 170,
+      "exp": 446
+    },
+    {
+      "id": "main_106",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_16",
+      "title": "Nhiệm vụ 106: Nói chuyện với Vesna Thợ Gốm",
+      "offer": [
+        "Vesna Thợ Gốm có thông tin ta cần.",
+        "Hãy đến tìm thợ gốm ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_21",
+        "text": "Nói chuyện với Vesna Thợ Gốm",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Vesna Thợ Gốm, ta đã có manh mối mới."
+      ],
+      "gold": 170,
+      "exp": 450
+    },
+    {
+      "id": "main_107",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_17",
+      "title": "Nhiệm vụ 107: Nói chuyện với Ondra Pháp Sư Cũ",
+      "offer": [
+        "Ondra Pháp Sư Cũ có thông tin ta cần.",
+        "Hãy đến tìm pháp sư về hưu ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_28",
+        "text": "Nói chuyện với Ondra Pháp Sư Cũ",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Ondra Pháp Sư Cũ, ta đã có manh mối mới."
+      ],
+      "gold": 175,
+      "exp": 454
+    },
+    {
+      "id": "main_108",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_18",
+      "title": "Nhiệm vụ 108: Đến Rừng Oán Hồn",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Rừng Oán Hồn.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_04",
+        "text": "Đến Rừng Oán Hồn",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Rừng Oán Hồn rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 175,
+      "exp": 458
+    },
+    {
+      "id": "main_109",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_19",
+      "title": "Nhiệm vụ 109: Nói chuyện với Mai Giữ Kho",
+      "offer": [
+        "Mai Giữ Kho có thông tin ta cần.",
+        "Hãy đến tìm người giữ kho ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_12",
+        "text": "Nói chuyện với Mai Giữ Kho",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Mai Giữ Kho, ta đã có manh mối mới."
+      ],
+      "gold": 175,
+      "exp": 462
+    },
+    {
+      "id": "main_110",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_20",
+      "title": "Nhiệm vụ 110: Nói chuyện với Orla Mục Sư",
+      "offer": [
+        "Orla Mục Sư có thông tin ta cần.",
+        "Hãy đến tìm mục sư ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_06",
+        "count": 80,
+        "text": "Tiêu diệt 12 quái ở Hẻm Núi Đỏ"
+      },
+      "done": [
+        "Nhờ có Orla Mục Sư, ta đã có manh mối mới."
+      ],
+      "gold": 180,
+      "exp": 466
+    },
+    {
+      "id": "main_111",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_21",
+      "title": "Nhiệm vụ 111: Đến Đầm Sương Mù",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Đầm Sương Mù.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_05",
+        "text": "Đến Đầm Sương Mù",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Đầm Sương Mù rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 180,
+      "exp": 470
+    },
+    {
+      "id": "main_112",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_22",
+      "title": "Nhiệm vụ 112: Nói chuyện với Eldrin Pháp Sư",
+      "offer": [
+        "Eldrin Pháp Sư có thông tin ta cần.",
+        "Hãy đến tìm pháp sư ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_03",
+        "text": "Nói chuyện với Eldrin Pháp Sư",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Eldrin Pháp Sư, ta đã có manh mối mới."
+      ],
+      "gold": 180,
+      "exp": 474
+    },
+    {
+      "id": "main_113",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_23",
+      "title": "Nhiệm vụ 113: Nói chuyện với Nyra Chỉ Dẫn",
+      "offer": [
+        "Nyra Chỉ Dẫn có thông tin ta cần.",
+        "Hãy đến tìm hướng dẫn viên ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_10",
+        "text": "Nói chuyện với Nyra Chỉ Dẫn",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Nyra Chỉ Dẫn, ta đã có manh mối mới."
+      ],
+      "gold": 185,
+      "exp": 478
+    },
+    {
+      "id": "main_114",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_24",
+      "title": "Nhiệm vụ 114: Đến Hẻm Núi Đỏ",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Hẻm Núi Đỏ.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_06",
+        "text": "Đến Hẻm Núi Đỏ",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Hẻm Núi Đỏ rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 185,
+      "exp": 482
+    },
+    {
+      "id": "main_115",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_25",
+      "title": "Nhiệm vụ 115: Nói chuyện với Gideon Hiệp Sĩ Cũ",
+      "offer": [
+        "Gideon Hiệp Sĩ Cũ có thông tin ta cần.",
+        "Hãy đến tìm hiệp sĩ về hưu ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_07",
+        "count": 90,
+        "text": "Tiêu diệt 14 quái ở Đồng Hoang Lửa"
+      },
+      "done": [
+        "Nhờ có Gideon Hiệp Sĩ Cũ, ta đã có manh mối mới."
+      ],
+      "gold": 185,
+      "exp": 486
+    },
+    {
+      "id": "main_116",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_26",
+      "title": "Nhiệm vụ 116: Nói chuyện với Bran Thợ Rèn",
+      "offer": [
+        "Bran Thợ Rèn có thông tin ta cần.",
+        "Hãy đến tìm thợ rèn ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_01",
+        "text": "Nói chuyện với Bran Thợ Rèn",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Bran Thợ Rèn, ta đã có manh mối mới."
+      ],
+      "gold": 185,
+      "exp": 490
+    },
+    {
+      "id": "main_117",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_27",
+      "title": "Nhiệm vụ 117: Đến Đồng Hoang Lửa",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Đồng Hoang Lửa.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "VISIT",
+        "target": "zone_07",
+        "text": "Đến Đồng Hoang Lửa",
+        "count": 1
+      },
+      "done": [
+        "Ngươi đã đến Đồng Hoang Lửa rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 190,
+      "exp": 494
+    },
+    {
+      "id": "main_118",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_28",
+      "title": "Nhiệm vụ 118: Nói chuyện với Hamon Nông Dân",
+      "offer": [
+        "Hamon Nông Dân có thông tin ta cần.",
+        "Hãy đến tìm nông dân ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_15",
+        "text": "Nói chuyện với Hamon Nông Dân",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Hamon Nông Dân, ta đã có manh mối mới."
+      ],
+      "gold": 190,
+      "exp": 498
+    },
+    {
+      "id": "main_119",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_29",
+      "title": "Nhiệm vụ 119: Nói chuyện với Tobin Chăn Ngựa",
+      "offer": [
+        "Tobin Chăn Ngựa có thông tin ta cần.",
+        "Hãy đến tìm người chăn ngựa ấy và hỏi giúp ta."
+      ],
+      "objective": {
+        "type": "TALK",
+        "target": "npc_22",
+        "text": "Nói chuyện với Tobin Chăn Ngựa",
+        "count": 1
+      },
+      "done": [
+        "Nhờ có Tobin Chăn Ngựa, ta đã có manh mối mới."
+      ],
+      "gold": 190,
+      "exp": 502
+    },
+    {
+      "id": "main_120",
+      "act": "Hồi IV: Đỉnh cao hầm ngục",
+      "giver": "npc_30",
+      "title": "Nhiệm vụ 120: Đến Bình Nguyên Tử Khí",
+      "offer": [
+        "Có tin báo quái đang tụ tập ở Bình Nguyên Tử Khí.",
+        "Ngươi đi xem tình hình giúp ta, rồi quay lại báo cáo."
+      ],
+      "objective": {
+        "type": "KILL",
+        "target": "zone_08",
+        "count": 105,
+        "text": "Tiêu diệt 16 quái ở Bình Nguyên Tử Khí"
+      },
+      "done": [
+        "Ngươi đã đến Bình Nguyên Tử Khí rồi à. Cảm ơn, ta đã ghi nhận."
+      ],
+      "gold": 195,
+      "exp": 506
+    }
+  ]
+}

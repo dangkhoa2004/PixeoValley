@@ -1,0 +1,30 @@
+{
+    "activeFile": "map-valina.tmx",
+    "expandedProjectPaths": [
+    ],
+    "file.lastUsedOpenFilter": "All Files (*)",
+    "fileStates": {
+        "Texture/TX Tileset Grass.tsx": {
+            "scaleInDock": 1
+        },
+        "map-valina.tmx": {
+            "scale": 0.8510416666666667,
+            "selectedLayer": 0,
+            "viewCenter": {
+                "x": 575.764993880049,
+                "y": 319.60832313341484
+            }
+        }
+    },
+    "map.height": 20,
+    "map.lastUsedFormat": "tmx",
+    "map.width": 36,
+    "openFiles": [
+        "map-valina.tmx"
+    ],
+    "project": "map-valina.tiled-project",
+    "recentFiles": [
+        "map-valina.tmx"
+    ],
+    "tileset.lastUsedFormat": "tsx"
+}

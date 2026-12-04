@@ -1,0 +1,627 @@
+package com.pixeovalley.client.ui.panel;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.Disposable;
+import com.pixeovalley.core.sim.Progression;
+import com.pixeovalley.core.sim.WorldSkill;
+import java.util.List;
+import com.pixeovalley.client.asset.AnimatedSprite;
+import com.pixeovalley.client.asset.GameAssets;
+import com.pixeovalley.client.input.Controls;
+import com.pixeovalley.client.ui.Painter;
+import com.pixeovalley.client.ui.widget.CharacterIcons;
+import com.pixeovalley.client.ui.widget.CloseButton;
+import com.pixeovalley.client.ui.widget.PixelIcon;
+import com.pixeovalley.client.ui.widget.StoneFrame;
+
+/**
+ * Bảng Nhân vật, bố cục hồ sơ cố định hai cột. Cột trái (luôn hiện): chân dung, tên, cấp, điểm kỹ năng, thanh EXP
+ * 10 khấc và chỉ số hero. Cột phải: thanh bốn tab (Kỹ năng, Tiềm năng, Cấp bậc, Nghề nghiệp) và nội dung từng tab.
+ *
+ * <p>Bảng không tự đổi tiến trình: {@link #update} trả về id kỹ năng được yêu cầu, người gọi quyết định áp dụng.
+ */
+public final class CharacterPanel implements Disposable {
+
+    /** Các tab, theo thứ tự hiển thị; thứ tự này cũng là thứ tự icon trong {@link CharacterIcons}. */
+    public enum Tab {
+        SKILLS("Kỹ năng"), POTENTIAL("Tiềm năng"), LEVEL("Cấp bậc"), CLASS("Nghề nghiệp");
+
+        public final String label;
+
+        Tab(String label) {
+            this.label = label;
+        }
+    }
+
+    /** Thuộc tính xem trước ở tab Tiềm năng; hệ thống cộng điểm chưa có nên các nút [+] đang khóa. */
+    private static final String[] ATTRIBUTES = {"Sức mạnh", "Trí tuệ", "Thể lực", "Nhanh nhẹn"};
+
+    /** Mốc nghề nghiệp: tên nghề và cấp cần để mở. Thứ tự khớp với bóng nghề trong {@link CharacterIcons}. */
+    private record ClassCard(String name, int unlockLevel) {
+    }
+
+    private static final ClassCard[] CLASSES = {
+            new ClassCard("Thợ Rèn", 5), new ClassCard("Giả Kim Thuật", 10),
+            new ClassCard("Thợ Săn", 15), new ClassCard("Khai Khoáng", 20)};
+
+    // Kích thước theo pixel, gốc ở góc dưới-trái của bảng. "ty" là khoảng cách tính từ mép trên.
+    private static final float PANEL_W = 640;
+    private static final float PANEL_H = 580;
+    private static final float PAD = 24;
+    private static final float LEFT_W = 186;
+    private static final float COL_GAP = 18;
+    private static final float RIGHT_X = PAD + LEFT_W + COL_GAP;
+    private static final float RIGHT_W = PANEL_W - RIGHT_X - PAD;
+    /** Mép dưới của vùng nội dung (tính từ đáy bảng); phía dưới là dòng phím tắt. */
+    private static final float CONTENT_BOTTOM = 60;
+
+    private static final float PORTRAIT = 96;
+    private static final float PORTRAIT_TOP = 72;
+    private static final float AVATAR_GAP = 14;
+    private static final float EXP_BAR_TOP = 300;
+    private static final float STATS_TOP = 322;
+
+    private static final float TAB_TOP = 72;
+    private static final float TAB_H = 46;
+    private static final float TAB_GAP = 6;
+    private static final float TAB_UNDERLINE = 3;
+    private static final float TAB_ICON = PixelIcon.SIZE;
+    /** Vùng nội dung bên phải bắt đầu ngay dưới thanh tab. */
+    private static final float CONTENT_TOP = 130;
+
+    private static final float CELL_H = 28;
+    private static final float CELL_GAP = 6;
+    private static final float CELL_COL_GAP = 8;
+    private static final float BUTTON_W = 180;
+    private static final float BUTTON_H = 36;
+    private static final float BUTTON_BOTTOM = 48;
+
+    private static final float CARD_H = 130;
+    private static final float CARD_GAP = 14;
+    private static final float CARD_ICON = 48;
+    private static final float LOCK_SIZE = 32;
+
+    private static final Color GOLD_BORDER = new Color(1f, 0.85f, 0.3f, 1f);
+    private static final Color ROW_FILL = new Color(0.1f, 0.09f, 0.12f, 0.9f);
+    private static final Color ROW_SELECTED = new Color(0.25f, 0.2f, 0.1f, 0.95f);
+    private static final Color ROW_HOVER = new Color(0.16f, 0.13f, 0.08f, 0.9f);
+    private static final Color MUTED = new Color(0.7f, 0.7f, 0.75f, 1f);
+    private static final Color DIM = new Color(0.5f, 0.5f, 0.55f, 1f);
+    private static final Color OK = new Color(0.6f, 1f, 0.65f, 1f);
+    private static final Color NEXT = new Color(0.7f, 0.9f, 1f, 1f);
+    private static final Color BAR_BG = new Color(0f, 0f, 0f, 0.7f);
+    private static final Color BAR_FILL = new Color(0.6f, 0.4f, 0.95f, 1f);
+    private static final Color SKILL_BAR = new Color(0.95f, 0.7f, 0.25f, 1f);
+    private static final Color BAR_HIGHLIGHT = new Color(0.85f, 0.7f, 1f, 1f);
+    private static final Color CARD_FILL = new Color(0.07f, 0.06f, 0.09f, 0.95f);
+    private static final Color CARD_LOCKED_BORDER = new Color(0.22f, 0.22f, 0.25f, 1f);
+    private static final Color SILHOUETTE_LOCKED = new Color(0.3f, 0.3f, 0.34f, 1f);
+    private static final Color NOTIFY = new Color(1f, 0.35f, 0.25f, 1f);
+    private static final Color BUTTON_FILL = new Color(0.12f, 0.1f, 0.06f, 0.95f);
+    private static final Color DETAIL_FILL = new Color(0.09f, 0.08f, 0.11f, 0.9f);
+
+    private final CloseButton closeButton;
+    private final CharacterIcons icons;
+    private boolean open;
+    private Tab tab = Tab.SKILLS;
+    private int selected;
+    private String notice = "";
+
+    public CharacterPanel(GameAssets assets, TextureRegion closeIcon) {
+        this.closeButton = new CloseButton(closeIcon);
+        this.icons = new CharacterIcons(assets);
+    }
+
+    public boolean isOpen() {
+        return open;
+    }
+
+    public void open() {
+        open = true;
+        notice = "";
+    }
+
+    void close() {
+        open = false;
+    }
+
+    /**
+     * Xử lý input khi bảng mở. Trả về id kỹ năng cần học hoặc nâng cấp, hoặc null nếu không có yêu cầu.
+     * Lên/xuống chọn kỹ năng; trái/phải hoặc Tab đổi tab.
+     */
+    public String update(Controls c, float w, float h, Progression progression, List<WorldSkill> skills) {
+        if (!open) {
+            return null;
+        }
+        if (c.cancel) {
+            close();
+            return null;
+        }
+        if (c.left) {
+            switchTab(-1);
+        }
+        if (c.right || c.tab) {
+            switchTab(1);
+        }
+        if (tab == Tab.SKILLS && !c.click) {
+            if (c.up) {
+                selected = Math.max(0, selected - 1);
+                notice = "";
+            }
+            if (c.down) {
+                selected = Math.min(skills.size() - 1, selected + 1);
+                notice = "";
+            }
+        }
+        if (!c.click) {
+            return tab == Tab.SKILLS && c.confirm ? request(progression, skills) : null;
+        }
+        float mx = Controls.mouseX();
+        float my = Controls.mouseY(h);
+        if (CloseButton.hit(panelRect(w, h), mx, my)) {
+            close();
+            return null;
+        }
+        for (int i = 0; i < Tab.values().length; i++) {
+            if (inside(tabRect(w, h, i), mx, my)) {
+                tab = Tab.values()[i];
+                notice = "";
+                return null;
+            }
+        }
+        if (tab != Tab.SKILLS) {
+            return null;
+        }
+        int index = skillAt(w, h, mx, my, skills.size());
+        if (index >= 0) {
+            selected = index;
+            notice = "";
+            return null;
+        }
+        if (inside(buttonRect(w, h), mx, my)) {
+            return request(progression, skills);
+        }
+        if (!inside(panelRect(w, h), mx, my)) {
+            close();
+        }
+        return null;
+    }
+
+    private void switchTab(int step) {
+        Tab[] all = Tab.values();
+        tab = all[Math.floorMod(tab.ordinal() + step, all.length)];
+        notice = "";
+    }
+
+    private String request(Progression progression, List<WorldSkill> skills) {
+        WorldSkill skill = skills.get(selected);
+        if (progression.canLearn(skill.id(), skill.maxLevel())) {
+            notice = "";
+            return skill.id();
+        }
+        if (progression.skillLevel(skill.id()) >= skill.maxLevel()) {
+            notice = skill.name() + " đã đạt cấp tối đa.";
+        } else {
+            notice = "Cần " + progression.learnCost(skill.id()) + " điểm kỹ năng (đang có "
+                    + progression.skillPoints() + "). Lên cấp để nhận thêm.";
+        }
+        return null;
+    }
+
+    /**
+     * Vẽ bảng. {@code statLines} là các dòng chỉ số hero hiện có, hiện ở cột trái. {@code portrait} là sprite nhân vật
+     * để vẽ chân dung (có thể null); chân dung chạy animation Idle.
+     */
+    public void draw(Painter painter, float w, float h, String heroName, AnimatedSprite portrait, Progression progression,
+              List<WorldSkill> skills, int expPerLevel, List<String> statLines) {
+        if (!open) {
+            return;
+        }
+        float[] p = panelRect(w, h);
+        StoneFrame.draw(painter, p[0], p[1], p[2], p[3]);
+        closeButton.draw(painter, p);
+
+        drawTitle(painter, p);
+        drawLeftColumn(painter, p, heroName, portrait, progression, expPerLevel, statLines);
+        drawTabs(painter, w, h, progression);
+        switch (tab) {
+            case SKILLS -> drawSkills(painter, h, p, progression, skills);
+            case POTENTIAL -> drawPotential(painter, p);
+            case LEVEL -> drawLevel(painter, p, progression, expPerLevel, skills);
+            case CLASS -> drawClasses(painter, p, progression.level());
+        }
+
+        painter.beginText();
+        String footer = !notice.isEmpty() ? notice
+                : tab == Tab.SKILLS
+                ? "W/S hoặc Mũi tên: chọn · A/D hoặc Tab: đổi tab · Enter: học · Esc: đóng"
+                : "A/D hoặc Tab: đổi tab · Esc: đóng";
+        painter.wrappedCentered(painter.small, footer, p[0] + 16, p[1] + 16, p[2] - 32,
+                notice.isEmpty() ? MUTED : new Color(1f, 0.85f, 0.4f, 1f));
+        painter.endText();
+    }
+
+    private void drawTitle(Painter painter, float[] p) {
+        painter.beginText();
+        painter.centered(painter.big, "NHÂN VẬT", p[0], ty(p, 40), p[2], Color.GOLD);
+        painter.endText();
+    }
+
+    /** Cột trái: chân dung, tên, cấp, điểm kỹ năng, thanh EXP 10 khấc và danh sách chỉ số. */
+    private void drawLeftColumn(Painter painter, float[] p, String heroName, AnimatedSprite portrait,
+                                Progression progression, int expPerLevel, List<String> statLines) {
+        float x = p[0] + PAD;
+        painter.fill(x - 6, p[1] + CONTENT_BOTTOM, LEFT_W + 12, ty(p, 66) - (p[1] + CONTENT_BOTTOM), ROW_FILL);
+        drawPortrait(painter, x + (LEFT_W - PORTRAIT) / 2, ty(p, PORTRAIT_TOP + PORTRAIT), portrait);
+
+        long need = progression.expToNext(expPerLevel);
+        painter.beginText();
+        painter.centered(painter.normal, heroName, x, ty(p, 186), LEFT_W, Color.WHITE);
+        painter.centered(painter.normal, "Cấp " + progression.level(), x, ty(p, 210), LEFT_W, MUTED);
+        painter.centered(painter.small, "Điểm kỹ năng: " + progression.skillPoints(), x, ty(p, 232), LEFT_W,
+                pointsColor(progression.skillPoints()));
+        painter.centered(painter.small, "EXP " + progression.exp() + " / " + need, x, ty(p, 262), LEFT_W, Color.WHITE);
+        painter.endText();
+
+        drawExpBar(painter, x, ty(p, EXP_BAR_TOP), LEFT_W, progression.exp(), need);
+
+        painter.beginText();
+        painter.text(painter.normal, "CHỈ SỐ", x, ty(p, STATS_TOP), LEFT_W, Align.left, Color.GOLD);
+        for (int i = 0; i < statLines.size(); i++) {
+            painter.text(painter.small, statLines.get(i), x + 4, ty(p, STATS_TOP + 24 + i * 24), LEFT_W - 8,
+                    Align.left, new Color(0.88f, 0.88f, 0.92f, 1f));
+        }
+        painter.endText();
+    }
+
+    /** Thanh EXP chia 10 khấc, mép trên phần đã đầy có viền sáng 1px. {@code y} là mép dưới của thanh. */
+    private void drawExpBar(Painter painter, float x, float y, float width, long exp, long need) {
+        float ratio = (float) exp / Math.max(1, need);
+        float fillW = width * Math.min(1f, ratio);
+        painter.fill(x - 2, y - 2, width + 4, 22, BAR_BG);
+        painter.fill(x, y, fillW, 18, BAR_FILL);
+        painter.fill(x, y + 17, fillW, 1, BAR_HIGHLIGHT);
+        for (int i = 1; i < 10; i++) {
+            painter.fill(x + width * i / 10f - 1, y, 2, 18, BAR_BG);
+        }
+    }
+
+    /** Khung chân dung: viền vàng, lòng tối, sprite Idle co vừa khung và đứng giữa. */
+    private void drawPortrait(Painter painter, float x, float y, AnimatedSprite portrait) {
+        painter.fill(x - 2, y - 2, PORTRAIT + 4, PORTRAIT + 4, GOLD_BORDER);
+        painter.fill(x, y, PORTRAIT, PORTRAIT, new Color(0.03f, 0.03f, 0.05f, 1f));
+        if (portrait == null) {
+            return;
+        }
+        TextureRegion frame = portrait.animation("Idle").getKeyFrame(elapsed(), true);
+        float inner = PORTRAIT - 12;
+        float scale = Math.min(inner / portrait.frameWidth(), inner / portrait.frameHeight());
+        float dw = portrait.frameWidth() * scale;
+        float dh = portrait.frameHeight() * scale;
+        painter.beginText();
+        painter.batch.setColor(Color.WHITE);
+        painter.batch.draw(frame, x + (PORTRAIT - dw) / 2, y + (PORTRAIT - dh) / 2, dw, dh);
+        painter.endText();
+    }
+
+    /** Thanh bốn tab ở cột phải: icon 16x16 phía trên, tên tab bên dưới, vạch vàng dưới tab đang chọn. */
+    private void drawTabs(Painter painter, float w, float h, Progression progression) {
+        Tab[] all = Tab.values();
+        for (int i = 0; i < all.length; i++) {
+            float[] r = tabRect(w, h, i);
+            boolean active = all[i] == tab;
+            painter.fill(r[0], r[1], r[2], r[3], active ? ROW_SELECTED : ROW_FILL);
+            if (active) {
+                painter.fill(r[0], r[1], r[2], TAB_UNDERLINE, GOLD_BORDER);
+            }
+        }
+        // Chấm thông báo: còn điểm kỹ năng chưa dùng thì nhấp nháy ở góc tab Kỹ năng.
+        if (progression.skillPoints() > 0) {
+            float[] r = tabRect(w, h, Tab.SKILLS.ordinal());
+            float alpha = 0.55f + 0.45f * pulse();
+            painter.fill(r[0] + r[2] - 11, r[1] + r[3] - 11, 7, 7, new Color(NOTIFY.r, NOTIFY.g, NOTIFY.b, alpha));
+        }
+
+        painter.beginText();
+        for (int i = 0; i < all.length; i++) {
+            float[] r = tabRect(w, h, i);
+            boolean active = all[i] == tab;
+            icons.tab(i).draw(painter, r[0] + (r[2] - TAB_ICON) / 2, r[1] + r[3] - 6 - TAB_ICON, TAB_ICON,
+                    active ? Color.WHITE : MUTED);
+            float centerY = r[1] + TAB_UNDERLINE + 12;
+            painter.text(painter.small, all[i].label, r[0], painter.capTop(painter.small, centerY), r[2],
+                    Align.center, active ? Color.GOLD : Color.WHITE);
+        }
+        painter.endText();
+    }
+
+    /** Tab Kỹ năng: lưới danh sách hai cột, phía dưới là chi tiết kỹ năng đang chọn. */
+    private void drawSkills(Painter painter, float h, float[] p, Progression progression, List<WorldSkill> skills) {
+        int hovered = skillAt(p, Controls.mouseX(), Controls.mouseY(h), skills.size());
+        for (int i = 0; i < skills.size(); i++) {
+            WorldSkill skill = skills.get(i);
+            float[] r = skillRect(p, i);
+            int level = progression.skillLevel(skill.id());
+            Color fill = i == selected ? ROW_SELECTED : i == hovered ? ROW_HOVER : ROW_FILL;
+            painter.fill(r[0], r[1], r[2], r[3], fill);
+            if (i == selected) {
+                painter.fill(r[0], r[1], 3, r[3], GOLD_BORDER);
+            }
+            float bar = r[2] - 20;
+            painter.fill(r[0] + 10, r[1] + 2, bar, 3, BAR_BG);
+            painter.fill(r[0] + 10, r[1] + 2, bar * level / Math.max(1, skill.maxLevel()), 3, SKILL_BAR);
+        }
+        painter.beginText();
+        for (int i = 0; i < skills.size(); i++) {
+            WorldSkill skill = skills.get(i);
+            float[] r = skillRect(p, i);
+            int level = progression.skillLevel(skill.id());
+            painter.text(painter.small, skill.name(), r[0] + 10, r[1] + r[3] - 6, r[2] - 80, Align.left,
+                    level > 0 ? Color.WHITE : DIM);
+            String status = level > 0 ? level + "/" + skill.maxLevel() : "Chưa học";
+            painter.text(painter.small, status, r[0] + 10, r[1] + r[3] - 6, r[2] - 20, Align.right,
+                    level > 0 ? OK : MUTED);
+        }
+        painter.endText();
+        drawDetail(painter, p, progression, skills.get(selected), detailTop(skills.size()));
+    }
+
+    /** Chi tiết kỹ năng: tên, trạng thái, mô tả, bảng cấp (cửa sổ 4 cấp quanh cấp hiện tại) và nút học. */
+    private void drawDetail(Painter painter, float[] p, Progression progression, WorldSkill skill, float d) {
+        float x = p[0] + RIGHT_X;
+        int level = progression.skillLevel(skill.id());
+        boolean canLearn = progression.canLearn(skill.id(), skill.maxLevel());
+        boolean maxed = level >= skill.maxLevel();
+
+        painter.fill(x - 8, p[1] + CONTENT_BOTTOM, RIGHT_W + 16, ty(p, d - 6) - (p[1] + CONTENT_BOTTOM), DETAIL_FILL);
+
+        painter.beginText();
+        painter.text(painter.big, skill.name(), x, ty(p, d + 8), RIGHT_W, Align.left, Color.GOLD);
+        String status = level == 0 ? "Chưa học" : "Đang ở cấp " + level + " / " + skill.maxLevel();
+        painter.text(painter.small, status, x, ty(p, d + 52), RIGHT_W, Align.left, level == 0 ? MUTED : OK);
+        painter.wrapped(painter.small, skill.description(), x, ty(p, d + 72), RIGHT_W,
+                new Color(0.85f, 0.85f, 0.9f, 1f));
+        painter.text(painter.small, String.format("Chi phí: %.0f MP   ·   Hồi chiêu hiện tại: %.1f giây",
+                skill.manaCost(), skill.cooldownAt(Math.max(1, level))), x, ty(p, d + 118), RIGHT_W, Align.left,
+                Color.WHITE);
+
+        float headY = ty(p, d + 146);
+        painter.text(painter.small, "Cấp", x, headY, 60, Align.left, MUTED);
+        painter.text(painter.small, "Hiệu ứng", x + 70, headY, 130, Align.left, MUTED);
+        painter.text(painter.small, "Hồi chiêu", x + RIGHT_W - 110, headY, 110, Align.right, MUTED);
+        // Cửa sổ 4 cấp bắt đầu từ cấp hiện tại, để kỹ năng cấp 100 không tràn bảng.
+        int first = Math.max(1, Math.min(Math.max(level, 1), skill.maxLevel() - 3));
+        int shown = Math.min(4, skill.maxLevel());
+        for (int i = 0; i < shown; i++) {
+            int lv = first + i;
+            float rowY = ty(p, d + 166 + i * 20);
+            Color color = lv <= level ? OK : lv == level + 1 ? NEXT : DIM;
+            String mark = lv <= level ? "* " : lv == level + 1 ? "> " : "";
+            painter.text(painter.small, mark + lv, x, rowY, 60, Align.left, color);
+            painter.text(painter.small, String.format("x%.2f", skill.powerAt(lv)), x + 70, rowY, 130, Align.left,
+                    color);
+            painter.text(painter.small, String.format("%.1f giây", skill.cooldownAt(lv)), x + RIGHT_W - 110, rowY, 110,
+                    Align.right, color);
+        }
+        String hint = maxed ? "Đã đạt cấp tối đa."
+                : "Nâng lên cấp " + (level + 1) + " tốn " + progression.learnCost(skill.id()) + " điểm (đang có "
+                + progression.skillPoints() + ").";
+        painter.wrapped(painter.small, hint, x, ty(p, 500), RIGHT_W - BUTTON_W - 16, MUTED);
+        painter.endText();
+
+        float[] b = buttonRect(p[0], p[1], p[2], p[3]);
+        painter.fill(b[0] - 2, b[1] - 2, b[2] + 4, b[3] + 4, canLearn ? GOLD_BORDER : new Color(0.25f, 0.25f, 0.27f, 1f));
+        painter.fill(b[0], b[1], b[2], b[3], BUTTON_FILL);
+        painter.beginText();
+        String label = maxed ? "ĐÃ MAX" : level == 0 ? "HỌC" : "NÂNG CẤP";
+        painter.text(painter.normal, label, b[0], painter.capTop(painter.normal, b[1] + b[3] / 2), b[2], Align.center,
+                canLearn ? Color.GOLD : DIM);
+        painter.endText();
+    }
+
+    /** Tab Tiềm năng: xem trước bốn thuộc tính với nút [+] khóa, vì hệ thống điểm tiềm năng chưa có. */
+    private void drawPotential(Painter painter, float[] p) {
+        float x = p[0] + RIGHT_X;
+        painter.beginText();
+        painter.text(painter.big, "TIỀM NĂNG", x, ty(p, CONTENT_TOP + 8), RIGHT_W, Align.left, Color.GOLD);
+        painter.text(painter.normal, "Điểm tiềm năng: 0 · hệ thống chưa mở", x, ty(p, CONTENT_TOP + 48), RIGHT_W,
+                Align.left, Color.WHITE);
+        painter.endText();
+
+        for (int i = 0; i < ATTRIBUTES.length; i++) {
+            float rowTop = CONTENT_TOP + 80 + i * 50;
+            float rx = x;
+            float ry = ty(p, rowTop + 42);
+            painter.fill(rx, ry, RIGHT_W, 42, ROW_FILL);
+            // Nút [+] khóa: màu xám, không nhận click.
+            painter.fill(rx + RIGHT_W - 42, ry + 6, 30, 30, CARD_LOCKED_BORDER);
+            painter.fill(rx + RIGHT_W - 40, ry + 8, 26, 26, BUTTON_FILL);
+            painter.beginText();
+            painter.text(painter.normal, ATTRIBUTES[i], rx + 12, ty(p, rowTop + 10), RIGHT_W - 120, Align.left, DIM);
+            painter.text(painter.small, "Khóa", rx + RIGHT_W - 110, ty(p, rowTop + 14), 56, Align.right, MUTED);
+            painter.text(painter.normal, "+", rx + RIGHT_W - 42, painter.capTop(painter.normal, ry + 21) + 4, 30,
+                    Align.center, DIM);
+            painter.endText();
+        }
+
+        painter.beginText();
+        painter.wrapped(painter.small,
+                "Hệ thống tiềm năng sẽ mở ở giai đoạn sau. Các nút [+] hiện chỉ là xem trước và chưa cộng được điểm.",
+                x, ty(p, 430), RIGHT_W, new Color(0.7f, 0.9f, 1f, 1f));
+        painter.endText();
+    }
+
+    /** Tab Cấp bậc: tiến trình cấp, EXP và các mốc nghề nghiệp đã mở hoặc còn khóa. */
+    private void drawLevel(Painter painter, float[] p, Progression progression, int expPerLevel,
+                           List<WorldSkill> skills) {
+        float x = p[0] + RIGHT_X;
+        painter.beginText();
+        painter.text(painter.big, "CẤP BẬC", x, ty(p, CONTENT_TOP + 8), RIGHT_W, Align.left, Color.GOLD);
+        float y = CONTENT_TOP + 48;
+        String[] lines = {
+                "Cấp hiện tại: " + progression.level(),
+                "EXP: " + progression.exp() + " / " + progression.expToNext(expPerLevel) + " để lên cấp",
+                "Mỗi cấp nhận 1 điểm kỹ năng",
+                "Tổng điểm để học hết cây kỹ năng: " + totalSkillPoints(skills)};
+        for (String line : lines) {
+            painter.text(painter.normal, line, x, ty(p, y), RIGHT_W, Align.left, Color.WHITE);
+            y += 28;
+        }
+        painter.text(painter.normal, "MỐC NGHỀ NGHIỆP", x, ty(p, 300), RIGHT_W, Align.left, Color.GOLD);
+        painter.endText();
+
+        for (int i = 0; i < CLASSES.length; i++) {
+            ClassCard card = CLASSES[i];
+            float rowTop = 330 + i * 40;
+            float ry = ty(p, rowTop + 34);
+            painter.fill(x, ry, RIGHT_W, 34, ROW_FILL);
+            boolean unlocked = progression.level() >= card.unlockLevel();
+            painter.beginText();
+            painter.text(painter.normal, "Cấp " + card.unlockLevel() + " · " + card.name(), x + 12,
+                    ty(p, rowTop + 8), RIGHT_W - 160, Align.left, unlocked ? Color.WHITE : DIM);
+            String status = unlocked ? "Đã đủ điều kiện" : "Còn " + (card.unlockLevel() - progression.level()) + " cấp";
+            painter.text(painter.small, status, x + RIGHT_W - 150, ty(p, rowTop + 12), 138, Align.right,
+                    unlocked ? OK : MUTED);
+            painter.endText();
+        }
+
+        painter.beginText();
+        painter.wrapped(painter.small, "Hạ quái ngoài thế giới để nhận EXP và lên cấp.", x, ty(p, 490), RIGHT_W,
+                new Color(0.7f, 0.9f, 1f, 1f));
+        painter.endText();
+    }
+
+    /** Tab Nghề nghiệp: lưới thẻ 2x2, mỗi thẻ có bóng nghề, ổ khóa ở giữa bóng và điều kiện mở. */
+    private void drawClasses(Painter painter, float[] p, int level) {
+        float cardW = (RIGHT_W - CARD_GAP) / 2;
+        for (int i = 0; i < CLASSES.length; i++) {
+            ClassCard card = CLASSES[i];
+            int col = i % 2;
+            int row = i / 2;
+            float x = p[0] + RIGHT_X + col * (cardW + CARD_GAP);
+            float y = ty(p, CONTENT_TOP + (row + 1) * CARD_H + row * CARD_GAP);
+            boolean unlocked = level >= card.unlockLevel();
+            painter.fill(x - 2, y - 2, cardW + 4, CARD_H + 4, unlocked ? GOLD_BORDER : CARD_LOCKED_BORDER);
+            painter.fill(x, y, cardW, CARD_H, CARD_FILL);
+            painter.fill(x, y + CARD_H - 4, cardW, 4, new Color(0f, 0f, 0f, 0.35f));
+
+            float iconX = x + 14;
+            float iconY = y + CARD_H - 12 - CARD_ICON;
+            painter.beginText();
+            icons.silhouette(i).draw(painter, iconX, iconY, CARD_ICON, unlocked ? GOLD_BORDER : SILHOUETTE_LOCKED);
+            if (!unlocked) {
+                icons.lock().draw(painter, iconX + (CARD_ICON - LOCK_SIZE) / 2, iconY + (CARD_ICON - LOCK_SIZE) / 2,
+                        LOCK_SIZE, Color.WHITE);
+            }
+            painter.text(painter.normal, card.name(), x + 14, y + CARD_H - 68, cardW - 28, Align.left,
+                    unlocked ? Color.WHITE : DIM);
+            String status = unlocked ? "Đã đủ điều kiện · chưa có hệ nghề nghiệp"
+                    : "Mở khóa ở Cấp " + card.unlockLevel() + " (đang Cấp " + level + ")";
+            painter.wrapped(painter.small, status, x + 14, y + CARD_H - 94, cardW - 28, unlocked ? OK : MUTED);
+            painter.endText();
+        }
+        painter.beginText();
+        painter.wrapped(painter.small, "Nghề nghiệp sẽ được chọn khi có hệ nghề.", p[0] + RIGHT_X,
+                ty(p, CONTENT_TOP + 2 * CARD_H + CARD_GAP + 24), RIGHT_W, NEXT);
+        painter.endText();
+    }
+
+    /** Hình chữ nhật của ô kỹ năng thứ {@code index}: lưới hai cột, dòng đầu ở trên cùng của vùng nội dung. */
+    private static float[] skillRect(float[] p, int index) {
+        float cellW = (RIGHT_W - CELL_COL_GAP) / 2;
+        int col = index % 2;
+        int row = index / 2;
+        float x = p[0] + RIGHT_X + col * (cellW + CELL_COL_GAP);
+        float y = ty(p, CONTENT_TOP + (row + 1) * CELL_H + row * CELL_GAP);
+        return new float[] {x, y, cellW, CELL_H};
+    }
+
+    /** Mép trên (tính từ đỉnh bảng) của khối chi tiết, nằm ngay dưới lưới kỹ năng. */
+    private static float detailTop(int skillCount) {
+        int rows = Math.max(1, (skillCount + 1) / 2);
+        return CONTENT_TOP + rows * CELL_H + (rows - 1) * CELL_GAP + 14;
+    }
+
+    private static int skillAt(float[] p, float mx, float my, int count) {
+        for (int i = 0; i < count; i++) {
+            if (inside(skillRect(p, i), mx, my)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static int skillAt(float w, float h, float mx, float my, int count) {
+        return skillAt(panelRect(w, h), mx, my, count);
+    }
+
+    /** Màu dòng điểm kỹ năng: xám khi không còn điểm, vàng nhấp nháy khi còn điểm chưa dùng. */
+    private static Color pointsColor(int points) {
+        if (points <= 0) {
+            return new Color(0.85f, 0.85f, 0.9f, 1f);
+        }
+        float t = pulse();
+        return new Color(1f, 0.85f + 0.15f * t, 0.3f + 0.5f * t, 1f);
+    }
+
+    /** Giá trị dao động 0..1 theo thời gian, dùng cho các hiệu ứng nhấp nháy. */
+    private static float pulse() {
+        return 0.5f + 0.5f * (float) Math.sin(elapsed() * 4f);
+    }
+
+    /** Số giây đã trôi qua kể từ khi lớp này được nạp; dùng cho animation chân dung và nhấp nháy. */
+    private static float elapsed() {
+        return (System.nanoTime() - START_NANOS) / 1_000_000_000f;
+    }
+
+    private static final long START_NANOS = System.nanoTime();
+
+    /** Tổng điểm kỹ năng để học hết cây: học cấp k của một kỹ năng tốn k điểm. */
+    private static int totalSkillPoints(List<WorldSkill> skills) {
+        int total = 0;
+        for (WorldSkill skill : skills) {
+            for (int k = 1; k <= skill.maxLevel(); k++) {
+                total += k;
+            }
+        }
+        return total;
+    }
+
+    /** Khung chữ nhật của bảng, căn giữa màn hình. */
+    private static float[] panelRect(float w, float h) {
+        return new float[] {w / 2 - PANEL_W / 2, h / 2 - PANEL_H / 2, PANEL_W, PANEL_H};
+    }
+
+    /** Y của một đường đo từ mép trên bảng xuống {@code offset} pixel. */
+    private static float ty(float[] p, float offset) {
+        return p[1] + p[3] - offset;
+    }
+
+    /** Ô tab thứ {@code index} ở cột phải, ngay dưới tiêu đề. */
+    private static float[] tabRect(float w, float h, int index) {
+        float[] p = panelRect(w, h);
+        int n = Tab.values().length;
+        float tabW = (RIGHT_W - TAB_GAP * (n - 1)) / n;
+        return new float[] {p[0] + RIGHT_X + index * (tabW + TAB_GAP), ty(p, TAB_TOP + TAB_H), tabW, TAB_H};
+    }
+
+    private static float[] buttonRect(float px, float py, float pw, float ph) {
+        return new float[] {px + RIGHT_X + RIGHT_W - BUTTON_W, py + BUTTON_BOTTOM, BUTTON_W, BUTTON_H};
+    }
+
+    private static float[] buttonRect(float w, float h) {
+        float[] p = panelRect(w, h);
+        return buttonRect(p[0], p[1], p[2], p[3]);
+    }
+
+    private static boolean inside(float[] r, float mx, float my) {
+        return mx >= r[0] && mx <= r[0] + r[2] && my >= r[1] && my <= r[1] + r[3];
+    }
+
+    @Override
+    public void dispose() {
+        // Icon nạp từ GameAssets, GameAssets tự giải phóng texture.
+    }
+}

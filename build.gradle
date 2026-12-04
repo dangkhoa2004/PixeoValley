@@ -1,0 +1,32 @@
+// Cấu hình chung cho mọi module. Từng module có build.gradle riêng trong thư mục của nó.
+subprojects {
+    apply plugin: 'java'
+
+    group = 'com.pixeovalley'
+    version = '0.1.0'
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(21)
+        }
+    }
+
+    repositories {
+        mavenCentral()
+    }
+
+    dependencies {
+        testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
+
+    test {
+        useJUnitPlatform()
+        // Dữ liệu game nằm ở assets/ của thư mục gốc; test đọc đường dẫn "assets/..." tương đối với đó.
+        workingDir = rootProject.projectDir
+    }
+}

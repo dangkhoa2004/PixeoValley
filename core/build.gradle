@@ -1,0 +1,9 @@
+// Mô phỏng gameplay (sim) và nạp dữ liệu (data). Không render, không cần cửa sổ hay OpenGL.
+plugins {
+    id 'java-library'
+}
+
+dependencies {
+    // Đọc assets/data/*.json bằng Gson (không phụ thuộc libGDX). Xem JsonNode.
+    implementation "com.google.code.gson:gson:2.11.0"
+}

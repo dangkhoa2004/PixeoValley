@@ -1,0 +1,274 @@
+{
+  "npcs": [
+    {
+      "id": "npc_01",
+      "sprite": "characters/heros/vip/Armored Axeman.aseprite",
+      "name": "Bran Thợ Rèn",
+      "role": "Thợ rèn",
+      "x": 10616.0,
+      "y": 4936.0,
+      "idle": "Hôm nay trời đẹp, nhưng ở sâu trong hầm ngục thì không."
+    },
+    {
+      "id": "npc_02",
+      "sprite": "characters/heros/vip/Swordsman.aseprite",
+      "name": "Mira Thương Nhân",
+      "role": "Thương nhân",
+      "x": 12936.0,
+      "y": 21336.0,
+      "idle": "Cẩn thận khi đi qua các vùng chiến sự, quái đang tụ về đó."
+    },
+    {
+      "id": "npc_03",
+      "sprite": "characters/heros/vip/Swordsman.aseprite",
+      "name": "Eldrin Pháp Sư",
+      "role": "Pháp sư",
+      "x": 1576.0,
+      "y": 2376.0,
+      "idle": "Ta vẫn đang chờ tin tức từ những người đi thám hiểm."
+    },
+    {
+      "id": "npc_04",
+      "sprite": "characters/heros/vip/Lancer.aseprite",
+      "name": "Sơn Lính Gác",
+      "role": "Lính gác",
+      "x": 26904.0,
+      "y": 17560.0,
+      "idle": "Nếu ngươi cần giúp đỡ, cứ hỏi ta."
+    },
+    {
+      "id": "npc_05",
+      "sprite": "characters/heros/vip/Knight Templar.aseprite",
+      "name": "Hoa Thầy Thuốc",
+      "role": "Thầy thuốc",
+      "x": 3080.0,
+      "y": 11976.0,
+      "idle": "Đường vào hầm ngục không dễ đi, hãy chuẩn bị kỹ trước khi xuống."
+    },
+    {
+      "id": "npc_06",
+      "sprite": "characters/heros/vip/Lancer.aseprite",
+      "name": "Gorin Thợ Săn",
+      "role": "Thợ săn",
+      "x": 19096.0,
+      "y": 1896.0,
+      "idle": "Ta từng thấy những thứ kỳ lạ quanh đây, nhưng chưa ai tin ta."
+    },
+    {
+      "id": "npc_07",
+      "sprite": "characters/heros/vip/Knight Templar.aseprite",
+      "name": "Lysa Học Giả",
+      "role": "Học giả",
+      "x": 1224.0,
+      "y": 2824.0,
+      "idle": "Hôm nay trời đẹp, nhưng ở sâu trong hầm ngục thì không."
+    },
+    {
+      "id": "npc_08",
+      "sprite": "characters/heros/vip/Knight Templar.aseprite",
+      "name": "Thanh Thầy Tế",
+      "role": "Thầy tế",
+      "x": 14216.0,
+      "y": 13704.0,
+      "idle": "Cẩn thận khi đi qua các vùng chiến sự, quái đang tụ về đó."
+    },
+    {
+      "id": "npc_09",
+      "sprite": "characters/heros/vip/Armored Axeman.aseprite",
+      "name": "Rolf Đầu Bếp",
+      "role": "Đầu bếp",
+      "x": 2296.0,
+      "y": 7880.0,
+      "idle": "Ta vẫn đang chờ tin tức từ những người đi thám hiểm."
+    },
+    {
+      "id": "npc_10",
+      "sprite": "characters/heros/vip/Lancer.aseprite",
+      "name": "Nyra Chỉ Dẫn",
+      "role": "Hướng dẫn viên",
+      "x": 2968.0,
+      "y": 18056.0,
+      "idle": "Nếu ngươi cần giúp đỡ, cứ hỏi ta."
+    },
+    {
+      "id": "npc_11",
+      "sprite": "characters/heros/vip/Knight Templar.aseprite",
+      "name": "Dorian Cận Vệ",
+      "role": "Cận vệ",
+      "x": 27096.0,
+      "y": 18536.0,
+      "idle": "Đường vào hầm ngục không dễ đi, hãy chuẩn bị kỹ trước khi xuống."
+    },
+    {
+      "id": "npc_12",
+      "sprite": "characters/heros/vip/Lancer.aseprite",
+      "name": "Mai Giữ Kho",
+      "role": "Người giữ kho",
+      "x": 4056.0,
+      "y": 7320.0,
+      "idle": "Ta từng thấy những thứ kỳ lạ quanh đây, nhưng chưa ai tin ta."
+    },
+    {
+      "id": "npc_13",
+      "sprite": "characters/heros/vip/Armored Axeman.aseprite",
+      "name": "Vorn Thợ Mỏ",
+      "role": "Thợ mỏ",
+      "x": 20664.0,
+      "y": 20552.0,
+      "idle": "Hôm nay trời đẹp, nhưng ở sâu trong hầm ngục thì không."
+    },
+    {
+      "id": "npc_14",
+      "sprite": "characters/heros/vip/Swordsman.aseprite",
+      "name": "Selene Người Kể",
+      "role": "Người kể chuyện",
+      "x": 18904.0,
+      "y": 19192.0,
+      "idle": "Cẩn thận khi đi qua các vùng chiến sự, quái đang tụ về đó."
+    },
+    {
+      "id": "npc_15",
+      "sprite": "characters/heros/vip/Armored Axeman.aseprite",
+      "name": "Hamon Nông Dân",
+      "role": "Nông dân",
+      "x": 7240.0,
+      "y": 1528.0,
+      "idle": "Ta vẫn đang chờ tin tức từ những người đi thám hiểm."
+    },
+    {
+      "id": "npc_16",
+      "sprite": "characters/heros/vip/Lancer.aseprite",
+      "name": "Ilse Thợ Dệt",
+      "role": "Thợ dệt",
+      "x": 18248.0,
+      "y": 4360.0,
+      "idle": "Nếu ngươi cần giúp đỡ, cứ hỏi ta."
+    },
+    {
+      "id": "npc_17",
+      "sprite": "characters/heros/vip/Swordsman.aseprite",
+      "name": "Kaelen Kiếm Sư",
+      "role": "Kiếm sư",
+      "x": 4728.0,
+      "y": 17720.0,
+      "idle": "Đường vào hầm ngục không dễ đi, hãy chuẩn bị kỹ trước khi xuống."
+    },
+    {
+      "id": "npc_18",
+      "sprite": "characters/heros/vip/Armored Axeman.aseprite",
+      "name": "Thuần Thợ Đá",
+      "role": "Thợ đá",
+      "x": 3864.0,
+      "y": 18712.0,
+      "idle": "Ta từng thấy những thứ kỳ lạ quanh đây, nhưng chưa ai tin ta."
+    },
+    {
+      "id": "npc_19",
+      "sprite": "characters/heros/vip/Knight Templar.aseprite",
+      "name": "Orla Mục Sư",
+      "role": "Mục sư",
+      "x": 10104.0,
+      "y": 18360.0,
+      "idle": "Hôm nay trời đẹp, nhưng ở sâu trong hầm ngục thì không."
+    },
+    {
+      "id": "npc_20",
+      "sprite": "characters/heros/vip/Lancer.aseprite",
+      "name": "Brom Lái Thuyền",
+      "role": "Lái thuyền",
+      "x": 3384.0,
+      "y": 19064.0,
+      "idle": "Cẩn thận khi đi qua các vùng chiến sự, quái đang tụ về đó."
+    },
+    {
+      "id": "npc_21",
+      "sprite": "characters/heros/vip/Armored Axeman.aseprite",
+      "name": "Vesna Thợ Gốm",
+      "role": "Thợ gốm",
+      "x": 18712.0,
+      "y": 20936.0,
+      "idle": "Ta vẫn đang chờ tin tức từ những người đi thám hiểm."
+    },
+    {
+      "id": "npc_22",
+      "sprite": "characters/heros/vip/Armored Axeman.aseprite",
+      "name": "Tobin Chăn Ngựa",
+      "role": "Người chăn ngựa",
+      "x": 6152.0,
+      "y": 12200.0,
+      "idle": "Nếu ngươi cần giúp đỡ, cứ hỏi ta."
+    },
+    {
+      "id": "npc_23",
+      "sprite": "characters/heros/vip/Swordsman.aseprite",
+      "name": "Ayla Thám Hiểm",
+      "role": "Nhà thám hiểm",
+      "x": 3192.0,
+      "y": 17944.0,
+      "idle": "Đường vào hầm ngục không dễ đi, hãy chuẩn bị kỹ trước khi xuống."
+    },
+    {
+      "id": "npc_24",
+      "sprite": "characters/heros/vip/Knight Templar.aseprite",
+      "name": "Gideon Hiệp Sĩ Cũ",
+      "role": "Hiệp sĩ về hưu",
+      "x": 18488.0,
+      "y": 1960.0,
+      "idle": "Ta từng thấy những thứ kỳ lạ quanh đây, nhưng chưa ai tin ta."
+    },
+    {
+      "id": "npc_25",
+      "sprite": "characters/heros/vip/Swordsman.aseprite",
+      "name": "Lâm Luyện Kim",
+      "role": "Nhà luyện kim",
+      "x": 20280.0,
+      "y": 6744.0,
+      "idle": "Hôm nay trời đẹp, nhưng ở sâu trong hầm ngục thì không."
+    },
+    {
+      "id": "npc_26",
+      "sprite": "characters/heros/vip/Lancer.aseprite",
+      "name": "Sigrid Thợ Bẫy",
+      "role": "Thợ bẫy",
+      "x": 16264.0,
+      "y": 17416.0,
+      "idle": "Cẩn thận khi đi qua các vùng chiến sự, quái đang tụ về đó."
+    },
+    {
+      "id": "npc_27",
+      "sprite": "characters/heros/vip/Swordsman.aseprite",
+      "name": "Ren Đưa Tin",
+      "role": "Người đưa tin",
+      "x": 14008.0,
+      "y": 10296.0,
+      "idle": "Ta vẫn đang chờ tin tức từ những người đi thám hiểm."
+    },
+    {
+      "id": "npc_28",
+      "sprite": "characters/heros/vip/Swordsman.aseprite",
+      "name": "Ondra Pháp Sư Cũ",
+      "role": "Pháp sư về hưu",
+      "x": 15256.0,
+      "y": 19192.0,
+      "idle": "Nếu ngươi cần giúp đỡ, cứ hỏi ta."
+    },
+    {
+      "id": "npc_29",
+      "sprite": "characters/heros/vip/Armored Axeman.aseprite",
+      "name": "Kim Thợ Cơ Khí",
+      "role": "Thợ cơ khí",
+      "x": 14856.0,
+      "y": 11848.0,
+      "idle": "Đường vào hầm ngục không dễ đi, hãy chuẩn bị kỹ trước khi xuống."
+    },
+    {
+      "id": "npc_30",
+      "sprite": "characters/heros/vip/Knight Templar.aseprite",
+      "name": "Aldric Thủ Thư",
+      "role": "Thủ thư",
+      "x": 9816.0,
+      "y": 8136.0,
+      "idle": "Ta từng thấy những thứ kỳ lạ quanh đây, nhưng chưa ai tin ta."
+    }
+  ]
+}

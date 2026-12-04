@@ -1,0 +1,5 @@
+rootProject.name = 'pixeovalley'
+
+// core   : mô phỏng gameplay + nạp dữ liệu (Java thuần), dùng cho client.
+// client : game desktop libGDX (render, input, UI, âm thanh).
+include 'core', 'client'
