@@ -129,24 +129,42 @@ public final class Forge {
         return config.runes().stream().filter(r -> r.id().equals(runeId)).findFirst();
     }
 
-    /** Chế tạo trang bị theo công thức: trừ nguyên liệu và vàng rồi đưa trang bị vào túi. */
-    public Result craft(Vault vault, Recipe recipe) {
+    /*
+     * Mỗi thao tác có một hàm check... chỉ kiểm tra (không đổi kho), dùng cho UI làm mờ nút và báo lý do; hàm thao
+     * tác gọi lại đúng hàm check đó nên điều kiện hiển thị và điều kiện thật luôn khớp.
+     */
+
+    /** Kiểm tra chế tạo theo công thức. */
+    public Result checkCraft(Vault vault, Recipe recipe) {
         if (recipe == null) {
             return Result.NO_RECIPE;
         }
         if (vault.gold() < price(recipe.gold())) {
             return Result.NOT_ENOUGH_GOLD;
         }
-        if (!vault.hasMaterials(recipe.inputs())) {
-            return Result.NOT_ENOUGH_MATERIALS;
+        return vault.hasMaterials(recipe.inputs()) ? Result.OK : Result.NOT_ENOUGH_MATERIALS;
+    }
+
+    /** Chế tạo trang bị theo công thức: trừ nguyên liệu và vàng rồi đưa trang bị vào túi. */
+    public Result craft(Vault vault, Recipe recipe) {
+        Result check = checkCraft(vault, recipe);
+        if (check != Result.OK) {
+            return check;
         }
         vault.spend(recipe.inputs(), price(recipe.gold()));
         vault.addToBag(OwnedItem.of(recipe.outputId(), recipe.rarity()));
         return Result.OK;
     }
 
-    /** Rèn trang bị thứ {@code index} trong túi lên một cấp. */
-    public Result enhance(Vault vault, int index) {
+    /** Nguyên liệu cần để rèn từ cấp {@code level} lên {@code level + 1}. */
+    public Map<String, Integer> enhanceMaterials(int level) {
+        Map<String, Integer> materials = new LinkedHashMap<>();
+        config.enhanceMaterials().forEach((id, n) -> materials.put(id, n * (level + 1)));
+        return materials;
+    }
+
+    /** Kiểm tra rèn trang bị thứ {@code index} trong túi. */
+    public Result checkEnhance(Vault vault, int index) {
         Optional<OwnedItem> item = vault.bagItem(index);
         if (item.isEmpty()) {
             return Result.NO_ITEM;
@@ -155,18 +173,38 @@ public final class Forge {
         if (level >= config.maxEnhance()) {
             return Result.MAX_LEVEL;
         }
-        long gold = enhancePrice(level);
-        Map<String, Integer> materials = new LinkedHashMap<>();
-        config.enhanceMaterials().forEach((id, n) -> materials.put(id, n * (level + 1)));
-        if (vault.gold() < gold) {
+        if (vault.gold() < enhancePrice(level)) {
             return Result.NOT_ENOUGH_GOLD;
         }
-        if (!vault.hasMaterials(materials)) {
-            return Result.NOT_ENOUGH_MATERIALS;
+        return vault.hasMaterials(enhanceMaterials(level)) ? Result.OK : Result.NOT_ENOUGH_MATERIALS;
+    }
+
+    /** Rèn trang bị thứ {@code index} trong túi lên một cấp. */
+    public Result enhance(Vault vault, int index) {
+        Result check = checkEnhance(vault, index);
+        if (check != Result.OK) {
+            return check;
         }
-        vault.spend(materials, gold);
-        vault.replaceBagItem(index, item.get().withEnhance(level + 1));
+        OwnedItem item = vault.bagItem(index).orElseThrow();
+        int level = item.enhance();
+        vault.spend(enhanceMaterials(level), enhancePrice(level));
+        vault.replaceBagItem(index, item.withEnhance(level + 1));
         return Result.OK;
+    }
+
+    /** Kiểm tra ép ngọc {@code materialId} vào trang bị thứ {@code index}. */
+    public Result checkSocket(Vault vault, int index, String materialId) {
+        Optional<OwnedItem> item = vault.bagItem(index);
+        if (item.isEmpty()) {
+            return Result.NO_ITEM;
+        }
+        if (gem(materialId).isEmpty()) {
+            return Result.NOT_A_GEM;
+        }
+        if (item.get().gems().size() >= config.maxSockets()) {
+            return Result.SOCKETS_FULL;
+        }
+        return vault.hasMaterials(Map.of(materialId, 1)) ? Result.OK : Result.NOT_ENOUGH_MATERIALS;
     }
 
     /**
@@ -174,23 +212,24 @@ public final class Forge {
      * chỉ số của ngọc vào trang bị.
      */
     public Result socket(Vault vault, int index, String materialId) {
-        Optional<OwnedItem> item = vault.bagItem(index);
-        if (item.isEmpty()) {
-            return Result.NO_ITEM;
+        Result check = checkSocket(vault, index, materialId);
+        if (check != Result.OK) {
+            return check;
         }
-        Optional<Gem> gem = gem(materialId);
-        if (gem.isEmpty()) {
-            return Result.NOT_A_GEM;
-        }
-        if (item.get().gems().size() >= config.maxSockets()) {
-            return Result.SOCKETS_FULL;
-        }
-        if (!vault.hasMaterials(Map.of(materialId, 1))) {
-            return Result.NOT_ENOUGH_MATERIALS;
-        }
+        Gem gem = gem(materialId).orElseThrow();
         vault.spend(Map.of(materialId, 1), 0);
-        vault.replaceBagItem(index, item.get().withGem(materialId, gem.get().stat(), gem.get().value()));
+        vault.replaceBagItem(index, vault.bagItem(index).orElseThrow().withGem(materialId, gem.stat(), gem.value()));
         return Result.OK;
+    }
+
+    /** Nguyên liệu thu hồi khi giải trừ: theo độ hiếm, cộng mỗi ngọc đã ép một đơn vị. */
+    public Map<String, Integer> refund(OwnedItem item) {
+        Map<String, Integer> refund = new LinkedHashMap<>(config.disassemble().getOrDefault(item.rarity(),
+                Map.of()));
+        for (String gem : item.gems()) {
+            refund.merge(gem, 1, Integer::sum);
+        }
+        return refund;
     }
 
     /**
@@ -202,18 +241,13 @@ public final class Forge {
         if (item.isEmpty()) {
             return Result.NO_ITEM;
         }
-        Map<String, Integer> refund = new LinkedHashMap<>(config.disassemble().getOrDefault(item.get().rarity(),
-                Map.of()));
-        for (String gem : item.get().gems()) {
-            refund.merge(gem, 1, Integer::sum);
-        }
         vault.removeBagItem(index);
-        vault.addMaterials(refund);
+        vault.addMaterials(refund(item.get()));
         return Result.OK;
     }
 
-    /** Giả kim: đổi nguyên liệu của công thức thứ {@code index} trong danh sách. */
-    public Result transmute(Vault vault, int index) {
+    /** Kiểm tra giả kim theo công thức thứ {@code index}. */
+    public Result checkTransmute(Vault vault, int index) {
         if (index < 0 || index >= config.transmutes().size()) {
             return Result.NO_RECIPE;
         }
@@ -221,12 +255,34 @@ public final class Forge {
         if (vault.gold() < price(t.gold())) {
             return Result.NOT_ENOUGH_GOLD;
         }
-        if (!vault.hasMaterials(t.from())) {
-            return Result.NOT_ENOUGH_MATERIALS;
+        return vault.hasMaterials(t.from()) ? Result.OK : Result.NOT_ENOUGH_MATERIALS;
+    }
+
+    /** Giả kim: đổi nguyên liệu của công thức thứ {@code index} trong danh sách. */
+    public Result transmute(Vault vault, int index) {
+        Result check = checkTransmute(vault, index);
+        if (check != Result.OK) {
+            return check;
         }
+        Transmute t = config.transmutes().get(index);
         vault.spend(t.from(), price(t.gold()));
         vault.addMaterials(t.to());
         return Result.OK;
+    }
+
+    /** Kiểm tra chạm khắc trang bị thứ {@code index}. */
+    public Result checkEngrave(Vault vault, int index) {
+        Engrave rule = config.engrave();
+        if (rule.pool().isEmpty()) {
+            return Result.NO_OPTION;
+        }
+        if (vault.bagItem(index).isEmpty()) {
+            return Result.NO_ITEM;
+        }
+        if (vault.gold() < price(rule.gold())) {
+            return Result.NOT_ENOUGH_GOLD;
+        }
+        return vault.hasMaterials(rule.materials()) ? Result.OK : Result.NOT_ENOUGH_MATERIALS;
     }
 
     /**
@@ -234,29 +290,20 @@ public final class Forge {
      * Lần đầu thêm dòng, các lần sau đục lại (dòng cũ bị thay).
      */
     public Result engrave(Vault vault, int index, Random rng) {
-        Optional<OwnedItem> item = vault.bagItem(index);
-        if (item.isEmpty()) {
-            return Result.NO_ITEM;
+        Result check = checkEngrave(vault, index);
+        if (check != Result.OK) {
+            return check;
         }
         Engrave rule = config.engrave();
-        if (rule.pool().isEmpty()) {
-            return Result.NO_OPTION;
-        }
-        if (vault.gold() < price(rule.gold())) {
-            return Result.NOT_ENOUGH_GOLD;
-        }
-        if (!vault.hasMaterials(rule.materials())) {
-            return Result.NOT_ENOUGH_MATERIALS;
-        }
         StatRoll roll = rule.pool().get(rng.nextInt(rule.pool().size()));
         vault.spend(rule.materials(), price(rule.gold()));
-        vault.replaceBagItem(index, item.get().withExtra(new OwnedItem.Bonus(OwnedItem.Kind.ENGRAVING,
-                roll.stat().name(), roll.stat(), roll.value())));
+        vault.replaceBagItem(index, vault.bagItem(index).orElseThrow().withExtra(new OwnedItem.Bonus(
+                OwnedItem.Kind.ENGRAVING, roll.stat().name(), roll.stat(), roll.value())));
         return Result.OK;
     }
 
-    /** Khắc ấn cổ ngữ {@code runeId} lên trang bị thứ {@code index}. Mỗi trang bị chỉ có một cổ ngữ. */
-    public Result inscribe(Vault vault, int index, String runeId) {
+    /** Kiểm tra khắc cổ ngữ {@code runeId} lên trang bị thứ {@code index}. */
+    public Result checkInscribe(Vault vault, int index, String runeId) {
         Optional<OwnedItem> item = vault.bagItem(index);
         if (item.isEmpty()) {
             return Result.NO_ITEM;
@@ -268,16 +315,22 @@ public final class Forge {
         if (item.get().extra(OwnedItem.Kind.RUNE).isPresent()) {
             return Result.ALREADY_INSCRIBED;
         }
-        Rune r = rune.get();
-        if (vault.gold() < price(r.gold())) {
+        if (vault.gold() < price(rune.get().gold())) {
             return Result.NOT_ENOUGH_GOLD;
         }
-        if (!vault.hasMaterials(r.materials())) {
-            return Result.NOT_ENOUGH_MATERIALS;
+        return vault.hasMaterials(rune.get().materials()) ? Result.OK : Result.NOT_ENOUGH_MATERIALS;
+    }
+
+    /** Khắc ấn cổ ngữ {@code runeId} lên trang bị thứ {@code index}. Mỗi trang bị chỉ có một cổ ngữ. */
+    public Result inscribe(Vault vault, int index, String runeId) {
+        Result check = checkInscribe(vault, index, runeId);
+        if (check != Result.OK) {
+            return check;
         }
+        Rune r = rune(runeId).orElseThrow();
         vault.spend(r.materials(), price(r.gold()));
-        vault.replaceBagItem(index, item.get().withExtra(new OwnedItem.Bonus(OwnedItem.Kind.RUNE, r.id(), r.stat(),
-                r.value())));
+        vault.replaceBagItem(index, vault.bagItem(index).orElseThrow().withExtra(new OwnedItem.Bonus(
+                OwnedItem.Kind.RUNE, r.id(), r.stat(), r.value())));
         return Result.OK;
     }
 }

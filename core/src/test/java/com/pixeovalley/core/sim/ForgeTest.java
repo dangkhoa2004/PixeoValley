@@ -235,4 +235,50 @@ class ForgeTest {
         assertEquals(Math.round(full * 0.8), forge.enhancePrice(2));
         assertEquals(80, forge.price(100));
     }
+
+    /** Hàm check... không đổi kho và luôn trả đúng kết quả mà thao tác thật sẽ trả. */
+    @Test
+    void checksMatchActionsAndNeverMutate() {
+        Forge forge = new Forge(FULL);
+        Vault poor = vault(0, Map.of());
+        poor.addToBag(new OwnedItem("flame_axe", Rarity.COMMON, 0, List.of(), List.of()));
+        Vault rich = vault(1000, Map.of("ore_iron", 20, "ember_shard", 20));
+        rich.addToBag(new OwnedItem("flame_axe", Rarity.COMMON, 0, List.of(), List.of()));
+
+        for (Vault v : List.of(poor, rich)) {
+            long gold = v.gold();
+            Map<String, Integer> mats = Map.copyOf(v.materials());
+            Forge.Result[] checks = {
+                    forge.checkCraft(v, AXE), forge.checkEnhance(v, 0), forge.checkSocket(v, 0, "ember_shard"),
+                    forge.checkTransmute(v, 0), forge.checkEngrave(v, 0), forge.checkInscribe(v, 0, "rune_flame")};
+            assertEquals(gold, v.gold());
+            assertEquals(mats, v.materials());
+            Forge.Result[] actions = {
+                    forge.craft(copy(v), AXE), forge.enhance(copy(v), 0), forge.socket(copy(v), 0, "ember_shard"),
+                    forge.transmute(copy(v), 0), forge.engrave(copy(v), 0, new Random(1)),
+                    forge.inscribe(copy(v), 0, "rune_flame")};
+            for (int i = 0; i < checks.length; i++) {
+                assertEquals(actions[i], checks[i], "thao tác " + i);
+            }
+        }
+        assertEquals(Forge.Result.NOT_ENOUGH_GOLD, forge.checkEnhance(poor, 0));
+        assertEquals(Forge.Result.OK, forge.checkEnhance(rich, 0));
+        assertEquals(Forge.Result.NO_ITEM, forge.checkEnhance(rich, 5));
+        assertEquals(Forge.Result.NO_RECIPE, forge.checkCraft(rich, null));
+    }
+
+    @Test
+    void enhanceMaterialsAndRefundArePreviewable() {
+        Forge forge = new Forge(FULL);
+        assertEquals(Map.of("ore_iron", 3), forge.enhanceMaterials(2));
+        OwnedItem rare = new OwnedItem("flame_axe", Rarity.RARE, 0, List.of("ember_shard", "ore_iron"), List.of());
+        assertEquals(Map.of("ore_iron", 3, "ember_shard", 2), forge.refund(rare));
+        assertEquals(Map.of(), forge.refund(new OwnedItem("flame_axe", Rarity.EPIC, 0, List.of(), List.of())));
+    }
+
+    private static Vault copy(Vault source) {
+        Vault v = vault(source.gold(), source.materials());
+        source.bag().forEach(v::addToBag);
+        return v;
+    }
 }

@@ -16,7 +16,6 @@ import com.pixeovalley.core.sim.Vault;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -467,85 +466,32 @@ public final class ForgePanel {
     }
 
     /**
-     * Lý do thao tác chưa làm được ngay (hiển thị và làm mờ nút), hoặc null nếu làm được. Sim vẫn kiểm tra lại
-     * khi thực hiện.
+     * Lý do thao tác chưa làm được ngay (hiển thị và làm mờ nút), hoặc null nếu làm được. Dùng đúng hàm kiểm tra
+     * của sim nên nút sáng thì thao tác chắc chắn thành công.
      */
     private String blocker(Vault vault, Tab t, int index, int option) {
-        switch (t) {
-            case CRAFT -> {
-                Recipe recipe = recipeAt(index);
-                return recipe == null ? "Công thức không tồn tại." : lackReason(vault, recipe);
-            }
-            case ALCHEMY -> {
-                Forge.Transmute tr = transmuteAt(index);
-                if (tr == null) {
-                    return "Công thức không tồn tại.";
-                }
-                if (vault.gold() < forge.price(tr.gold())) {
-                    return "Không đủ vàng.";
-                }
-                return vault.hasMaterials(tr.from()) ? null : "Không đủ nguyên liệu.";
-            }
-            case ENGRAVE -> {
-                Forge.Engrave rule = forge.config().engrave();
-                if (rule.pool().isEmpty()) {
-                    return "Chưa mở chạm khắc.";
-                }
-            }
-            default -> {
-            }
-        }
-        OwnedItem item = bagItem(vault, index);
-        if (item == null) {
-            return "Chưa có trang bị được chọn.";
-        }
-        switch (t) {
-            case ENHANCE -> {
-                int level = item.enhance();
-                if (level >= forge.config().maxEnhance()) {
-                    return "Trang bị đã đạt cấp rèn tối đa.";
-                }
-                if (vault.gold() < forge.enhancePrice(level)) {
-                    return "Không đủ vàng.";
-                }
-                return vault.hasMaterials(scaled(forge.config().enhanceMaterials(), level + 1))
-                        ? null : "Không đủ nguyên liệu.";
-            }
+        Forge.Result result = switch (t) {
+            case CRAFT -> forge.checkCraft(vault, recipeAt(index));
+            case ENHANCE -> forge.checkEnhance(vault, index);
             case SOCKET -> {
                 List<Forge.Gem> gems = forge.config().gems();
                 if (option < 0 || option >= gems.size()) {
-                    return "Chưa chọn ngọc.";
+                    yield null;
                 }
-                if (item.gems().size() >= forge.config().maxSockets()) {
-                    return "Trang bị đã đủ ô ngọc.";
-                }
-                return vault.materials().getOrDefault(gems.get(option).materialId(), 0) >= 1
-                        ? null : "Không đủ nguyên liệu.";
+                yield forge.checkSocket(vault, index, gems.get(option).materialId());
             }
-            case ENGRAVE -> {
-                Forge.Engrave rule = forge.config().engrave();
-                if (vault.gold() < forge.price(rule.gold())) {
-                    return "Không đủ vàng.";
-                }
-                return vault.hasMaterials(rule.materials()) ? null : "Không đủ nguyên liệu.";
-            }
+            case ALCHEMY -> forge.checkTransmute(vault, index);
+            case ENGRAVE -> forge.checkEngrave(vault, index);
             case INSCRIBE -> {
                 Optional<Forge.Rune> rune = runeAt(option);
-                if (rune.isEmpty()) {
-                    return "Chưa chọn cổ ngữ.";
-                }
-                if (item.extra(OwnedItem.Kind.RUNE).isPresent()) {
-                    return "Trang bị đã có cổ ngữ.";
-                }
-                if (vault.gold() < forge.price(rune.get().gold())) {
-                    return "Không đủ vàng.";
-                }
-                return vault.hasMaterials(rune.get().materials()) ? null : "Không đủ nguyên liệu.";
+                yield rune.isEmpty() ? null : forge.checkInscribe(vault, index, rune.get().id());
             }
-            default -> {
-                return null;
-            }
+            case DISASSEMBLE -> bagItem(vault, index) == null ? Forge.Result.NO_ITEM : Forge.Result.OK;
+        };
+        if (result == null) {
+            return t == Tab.SOCKET ? "Chưa chọn ngọc." : "Chưa chọn cổ ngữ.";
         }
+        return result == Forge.Result.OK ? null : describe(result, "");
     }
 
     // ---- Dữ liệu hiển thị ----
@@ -601,29 +547,12 @@ public final class ForgePanel {
                 .map(b -> signed(b.stat(), b.value()) + " " + ItemCompare.label(b.stat())).orElse("");
     }
 
-    /** Lý do chưa chế tạo được công thức (thiếu nguyên liệu hoặc vàng), hoặc null nếu đủ. */
-    private String lackReason(Vault vault, Recipe recipe) {
-        if (!vault.hasMaterials(recipe.inputs())) {
-            return "Không đủ nguyên liệu.";
-        }
-        if (vault.gold() < forge.price(recipe.gold())) {
-            return "Không đủ vàng.";
-        }
-        return null;
-    }
-
-    private static Map<String, Integer> scaled(Map<String, Integer> base, int factor) {
-        Map<String, Integer> out = new LinkedHashMap<>();
-        base.forEach((id, n) -> out.put(id, n * factor));
-        return out;
-    }
-
-    /** Màu theo độ hiếm, dùng cho tên vật phẩm, nhãn và viền thẻ. */
     /** Hệ số nhân giá vàng (ví dụ 0.8 khi nghề Thợ Rèn giảm 20%); giá hiển thị và giá trả luôn khớp nhau. */
     public void setGoldMultiplier(double multiplier) {
         forge.setGoldMultiplier(multiplier);
     }
 
+    /** Màu theo độ hiếm, dùng cho tên vật phẩm, nhãn và viền thẻ. */
     public static Color rarityColor(Rarity rarity) {
         return switch (rarity) {
             case COMMON -> COMMON_COLOR;
@@ -736,7 +665,7 @@ public final class ForgePanel {
         switch (tab) {
             case CRAFT -> {
                 Recipe recipe = recipes.get(index);
-                boolean ready = lackReason(vault, recipe) == null;
+                boolean ready = forge.checkCraft(vault, recipe) == Forge.Result.OK;
                 return new Row(itemName(recipe.outputId()), iconOf(recipe.outputId()), recipe.rarity(),
                         recipe.rarity().name(),
                         forge.price(recipe.gold()) + " vàng  ·  " + (ready ? "Đủ nguyên liệu" : "Còn thiếu"),
@@ -885,7 +814,7 @@ public final class ForgePanel {
             case ENHANCE -> {
                 OwnedItem item = bagItem(vault, selected);
                 if (item != null) {
-                    addMaterialSlots(slots, vault, scaled(forge.config().enhanceMaterials(), item.enhance() + 1));
+                    addMaterialSlots(slots, vault, forge.enhanceMaterials(item.enhance()));
                     addGoldSlot(slots, vault, forge.enhancePrice(item.enhance()));
                 }
             }
@@ -919,7 +848,7 @@ public final class ForgePanel {
             case DISASSEMBLE -> {
                 OwnedItem item = bagItem(vault, selected);
                 if (item != null) {
-                    for (Map.Entry<String, Integer> e : refundOf(item).entrySet()) {
+                    for (Map.Entry<String, Integer> e : forge.refund(item).entrySet()) {
                         if (slots.size() < MAX_SLOTS) {
                             slots.add(new Slot(iconOf(e.getKey()), "+" + e.getValue(), GOOD, false));
                         }
@@ -946,16 +875,6 @@ public final class ForgePanel {
             return;
         }
         slots.add(new Slot("ui/coin.png", vault.gold() + "/" + gold, vault.gold() >= gold ? OK : LACK, false));
-    }
-
-    /** Nguyên liệu thu hồi khi giải trừ: theo độ hiếm, cộng mỗi ngọc một đơn vị. */
-    private Map<String, Integer> refundOf(OwnedItem item) {
-        Map<String, Integer> refund = new LinkedHashMap<>(forge.config().disassemble()
-                .getOrDefault(item.rarity(), Map.of()));
-        for (String gem : item.gems()) {
-            refund.merge(gem, 1, Integer::sum);
-        }
-        return refund;
     }
 
     private String targetIcon(Vault vault) {
@@ -1185,7 +1104,7 @@ public final class ForgePanel {
         }
         out.add(new Line(def.name(), false, rarityColor(item.rarity())));
         out.add(new Line("Thu hồi khi giải trừ:", true, MUTED));
-        Map<String, Integer> refund = refundOf(item);
+        Map<String, Integer> refund = forge.refund(item);
         if (refund.isEmpty()) {
             out.add(new Line("   Không thu hồi được nguyên liệu.", true, LACK));
         }
