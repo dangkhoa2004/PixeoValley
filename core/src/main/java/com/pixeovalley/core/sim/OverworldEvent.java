@@ -21,6 +21,10 @@ public sealed interface OverworldEvent {
     record Looted(WorldMonster monster, Map<String, Integer> materials, List<OwnedItem> equipment, int soldGold) implements OverworldEvent {
     }
 
+    /** Hero vừa đánh (tự động hoặc bấm) hoặc dùng kỹ năng thành công; {@code skillId} là null với đánh thường. */
+    record HeroAttack(String skillId) implements OverworldEvent {
+    }
+
     /** Hero lên cấp mới (nhận thêm điểm kỹ năng). */
     record LevelUp(int level) implements OverworldEvent {
     }

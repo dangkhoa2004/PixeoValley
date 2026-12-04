@@ -99,19 +99,19 @@ public final class OverworldRun {
         updateMonsters(dt);
         hero.tick(dt, isPeaceful());
         if (!isPeaceful() && autoAttack) {
-            resolve(combat.basicAttack(monsters, x, y));
+            resolve(combat.basicAttack(monsters, x, y), null);
         }
         updateZone();
     }
 
     /** Đánh thường vào quái gần nhất trong tầm (bấm ô Đánh). */
     public WorldCombat.Cast basicAttack() {
-        return resolve(combat.basicAttack(monsters, x, y));
+        return resolve(combat.basicAttack(monsters, x, y), null);
     }
 
     /** Dùng kỹ năng ô {@code slot} (0-5). */
     public WorldCombat.Cast castSkill(int slot) {
-        return resolve(combat.skill(slot, progression, monsters, x, y));
+        return resolve(combat.skill(slot, progression, monsters, x, y), skills().get(slot).id());
     }
 
     /** Học hoặc nâng một cấp kỹ năng {@code skillId} bằng điểm kỹ năng. */
@@ -326,8 +326,11 @@ public final class OverworldRun {
         saveRequested = true;
     }
 
-    /** Chuyển số sát thương thành sự kiện và trao thưởng cho quái bị hạ. */
-    private WorldCombat.Cast resolve(WorldCombat.Cast cast) {
+    /** Báo đòn đánh hoặc kỹ năng vừa dùng ({@code skillId} null là đánh thường), số sát thương, và trao thưởng. */
+    private WorldCombat.Cast resolve(WorldCombat.Cast cast, String skillId) {
+        if (cast.performed()) {
+            events.add(new OverworldEvent.HeroAttack(skillId));
+        }
         for (WorldHit hit : cast.hits()) {
             events.add(new OverworldEvent.Hit(hit));
         }

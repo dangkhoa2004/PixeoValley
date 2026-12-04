@@ -13,6 +13,7 @@
   "skills": [
     {
       "id": "fireball",
+      "sfx": "sfx/light/mage.wav",
       "name": "Cầu Lửa",
       "kind": "SINGLE_DAMAGE",
       "mpCost": 15,
@@ -24,6 +25,7 @@
     },
     {
       "id": "whirlwind",
+      "sfx": "sfx/light/sword.wav",
       "name": "Chém Quét",
       "kind": "AREA_DAMAGE",
       "mpCost": 12,
@@ -35,6 +37,7 @@
     },
     {
       "id": "heal",
+      "sfx": "sfx/light/heal.wav",
       "name": "Hồi Phục",
       "kind": "HEAL",
       "mpCost": 20,
@@ -45,6 +48,7 @@
     },
     {
       "id": "chain",
+      "sfx": "sfx/light/mage.wav",
       "name": "Chuỗi Sét",
       "kind": "CHAIN_DAMAGE",
       "mpCost": 18,
@@ -57,6 +61,7 @@
     },
     {
       "id": "rage",
+      "sfx": "sfx/light/sword.wav",
       "name": "Thịnh Nộ",
       "kind": "BUFF_ATTACK",
       "mpCost": 15,
@@ -68,6 +73,7 @@
     },
     {
       "id": "lifesteal",
+      "sfx": "sfx/light/mage.wav",
       "name": "Hút Máu",
       "kind": "LIFESTEAL",
       "mpCost": 15,

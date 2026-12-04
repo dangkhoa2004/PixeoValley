@@ -193,7 +193,7 @@ public record GameData(
                     WorldSkillDef.Kind.valueOf(s.getString("kind")), s.getDouble("mpCost", 0),
                     s.getDouble("cooldown", 0), s.getDouble("range", 0), s.getDouble("multiplier", 0),
                     s.getDouble("radius", 0), s.getInt("maxTargets", 0), s.getDouble("amount", 0),
-                    s.getDouble("duration", 0), s.getInt("maxLevel", 1)));
+                    s.getDouble("duration", 0), s.getInt("maxLevel", 1), s.getString("sfx", null)));
         }
         return new WorldConfig(json.get("exp").getInt("perLevel"), mana.getDouble("base"), mana.getDouble("perMaxHp"),
                 mana.getDouble("regenCombatPerSecond"), mana.getDouble("regenPeacePerSecond"),

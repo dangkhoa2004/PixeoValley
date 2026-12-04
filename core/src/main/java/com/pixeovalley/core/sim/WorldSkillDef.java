@@ -9,10 +9,11 @@ package com.pixeovalley.core.sim;
  * @param amount     với HEAL là tỉ lệ máu tối đa hồi; với BUFF_ATTACK là tỉ lệ tăng tấn công; với LIFESTEAL là tỉ lệ
  *                   sát thương được hồi lại
  * @param duration   thời gian hiệu lực (giây) của hiệu ứng tăng
+ * @param sfx        âm thanh khi dùng (đường dẫn trong assets/), hoặc null nếu không có
  */
 public record WorldSkillDef(String id, String name, String description, Kind kind, double mpCost, double cooldown,
                             double range, double multiplier, double radius, int maxTargets, double amount,
-                            double duration, int maxLevel) {
+                            double duration, int maxLevel, String sfx) {
 
     public WorldSkillDef {
         if (maxLevel < 1) {

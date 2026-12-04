@@ -55,6 +55,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import com.pixeovalley.client.app.AppContext;
+import com.pixeovalley.client.audio.SfxPlayer;
 import com.pixeovalley.client.asset.AnimatedSprite;
 import com.pixeovalley.client.input.Controls;
 import com.pixeovalley.client.render.WorldEffects;
@@ -168,6 +169,8 @@ public final class OverworldScreen extends ScreenAdapter {
     private final LightRenderer lights;
     private final float[] ambient = new float[3];
     private final Map<String, ItemDef> itemDefs = new HashMap<>();
+    /** Âm thanh đòn đánh và kỹ năng. */
+    private final SfxPlayer sfx;
     /** Đèn đặt sẵn trên bản đồ (lớp Lights trong Tiled) có loại đèn hợp lệ, và ảnh của từng loại đèn. */
     private final List<WorldEntities.PlacedLight> placedLights = new ArrayList<>();
     private final Map<String, TextureRegion> lightSprites = new HashMap<>();
@@ -330,6 +333,7 @@ public final class OverworldScreen extends ScreenAdapter {
         liveRegion.flip(false, true);
         liveBuffer.getColorBufferTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         this.lights = createLights(ctx.lighting);
+        this.sfx = new SfxPlayer(ctx.assets, ctx.store);
         for (WorldEntities.PlacedLight placed : WorldEntities.lights(map)) {
             LightingConfig.Light type = ctx.lighting.light(placed.type());
             if (type == null) {
@@ -455,6 +459,7 @@ public final class OverworldScreen extends ScreenAdapter {
         // Đang mở bảng hoặc hộp thoại thì hero đứng yên, nhưng quái và hồi chiêu vẫn chạy.
         run.update(dt, c.moveX, c.moveY, panelOpen || dialog.isOpen());
         effects.update(dt);
+        sfx.update(dt);
         handleRunEvents();
         followHero();
         boolean showMinimap = ctx.store.settings().minimap();
@@ -601,12 +606,24 @@ public final class OverworldScreen extends ScreenAdapter {
                                 : "Nhiệm vụ: " + quests.progress() + "/" + quest.objective().count() + " quái."));
                 case OverworldEvent.LevelUp l -> showNotice("Lên cấp " + l.level() + "! Nhận điểm kỹ năng để học thêm.");
                 case OverworldEvent.Revived r -> showNotice("Bạn đã gục ngã và hồi sinh giữa bản đồ.");
+                case OverworldEvent.HeroAttack a ->
+                        sfx.play(a.skillId() == null ? heroDef.attackSfx() : skillSfx(a.skillId()));
             }
         }
         if (run.consumeSaveRequest()) {
             ctx.saveVault();
             persistState();
         }
+    }
+
+    /** Âm thanh của kỹ năng thế giới theo id (trường "sfx" trong world.json), hoặc null. */
+    private String skillSfx(String skillId) {
+        for (WorldSkill skill : skills) {
+            if (skill.id().equals(skillId)) {
+                return skill.def().sfx();
+            }
+        }
+        return null;
     }
 
     /** Học hoặc nâng cấp kỹ năng {@code id} bằng số điểm kỹ năng quy định. */

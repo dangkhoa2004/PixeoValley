@@ -266,4 +266,16 @@ class OverworldRunTest {
         assertTrue(looted.soldGold() > 0);
         assertEquals(config.goldForKill(DUMMY.gold()) + looted.soldGold(), vault.gold());
     }
+
+    @Test
+    void attacksAreReportedForSoundAndEffects() {
+        WorldConfig config = config();
+        WorldMonster dummy = new WorldMonster(DUMMY, 1000, 1000, LEFT_LAND, "field");
+        OverworldRun run = run(config, hero(config, 0), List.of(dummy), new Vault(), activeKillQuest(), 1020, 1000);
+        run.update(0.016f, 0, 0, false);
+        assertTrue(run.drainEvents().contains(new OverworldEvent.HeroAttack(null)), "tự đánh thường phải được báo");
+        run.update(0.016f, 0, 0, false);
+        assertFalse(run.drainEvents().stream().anyMatch(e -> e instanceof OverworldEvent.HeroAttack),
+                "không có mục tiêu thì không báo đòn đánh");
+    }
 }

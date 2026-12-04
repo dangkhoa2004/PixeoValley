@@ -9,7 +9,9 @@ import com.pixeovalley.core.sim.ZoneDef;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -89,5 +91,22 @@ class GameContentTest {
         long combat = load().zones().stream().filter(z -> z.type() == ZoneDef.Type.COMBAT).count();
         assertEquals(1, training);
         assertTrue(combat >= 1);
+    }
+
+    @Test
+    void everySoundReferencedByDataExists() {
+        GameData data = load();
+        List<String> missing = new ArrayList<>();
+        for (GameData.HeroDef hero : data.heroes()) {
+            if (hero.attackSfx() != null && !Files.exists(Path.of("assets", hero.attackSfx()))) {
+                missing.add(hero.id() + ": " + hero.attackSfx());
+            }
+        }
+        for (var skill : data.world().skills()) {
+            if (skill.sfx() != null && !Files.exists(Path.of("assets", skill.sfx()))) {
+                missing.add(skill.id() + ": " + skill.sfx());
+            }
+        }
+        assertTrue(missing.isEmpty(), "Thiếu file âm thanh: " + missing);
     }
 }
