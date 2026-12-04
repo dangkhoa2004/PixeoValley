@@ -40,7 +40,7 @@ class OverworldRunTest {
         }).world();
     }
 
-    /** Hero 100 máu, 100 tấn công, 1 đòn/giây, không chí mạng, tầm 60 và tốc độ 100 (đơn vị phó bản). */
+    /** Hero 100 máu, 100 tấn công, 1 đòn/giây, không chí mạng, tầm 60 và tốc độ 100 (đơn vị dữ liệu). */
     private static Hero.HeroStats stats(double lifeSteal) {
         return new Hero.HeroStats("t", "T", 100, 100, 1, 60, 100, 0, 2, lifeSteal, 0, 0);
     }
@@ -65,7 +65,7 @@ class OverworldRunTest {
         WorldConfig config = config();
         OverworldRun run = run(config, hero(config, 0), List.of(), new Vault(), activeKillQuest(), 500, 500);
         run.update(1f, 1f, 0f, false);
-        // Tốc độ 100 đơn vị phó bản x UNIT 0.5 = 50 pixel bản đồ mỗi giây.
+        // Tốc độ 100 đơn vị dữ liệu x UNIT 0.5 = 50 pixel bản đồ mỗi giây.
         assertEquals(550, run.heroX(), 1e-3);
         assertTrue(run.moving());
         assertTrue(run.facingRight());
@@ -194,7 +194,7 @@ class OverworldRunTest {
     }
 
     @Test
-    void lifeStealHealsOnOverworldHitsLikeInDungeon() {
+    void lifeStealHealsOnHit() {
         WorldConfig config = config();
         WorldHero hero = hero(config, 0.1);
         hero.takeDamage(50);

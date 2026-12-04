@@ -7,7 +7,7 @@
       "role": "Thợ rèn",
       "x": 10616.0,
       "y": 4936.0,
-      "idle": "Hôm nay trời đẹp, nhưng ở sâu trong hầm ngục thì không."
+      "idle": "Hôm nay trời đẹp, nhưng ngoài kia quái vật vẫn rình rập."
     },
     {
       "id": "npc_02",
@@ -43,7 +43,7 @@
       "role": "Thầy thuốc",
       "x": 3080.0,
       "y": 11976.0,
-      "idle": "Đường vào hầm ngục không dễ đi, hãy chuẩn bị kỹ trước khi xuống."
+      "idle": "Đường ra vùng hoang dã không dễ đi, hãy chuẩn bị kỹ trước khi lên đường."
     },
     {
       "id": "npc_06",
@@ -61,7 +61,7 @@
       "role": "Học giả",
       "x": 1224.0,
       "y": 2824.0,
-      "idle": "Hôm nay trời đẹp, nhưng ở sâu trong hầm ngục thì không."
+      "idle": "Hôm nay trời đẹp, nhưng ngoài kia quái vật vẫn rình rập."
     },
     {
       "id": "npc_08",
@@ -97,7 +97,7 @@
       "role": "Cận vệ",
       "x": 27096.0,
       "y": 18536.0,
-      "idle": "Đường vào hầm ngục không dễ đi, hãy chuẩn bị kỹ trước khi xuống."
+      "idle": "Đường ra vùng hoang dã không dễ đi, hãy chuẩn bị kỹ trước khi lên đường."
     },
     {
       "id": "npc_12",
@@ -115,7 +115,7 @@
       "role": "Thợ mỏ",
       "x": 20664.0,
       "y": 20552.0,
-      "idle": "Hôm nay trời đẹp, nhưng ở sâu trong hầm ngục thì không."
+      "idle": "Hôm nay trời đẹp, nhưng ngoài kia quái vật vẫn rình rập."
     },
     {
       "id": "npc_14",
@@ -151,7 +151,7 @@
       "role": "Kiếm sư",
       "x": 4728.0,
       "y": 17720.0,
-      "idle": "Đường vào hầm ngục không dễ đi, hãy chuẩn bị kỹ trước khi xuống."
+      "idle": "Đường ra vùng hoang dã không dễ đi, hãy chuẩn bị kỹ trước khi lên đường."
     },
     {
       "id": "npc_18",
@@ -169,7 +169,7 @@
       "role": "Mục sư",
       "x": 10104.0,
       "y": 18360.0,
-      "idle": "Hôm nay trời đẹp, nhưng ở sâu trong hầm ngục thì không."
+      "idle": "Hôm nay trời đẹp, nhưng ngoài kia quái vật vẫn rình rập."
     },
     {
       "id": "npc_20",
@@ -205,7 +205,7 @@
       "role": "Nhà thám hiểm",
       "x": 3192.0,
       "y": 17944.0,
-      "idle": "Đường vào hầm ngục không dễ đi, hãy chuẩn bị kỹ trước khi xuống."
+      "idle": "Đường ra vùng hoang dã không dễ đi, hãy chuẩn bị kỹ trước khi lên đường."
     },
     {
       "id": "npc_24",
@@ -223,7 +223,7 @@
       "role": "Nhà luyện kim",
       "x": 20280.0,
       "y": 6744.0,
-      "idle": "Hôm nay trời đẹp, nhưng ở sâu trong hầm ngục thì không."
+      "idle": "Hôm nay trời đẹp, nhưng ngoài kia quái vật vẫn rình rập."
     },
     {
       "id": "npc_26",
@@ -259,7 +259,7 @@
       "role": "Thợ cơ khí",
       "x": 14856.0,
       "y": 11848.0,
-      "idle": "Đường vào hầm ngục không dễ đi, hãy chuẩn bị kỹ trước khi xuống."
+      "idle": "Đường ra vùng hoang dã không dễ đi, hãy chuẩn bị kỹ trước khi lên đường."
     },
     {
       "id": "npc_30",

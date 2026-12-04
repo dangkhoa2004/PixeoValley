@@ -38,7 +38,8 @@ class VaultTest {
 
     @Test
     void oldSaveKeysAreIgnored() {
-        // Bản lưu cũ còn khóa của Trạm nghiên cứu và phó bản; đọc vẫn được, phần còn dùng giữ nguyên.
+        // Bản lưu cũ còn khóa của các hệ thống đã gỡ (mở khóa, đồ cất, thống kê lượt); đọc vẫn được,
+        // phần còn dùng giữ nguyên.
         Vault vault = VaultCodec.decode(Map.of(
                 VaultCodec.GOLD, "250",
                 "unlocked", "CORE:void",
