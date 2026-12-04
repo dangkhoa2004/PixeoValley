@@ -42,6 +42,20 @@ def usedTilesetImages = {
     used
 }.memoize()
 
+/**
+ * Ảnh trong assets/items được dữ liệu game nhắc tới (icon vật phẩm, sprite đèn...). Thư mục items/ là bộ icon
+ * đầy đủ (hơn 2000 ảnh) giữ lại trong dự án để thêm vật phẩm sau; bản chạy chỉ cần những ảnh đang dùng.
+ */
+def usedItemImages = {
+    def used = [] as Set
+    rootProject.file('assets/data').eachFileRecurse { file ->
+        if (file.name.endsWith('.json')) {
+            (file.text =~ /"(items\/[^"]+)"/).each { match -> used << match[1] }
+        }
+    }
+    used
+}.memoize()
+
 // Bản chạy trực tiếp: gradlew dist → dist/PixeoValley/PixeoValley.bat.
 // Chạy file .bat không cần Gradle nên mở nhanh hơn gradle run.
 tasks.register('dist', Sync) {
@@ -59,6 +73,9 @@ tasks.register('dist', Sync) {
         // tileset chưa dùng. Bản chạy chỉ cần .tmx, .tsx và ảnh mà các .tsx tham chiếu.
         exclude { element ->
             def path = element.relativePath.pathString
+            if (!element.directory && path.startsWith('items/')) {
+                return !usedItemImages().contains(path)
+            }
             if (element.directory || !path.startsWith('maps/')) {
                 return false
             }
