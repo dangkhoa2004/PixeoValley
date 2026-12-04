@@ -39,13 +39,16 @@ Lệnh thường dùng:
 - **Nhân vật:** 5 nhân vật chọn khi tạo hồ sơ (`hero.json`). Mở game là vào thẳng thế giới chính; người chơi mới qua màn tạo nhân vật. Menu chính (ESC) chỉ để xem nhân vật và Cài đặt; ESC lần nữa quay lại thế giới.
 - **Thế giới chính:** bản đồ `overworld.tmx` 1808 x 1360 ô (ô 16 px), nhiều biome, sông, đường mòn, cây cối. Có vùng hòa bình (làng), khu tập luyện và các vùng chiến sự (`zones.json`).
 - **Chiến đấu:** tự động đánh thường khi có quái trong tầm (bật/tắt được), 6 kỹ năng phím 1–6 tốn MP (`world.json`). Quái đuổi theo, đánh gần hoặc bắn đạn, chết thì hồi sinh sau một lúc. Hero hết máu thì hồi sinh giữa bản đồ.
-- **Tiến trình:** EXP và cấp, điểm kỹ năng để học/nâng 6 kỹ năng thế giới.
+- **Tiến trình:** EXP và cấp (60 EXP x cấp), mỗi cấp tăng máu, tấn công, phòng thủ theo `levelGrowth` trong `world.json`; điểm kỹ năng để học/nâng 6 kỹ năng thế giới.
 - **Nhiệm vụ:** 120 nhiệm vụ chính tuyến (nói chuyện, đến vùng, hạ quái) với 30 NPC (`quests.json`, `npcs.json`).
-- **Đồ rơi:** quái rơi nguyên liệu và trang bị theo `loot.json`; quái mạnh rơi nhiều hơn. Túi đầy (20 món) thì trang bị rơi ra được bán ngay.
+- **Đồ rơi:** quái rơi nguyên liệu, trang bị và bình máu theo `loot.json`; quái mạnh rơi nhiều hơn. Túi đầy (20 món) thì món rơi ra được bán ngay.
+- **Bình máu:** phím Q uống bình nhỏ nhất đủ bù máu thiếu, hoặc nút Sử dụng trong Túi đồ; hồi chiêu 1.5 giây.
 - **Trang bị và túi đồ:** trang bị đang mặc cộng vào chỉ số (máu, tấn công, chí mạng, hút máu, tốc độ...).
 - **Lò rèn:** chế tạo theo công thức, rèn cấp, ép ngọc, giả kim, chạm khắc, khắc cổ ngữ, giải trừ (`forge.json`, `recipes.json`).
 - **Ánh sáng ngày đêm:** giờ trong game chạy liên tục và được lưu trong hồ sơ; đèn lồng, đuốc, đèn NPC, đạn và đòn đánh phát sáng; bloom, chỉnh màu kiểu phim, vignette, bóng mềm dưới chân (`lighting.json`).
 - **Âm thanh:** đòn đánh và kỹ năng có âm thanh, theo âm lượng trong Cài đặt.
+- **Phím:** 1-6 kỹ năng, Q bình máu, C lò rèn, TAB bản đồ, ESC menu; đổi được trong Cài đặt (`Action`).
+- **Thứ tự vẽ:** hero, NPC, quái và đèn đặt sẵn được sắp theo chiều sâu (chân thấp hơn vẽ sau).
 
 ---
 
@@ -119,7 +122,6 @@ Khi hoàn thành một tác vụ, giải thích: những gì đã làm, file nà
 Chỉ làm khi người dùng yêu cầu:
 
 - Hầm ngục: người dùng sẽ tự thiết kế lại.
-- Vật phẩm tiêu hao (bình máu trong `items.json`) chưa có cách dùng ở thế giới chính.
 - Làng chưa có nhà cửa/công trình; đèn làng hiện đặt quanh vùng `zone_peace`.
-- Bản đồ chưa sắp lớp theo trục Y: hero luôn vẽ đè lên cây.
+- Cây và bụi là tile layer nên chưa sắp theo chiều sâu với nhân vật: hero luôn vẽ đè lên cây.
 - Nhiệm vụ chính tuyến được sinh từ 28 mẫu lời thoại, nội dung còn lặp.

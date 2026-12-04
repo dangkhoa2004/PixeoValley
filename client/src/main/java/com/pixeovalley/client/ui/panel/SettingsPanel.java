@@ -78,7 +78,8 @@ public final class SettingsPanel {
     private static final int ACTION_COUNT = Action.values().length;
     private static final int RESET_INDEX = SETTING_COUNT + ACTION_COUNT;
     private static final int ITEM_COUNT = RESET_INDEX + 1;
-    private static final int ACTIONS_PER_COLUMN = 7;
+    /** Bảng phím tắt hai cột; số hàng mỗi cột đủ chứa mọi hành động. */
+    private static final int ACTIONS_PER_COLUMN = (Action.values().length + 1) / 2;
     /** Cột trái "Hiển thị & âm thanh" có 5 mục, cột phải có phần còn lại. */
     private static final int SETTINGS_PER_COLUMN = 5;
     private static final float VOLUME_STEP = 0.1f;

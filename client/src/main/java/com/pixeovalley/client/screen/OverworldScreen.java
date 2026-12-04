@@ -169,6 +169,15 @@ public final class OverworldScreen extends ScreenAdapter {
     private final LightRenderer lights;
     private final float[] ambient = new float[3];
     private final Map<String, ItemDef> itemDefs = new HashMap<>();
+    /** Loại vật trong khóa sắp xếp chiều sâu, và lề quanh khung nhìn để vật lớn ở mép vẫn được vẽ. */
+    private static final int KIND_HERO = 0;
+    private static final int KIND_NPC = 1;
+    private static final int KIND_MONSTER = 2;
+    private static final int KIND_LIGHT = 3;
+    private static final float ENTITY_MARGIN = 96;
+    /** Khóa sắp xếp chiều sâu của khung hình hiện tại, dùng lại giữa các khung để không cấp phát. */
+    private long[] depthKeys = new long[128];
+    private int depthCount;
     /** Âm thanh đòn đánh và kỹ năng. */
     private final SfxPlayer sfx;
     /** Đèn đặt sẵn trên bản đồ (lớp Lights trong Tiled) có loại đèn hợp lệ, và ảnh của từng loại đèn. */
@@ -488,10 +497,8 @@ public final class OverworldScreen extends ScreenAdapter {
         mapRenderer.setView(camera);
         mapRenderer.render();
         drawShadows();
-        drawPlacedLights();
-        drawNpcs();
-        drawMonsters();
-        drawHero();
+        drawStandingEntities();
+        drawProjectilesAndHealthBars();
         drawEffectRings();
         if (lit) {
             lights.endScene();
@@ -735,23 +742,104 @@ public final class OverworldScreen extends ScreenAdapter {
     }
 
     /**
-     * Vẽ quái còn sống (quái đang nháy đỏ khi vừa bị đánh), đạn đang bay, và thanh máu quái bị thương.
+     * Vẽ hero, NPC, quái và đèn đặt sẵn trong một lượt, theo chiều sâu: vật đứng xa hơn (chân cao hơn trên màn hình)
+     * vẽ trước, vật gần vẽ sau, nên ai đứng trước thì che người đứng sau. Chỉ vẽ vật trong khung nhìn.
      */
-    private void drawMonsters() {
+    private void drawStandingEntities() {
+        depthCount = 0;
+        addDepth(run.heroY(), KIND_HERO, 0);
+        for (int i = 0; i < npcs.size(); i++) {
+            NpcDef n = npcs.get(i);
+            if (inView(n.x(), n.y(), ENTITY_MARGIN)) {
+                addDepth(n.y(), KIND_NPC, i);
+            }
+        }
+        List<WorldMonster> monsters = run.monsters();
+        for (int i = 0; i < monsters.size(); i++) {
+            WorldMonster m = monsters.get(i);
+            if (m.isAlive() && monsterSprites.containsKey(m.def().id()) && inView(m.x(), m.y(), ENTITY_MARGIN)) {
+                addDepth(m.y(), KIND_MONSTER, i);
+            }
+        }
+        for (int i = 0; i < placedLights.size(); i++) {
+            WorldEntities.PlacedLight p = placedLights.get(i);
+            if (lightSprites.containsKey(p.type()) && inView(p.x(), p.y(), ENTITY_MARGIN)) {
+                addDepth(p.y(), KIND_LIGHT, i);
+            }
+        }
+        Arrays.sort(depthKeys, 0, depthCount);
+
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
-        for (WorldMonster m : run.monsters()) {
-            AnimatedSprite sprite = monsterSprites.get(m.def().id());
-            if (sprite == null || !m.isAlive()) {
-                continue;
+        for (int k = 0; k < depthCount; k++) {
+            long key = depthKeys[k];
+            int kind = (int) ((key >>> 24) & 0xFF);
+            int index = (int) (key & 0xFFFFFF);
+            switch (kind) {
+                case KIND_HERO -> drawHeroSprite();
+                case KIND_NPC -> drawNpcSprite(npcs.get(index));
+                case KIND_MONSTER -> drawMonsterSprite(monsters.get(index));
+                default -> drawLightSprite(placedLights.get(index));
             }
-            batch.setColor(m.flashLeft() > 0f ? HIT_FLASH : Color.WHITE);
-            TextureRegion frame = sprite.animation("Idle").getKeyFrame(stateTime);
-            float w = frame.getRegionWidth() * SPRITE_SCALE;
-            float h = frame.getRegionHeight() * SPRITE_SCALE;
-            batch.draw(frame, m.x() - sprite.feetX() * SPRITE_SCALE, m.y() - sprite.feetY() * SPRITE_SCALE, w, h);
         }
         batch.setColor(Color.WHITE);
+        batch.end();
+    }
+
+    /**
+     * Thêm một vật cần vẽ: khóa sắp xếp gồm chiều sâu (chân cao hơn thì nhỏ hơn, vẽ trước), loại và chỉ số.
+     * Tọa độ y không âm nên bit float tăng theo giá trị.
+     */
+    private void addDepth(float y, int kind, int index) {
+        if (depthCount == depthKeys.length) {
+            depthKeys = Arrays.copyOf(depthKeys, depthKeys.length * 2);
+        }
+        long depth = Integer.MAX_VALUE - Float.floatToIntBits(Math.max(0f, y));
+        depthKeys[depthCount++] = (depth << 32) | ((long) kind << 24) | index;
+    }
+
+    private void drawHeroSprite() {
+        String anim = run.moving() && sprite.has("Walk") ? "Walk" : "Idle";
+        TextureRegion frame = sprite.animation(anim).getKeyFrame(stateTime);
+        float w = frame.getRegionWidth() * SPRITE_SCALE;
+        float h = frame.getRegionHeight() * SPRITE_SCALE;
+        float left = run.heroX() - sprite.feetX() * SPRITE_SCALE;
+        float bottom = run.heroY() - sprite.feetY() * SPRITE_SCALE;
+        if (run.facingRight()) {
+            batch.draw(frame, left, bottom, w, h);
+        } else {
+            // Lật ngang quanh mép trái: vị trí x được cộng thêm w vì scaleX âm vẽ về phía trái.
+            batch.draw(frame, left + w, bottom, 0, 0, w, h, -1f, 1f, 0f);
+        }
+    }
+
+    private void drawNpcSprite(NpcDef n) {
+        AnimatedSprite s = npcSprite(n);
+        TextureRegion frame = npcFrame(s);
+        batch.draw(frame, n.x() - s.feetX() * SPRITE_SCALE, n.y() - s.feetY() * SPRITE_SCALE,
+                frame.getRegionWidth() * SPRITE_SCALE, frame.getRegionHeight() * SPRITE_SCALE);
+    }
+
+    /** Quái vừa bị đánh thì nháy đỏ. */
+    private void drawMonsterSprite(WorldMonster m) {
+        AnimatedSprite s = monsterSprites.get(m.def().id());
+        batch.setColor(m.flashLeft() > 0f ? HIT_FLASH : Color.WHITE);
+        TextureRegion frame = s.animation("Idle").getKeyFrame(stateTime);
+        batch.draw(frame, m.x() - s.feetX() * SPRITE_SCALE, m.y() - s.feetY() * SPRITE_SCALE,
+                frame.getRegionWidth() * SPRITE_SCALE, frame.getRegionHeight() * SPRITE_SCALE);
+        batch.setColor(Color.WHITE);
+    }
+
+    /** Đèn đặt sẵn (đèn lồng, đuốc): chân đèn đặt đúng vị trí. */
+    private void drawLightSprite(WorldEntities.PlacedLight p) {
+        float size = ctx.lighting.light(p.type()).spriteSize();
+        batch.draw(lightSprites.get(p.type()), p.x() - size / 2, p.y(), size, size);
+    }
+
+    /** Đạn đang bay (vẽ trên mọi vật đứng) và thanh máu của quái bị thương. */
+    private void drawProjectilesAndHealthBars() {
+        batch.setProjectionMatrix(camera.combined);
+        batch.begin();
         for (WorldProjectile shot : run.projectiles()) {
             TextureRegion tex = projectileTextures.get(shot.source());
             if (tex == null) {
@@ -854,26 +942,6 @@ public final class OverworldScreen extends ScreenAdapter {
         }
         lights.endLights();
         lights.composite();
-    }
-
-    /** Vẽ đèn đặt sẵn trên bản đồ (đèn lồng, đuốc) có ảnh, chân đèn đặt đúng vị trí. */
-    private void drawPlacedLights() {
-        if (placedLights.isEmpty()) {
-            return;
-        }
-        batch.setProjectionMatrix(camera.combined);
-        batch.begin();
-        for (WorldEntities.PlacedLight p : placedLights) {
-            TextureRegion sprite = lightSprites.get(p.type());
-            if (sprite == null) {
-                continue;
-            }
-            float size = ctx.lighting.light(p.type()).spriteSize();
-            if (inView(p.x(), p.y(), size)) {
-                batch.draw(sprite, p.x() - size / 2, p.y(), size, size);
-            }
-        }
-        batch.end();
     }
 
     /**
@@ -1097,26 +1165,6 @@ public final class OverworldScreen extends ScreenAdapter {
         float cx = mapWidth <= viewW ? mapWidth / 2 : clamp(run.heroX(), viewW / 2, mapWidth - viewW / 2);
         float cy = mapHeight <= viewH ? mapHeight / 2 : clamp(run.heroY(), viewH / 2, mapHeight - viewH / 2);
         camera.position.set(cx, cy, 0);
-    }
-
-    /** Vẽ nhân vật: chân đặt tại (run.heroX(), run.heroY()), quay mặt theo hướng đi. */
-    private void drawHero() {
-        String anim = run.moving() && sprite.has("Walk") ? "Walk" : "Idle";
-        TextureRegion frame = sprite.animation(anim).getKeyFrame(stateTime);
-        float w = frame.getRegionWidth() * SPRITE_SCALE;
-        float h = frame.getRegionHeight() * SPRITE_SCALE;
-        float left = run.heroX() - sprite.feetX() * SPRITE_SCALE;
-        float bottom = run.heroY() - sprite.feetY() * SPRITE_SCALE;
-
-        batch.setProjectionMatrix(camera.combined);
-        batch.begin();
-        if (run.facingRight()) {
-            batch.draw(frame, left, bottom, w, h);
-        } else {
-            // Lật ngang quanh mép trái: vị trí x được cộng thêm w vì scaleX âm vẽ về phía trái.
-            batch.draw(frame, left + w, bottom, 0, 0, w, h, -1f, 1f, 0f);
-        }
-        batch.end();
     }
 
     /** Dòng chú thích ngắn ở đầu màn hình, vẽ trong hệ tọa độ màn hình. */
@@ -1525,21 +1573,6 @@ public final class OverworldScreen extends ScreenAdapter {
 
     /** NPC chỉ hiện tên khi ở gần hero (pixel bản đồ), để các tên không chồng lên nhau. */
     private static final float LABEL_RANGE = 260;
-
-    /** Vẽ các NPC bằng sprite riêng của từng NPC (đứng yên), chân đặt đúng vị trí trên bản đồ. */
-    private void drawNpcs() {
-        batch.setProjectionMatrix(camera.combined);
-        batch.begin();
-        for (NpcDef n : npcs) {
-            AnimatedSprite s = npcSprite(n);
-            TextureRegion frame = npcFrame(s);
-            float left = n.x() - s.feetX() * SPRITE_SCALE;
-            float bottom = n.y() - s.feetY() * SPRITE_SCALE;
-            batch.draw(frame, left, bottom, frame.getRegionWidth() * SPRITE_SCALE,
-                    frame.getRegionHeight() * SPRITE_SCALE);
-        }
-        batch.end();
-    }
 
     /**
      * Tên trên đầu hero và NPC. Khi hero mất máu, thanh máu hiện ngay dưới đầu và tên được đẩy lên trên.
