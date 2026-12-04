@@ -40,9 +40,11 @@ Lệnh thường dùng:
 - **Thế giới chính:** bản đồ `overworld.tmx` 1808 x 1360 ô (ô 16 px), nhiều biome, sông, đường mòn, cây cối. Có vùng hòa bình (làng), khu tập luyện và các vùng chiến sự (`zones.json`).
 - **Chiến đấu:** tự động đánh thường khi có quái trong tầm (bật/tắt được), 6 kỹ năng phím 1–6 tốn MP (`world.json`). Quái đuổi theo, đánh gần hoặc bắn đạn, chết thì hồi sinh sau một lúc. Hero hết máu thì hồi sinh giữa bản đồ.
 - **Tiến trình:** EXP và cấp (60 EXP x cấp), mỗi cấp tăng máu, tấn công, phòng thủ theo `levelGrowth` trong `world.json`; điểm kỹ năng để học/nâng 6 kỹ năng thế giới.
+- **Vùng chiến sự:** quái mạnh dần theo thứ tự nhiệm vụ (khu tập luyện chỉ có quái yếu nhất); `WorldMapDataTest` kiểm tra điều này.
 - **Nhiệm vụ:** 120 nhiệm vụ chính tuyến (nói chuyện, đến vùng, hạ quái) với 30 NPC (`quests.json`, `npcs.json`).
 - **Đồ rơi:** quái rơi nguyên liệu, trang bị và bình máu theo `loot.json`; quái mạnh rơi nhiều hơn. Túi đầy (20 món) thì món rơi ra được bán ngay.
 - **Bình máu:** phím Q uống bình nhỏ nhất đủ bù máu thiếu, hoặc nút Sử dụng trong Túi đồ; hồi chiêu 1.5 giây.
+- **Tiềm năng và nghề nghiệp:** mỗi cấp cho 3 điểm tiềm năng cộng vào 4 thuộc tính (Sức mạnh, Trí tuệ, Thể lực, Nhanh nhẹn); 4 nghề mở theo cấp (Thợ Rèn giảm giá lò rèn, Giả Kim tăng hồi máu của bình, Thợ Săn tăng đồ rơi và vàng, Khai Khoáng tăng nguyên liệu). Nghề đầu miễn phí, đổi nghề tốn vàng (`character.json`, `CharacterRules`).
 - **Trang bị và túi đồ:** trang bị đang mặc cộng vào chỉ số (máu, tấn công, chí mạng, hút máu, tốc độ...).
 - **Lò rèn:** chế tạo theo công thức, rèn cấp, ép ngọc, giả kim, chạm khắc, khắc cổ ngữ, giải trừ (`forge.json`, `recipes.json`).
 - **Ánh sáng ngày đêm:** giờ trong game chạy liên tục và được lưu trong hồ sơ; đèn lồng, đuốc, đèn NPC, đạn và đòn đánh phát sáng; bloom, chỉnh màu kiểu phim, vignette, bóng mềm dưới chân (`lighting.json`).
@@ -77,9 +79,11 @@ Các class chính:
 - `core/sim/Hero`: mô hình chỉ số (gốc + trang bị + bonus tạm thời). `WorldHero` thêm MP, hồi máu và hồi chiêu ô kỹ năng.
 - `core/sim/Combat`: công thức sát thương, chí mạng, phòng thủ dùng chung.
 - `core/sim/WorldCombat`, `WorldSkill`: đánh thường và kỹ năng (mỗi loại kỹ năng là một lớp con, chọn theo `kind` trong dữ liệu).
-- `core/sim/LootTable`, `Forge`, `Vault`, `VaultCodec`, `PlayerProfile`, `QuestTracker`, `Progression`.
+- `core/sim/CharacterRules`: điểm tiềm năng, thuộc tính, nghề và hiệu ứng nghề (`Effects`); `Progression` lưu điểm đã cộng và nghề.
+- `core/sim/Forge`: mỗi thao tác có hàm `check...` chỉ kiểm tra (UI dùng để làm mờ nút) và hàm thực hiện gọi lại đúng hàm đó.
+- `core/sim/LootTable`, `Vault`, `VaultCodec`, `PlayerProfile`, `QuestTracker`, `Progression`.
 - `core/data/GameData`: điểm duy nhất biết định dạng JSON.
-- `client/screen/OverworldScreen`: vẽ thế giới, HUD, bảng; nhận input.
+- `client/screen/OverworldScreen`: điều phối màn thế giới (HUD, bảng, input). Phần vẽ tách ra `client/world`: `WorldEntityRenderer` (bóng, thực thể sắp theo chiều sâu, đạn, thanh máu), `LiveMinimap`, `WorldMapView` (bản đồ TAB).
 - `client/render/lighting`: `LightRenderer` (cảnh vào FrameBuffer, light map nửa độ phân giải có dải vượt sáng, shader `assets/shaders/lighting.frag`), `DayCycle`, `LightingConfig`.
 - `client/audio/SfxPlayer`, `client/persistence/*` (lưu hồ sơ JSON trong `save/`, kho và cài đặt trong Preferences).
 
@@ -108,6 +112,8 @@ Khi làm:
 
 - Giữ nguyên chức năng hiện có trừ khi người dùng yêu cầu thay đổi.
 - Ưu tiên thay đổi nhỏ, tăng dần, có thể kiểm thử. Logic mô phỏng phải có unit test.
+- Test client: `PanelLayoutTest` (ô bấm của các bảng không chồng nhau, nằm trong khung) và `AssetReferenceTest` (mọi đường dẫn asset trong code và `assets/data` tồn tại). Thêm phím hay ô mới thì chạy lại các test này.
+- `assets/items` là bộ icon đầy đủ; `gradlew dist` chỉ chép icon mà `assets/data` dùng và bỏ file WAV gốc trong `assets/sfx`.
 - Tránh phụ thuộc không cần thiết và thiết kế quá mức.
 - Không triển khai toàn bộ game trong một tác vụ.
 - Comment và chữ trong game viết bằng tiếng Việt.
