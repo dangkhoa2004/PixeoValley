@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,9 +35,30 @@ class WorldMapDataTest {
     private static final Pattern WATER_GROUND = Pattern.compile(
             "name=\"Water Biome\".*?name=\"Ground\"[^>]*>\\s*<data encoding=\"base64\" compression=\"zlib\">\\s*(\\S+)",
             Pattern.DOTALL);
-    private static final Pattern SPAWN = Pattern.compile(
-            "<property name=\"wx\" value=\"([^\"]+)\"/><property name=\"wy\" value=\"([^\"]+)\"/>"
-                    + "<property name=\"monster\" value=\"([^\"]+)\"/><property name=\"zone\" value=\"([^\"]+)\"/>");
+    /** Mỗi object trong Tiled và các thuộc tính của nó; thứ tự thuộc tính không cố định nên đọc theo tên. */
+    private static final Pattern OBJECT = Pattern.compile("<object [^>]*>(.*?)</object>", Pattern.DOTALL);
+    private static final Pattern PROPERTY = Pattern.compile("<property name=\"([^\"]+)\" value=\"([^\"]*)\"/>");
+
+    /** Điểm đặt quái: vị trí (wx, wy) và tên quái, vùng lấy từ các property của object có property monster. */
+    private record Spawn(float x, float y, String monster, String zone) {
+    }
+
+    private static List<Spawn> spawns() {
+        List<Spawn> out = new ArrayList<>();
+        Matcher object = OBJECT.matcher(tmx);
+        while (object.find()) {
+            Map<String, String> props = new HashMap<>();
+            Matcher p = PROPERTY.matcher(object.group(1));
+            while (p.find()) {
+                props.put(p.group(1), p.group(2));
+            }
+            if (props.containsKey("monster")) {
+                out.add(new Spawn(Float.parseFloat(props.get("wx")), Float.parseFloat(props.get("wy")),
+                        props.get("monster"), props.get("zone")));
+            }
+        }
+        return out;
+    }
 
     private static GameData data;
     private static String tmx;
@@ -103,19 +125,18 @@ class WorldMapDataTest {
         Map<String, ZoneDef> zones = new LinkedHashMap<>();
         data.zones().forEach(z -> zones.put(z.id(), z));
         List<String> bad = new ArrayList<>();
-        Matcher m = SPAWN.matcher(tmx);
+        List<Spawn> spawns = spawns();
         int count = 0;
-        while (m.find()) {
+        for (Spawn sp : spawns) {
             count++;
-            float x = Float.parseFloat(m.group(1));
-            float y = Float.parseFloat(m.group(2));
-            ZoneDef zone = zones.get(m.group(4));
-            if (zone == null || !zone.contains(x, y)) {
-                bad.add(m.group(3) + " ngoài vùng " + m.group(4));
-            } else if (wet(x, y)) {
-                bad.add(m.group(3) + " dưới nước ở " + m.group(4));
+            ZoneDef zone = zones.get(sp.zone());
+            if (zone == null || !zone.contains(sp.x(), sp.y())) {
+                bad.add(sp.monster() + " ngoài vùng " + sp.zone());
+            } else if (wet(sp.x(), sp.y())) {
+                bad.add(sp.monster() + " dưới nước ở " + sp.zone());
             }
         }
+        assertTrue(count > 50, "đọc được quá ít điểm đặt quái: " + count);
         assertTrue(count > 0, "không đọc được điểm đặt quái nào");
         assertTrue(bad.isEmpty(), "Điểm đặt quái sai: " + bad);
     }
@@ -125,9 +146,8 @@ class WorldMapDataTest {
         Map<String, Integer> exp = new LinkedHashMap<>();
         data.monsters().forEach(md -> exp.put(md.id(), md.exp()));
         Map<String, List<Integer>> zoneExp = new LinkedHashMap<>();
-        Matcher m = SPAWN.matcher(tmx);
-        while (m.find()) {
-            zoneExp.computeIfAbsent(m.group(4), k -> new ArrayList<>()).add(exp.get(m.group(3)));
+        for (Spawn sp : spawns()) {
+            zoneExp.computeIfAbsent(sp.zone(), k -> new ArrayList<>()).add(exp.get(sp.monster()));
         }
         List<String> order = new ArrayList<>();
         for (QuestDef q : data.quests()) {

@@ -1,12 +1,113 @@
 {
   "recipes": [
-    { "id": "flame_axe", "name": "Rìu lửa", "output": "flame_axe", "rarity": "RARE",
-      "inputs": { "ember_shard": 4, "ore_iron": 3 }, "gold": 180 },
-    { "id": "frost_plate", "name": "Giáp băng", "output": "frost_plate", "rarity": "RARE",
-      "inputs": { "ore_iron": 6, "mana_essence": 1 }, "gold": 180 },
-    { "id": "arcane_ring", "name": "Nhẫn phép", "output": "arcane_ring", "rarity": "EPIC",
-      "inputs": { "mana_essence": 3, "ember_shard": 2 }, "gold": 360 },
-    { "id": "greatsword_02", "name": "Trọng kiếm", "output": "greatsword_02", "rarity": "EPIC", "inputs": { "ore_iron": 10, "ember_shard": 6, "mana_essence": 3 }, "gold": 600 },
-    { "id": "plate_02", "name": "Giáp tinh luyện", "output": "plate_02", "rarity": "EPIC", "inputs": { "ore_iron": 8, "mana_essence": 4 }, "gold": 500 }
+    {
+      "id": "flame_axe",
+      "name": "Rìu lửa",
+      "output": "flame_axe",
+      "rarity": "RARE",
+      "inputs": {
+        "ember_shard": 4,
+        "ore_iron": 3
+      },
+      "gold": 180
+    },
+    {
+      "id": "frost_plate",
+      "name": "Giáp băng",
+      "output": "frost_plate",
+      "rarity": "RARE",
+      "inputs": {
+        "ore_iron": 6,
+        "mana_essence": 1
+      },
+      "gold": 180
+    },
+    {
+      "id": "arcane_ring",
+      "name": "Nhẫn phép",
+      "output": "arcane_ring",
+      "rarity": "EPIC",
+      "inputs": {
+        "mana_essence": 3,
+        "ember_shard": 2
+      },
+      "gold": 360
+    },
+    {
+      "id": "greatsword_02",
+      "name": "Trọng kiếm",
+      "output": "greatsword_02",
+      "rarity": "EPIC",
+      "inputs": {
+        "ore_iron": 10,
+        "ember_shard": 6,
+        "mana_essence": 3
+      },
+      "gold": 600
+    },
+    {
+      "id": "plate_02",
+      "name": "Giáp tinh luyện",
+      "output": "plate_02",
+      "rarity": "EPIC",
+      "inputs": {
+        "ore_iron": 8,
+        "mana_essence": 4
+      },
+      "gold": 500
+    },
+    {
+      "id": "broadsword_01",
+      "name": "Đại kiếm",
+      "output": "broadsword_01",
+      "rarity": "RARE",
+      "inputs": {
+        "ore_iron": 8,
+        "ember_shard": 2
+      },
+      "gold": 220
+    },
+    {
+      "id": "dagger_01",
+      "name": "Đoản kiếm",
+      "output": "dagger_01",
+      "rarity": "UNCOMMON",
+      "inputs": {
+        "ore_iron": 3
+      },
+      "gold": 60
+    },
+    {
+      "id": "crossbow_01",
+      "name": "Nỏ sắt",
+      "output": "crossbow_01",
+      "rarity": "UNCOMMON",
+      "inputs": {
+        "ore_iron": 5,
+        "ember_shard": 1
+      },
+      "gold": 90
+    },
+    {
+      "id": "armor_03",
+      "name": "Giáp thép",
+      "output": "armor_03",
+      "rarity": "RARE",
+      "inputs": {
+        "ore_iron": 7
+      },
+      "gold": 150
+    },
+    {
+      "id": "ring_02",
+      "name": "Nhẫn đá",
+      "output": "ring_02",
+      "rarity": "UNCOMMON",
+      "inputs": {
+        "ore_iron": 2,
+        "mana_essence": 1
+      },
+      "gold": 80
+    }
   ]
 }
