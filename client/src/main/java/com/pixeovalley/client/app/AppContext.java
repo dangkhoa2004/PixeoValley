@@ -5,6 +5,7 @@ import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.pixeovalley.core.data.GameData;
+import com.pixeovalley.core.sim.ChatLog;
 import com.pixeovalley.core.sim.PlayerProfile;
 import com.pixeovalley.core.sim.Vault;
 import com.pixeovalley.client.asset.GameAssets;
@@ -38,6 +39,8 @@ public final class AppContext {
     public final LightingConfig lighting;
     /** Giờ trong game; dùng chung để không quay về giờ bắt đầu mỗi khi màn hình thế giới được tạo lại. */
     public final DayCycle day;
+    /** Lịch sử chat; dùng chung để tin không mất khi quay về menu rồi vào lại thế giới. */
+    public final ChatLog chatLog = new ChatLog();
 
     public AppContext(GameAssets assets, GameData data, SettingsStore store, Controls controls, Vault vault,
                       VaultStore vaultStore, PlayerProfileStore profileStore, PlayerProfile profile) {

@@ -51,6 +51,10 @@ public final class Controls {
     public boolean pause;
     public boolean forge;
     public boolean map;
+    /** Phím mở chat vừa nhấn (đổi được trong Cài đặt). */
+    public boolean chat;
+    /** Phím Enter (cả Enter số) vừa nhấn. Khác {@link #confirm}: Space không gửi chat. */
+    public boolean enter;
     /** Phím kỹ năng 1-6 vừa nhấn trong khung này, theo thứ tự ô. */
     public final boolean[] skill = new boolean[SKILL_ACTIONS.length];
     /** Phím uống bình máu vừa nhấn. */
@@ -118,6 +122,8 @@ public final class Controls {
         cancel = pause;
         forge = keyJust(Action.FORGE, -1);
         map = keyJust(Action.MAP, -1);
+        chat = keyJust(Action.CHAT, -1);
+        enter = Gdx.input.isKeyJustPressed(Input.Keys.ENTER) || Gdx.input.isKeyJustPressed(Input.Keys.NUMPAD_ENTER);
         for (int i = 0; i < SKILL_ACTIONS.length; i++) {
             skill[i] = keyJust(SKILL_ACTIONS[i], -1);
         }

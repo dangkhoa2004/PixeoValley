@@ -13,9 +13,11 @@ package com.pixeovalley.core.sim;
  * @param mp            MP hiện tại; âm nghĩa là chưa có (đầy MP)
  * @param progression   cấp, EXP và kỹ năng
  * @param dayHour       giờ trong game lúc lưu (0..24); âm nghĩa là chưa có (dùng giờ bắt đầu trong lighting.json)
+ * @param admin         hồ sơ có quyền lệnh admin trong chat (ví dụ /tp, /summon); mặc định false
  */
 public record PlayerProfile(String name, String heroId, float heroX, float heroY, int questIndex, int questPhase,
-                            int questProgress, float hp, float mp, Progression progression, float dayHour) {
+                            int questProgress, float hp, float mp, Progression progression, float dayHour,
+                            boolean admin) {
 
     public static final int MAX_NAME_LENGTH = 16;
 
@@ -36,6 +38,12 @@ public record PlayerProfile(String name, String heroId, float heroX, float heroY
         if (dayHour >= 24f) {
             dayHour = dayHour % 24f;
         }
+    }
+
+    /** Hồ sơ không có quyền admin. */
+    public PlayerProfile(String name, String heroId, float heroX, float heroY, int questIndex, int questPhase,
+                         int questProgress, float hp, float mp, Progression progression, float dayHour) {
+        this(name, heroId, heroX, heroY, questIndex, questPhase, questProgress, hp, mp, progression, dayHour, false);
     }
 
     /** Hồ sơ chưa lưu giờ trong game. */
@@ -69,7 +77,7 @@ public record PlayerProfile(String name, String heroId, float heroX, float heroY
 
     public PlayerProfile withPosition(float x, float y) {
         return new PlayerProfile(name, heroId, x, y, questIndex, questPhase, questProgress, hp, mp, progression,
-                dayHour);
+                dayHour, admin);
     }
 
     public PlayerProfile withQuest(int index, int phase) {
@@ -77,22 +85,29 @@ public record PlayerProfile(String name, String heroId, float heroX, float heroY
     }
 
     public PlayerProfile withQuest(int index, int phase, int progress) {
-        return new PlayerProfile(name, heroId, heroX, heroY, index, phase, progress, hp, mp, progression, dayHour);
+        return new PlayerProfile(name, heroId, heroX, heroY, index, phase, progress, hp, mp, progression, dayHour,
+                admin);
     }
 
     public PlayerProfile withVitals(float newHp, float newMp) {
         return new PlayerProfile(name, heroId, heroX, heroY, questIndex, questPhase, questProgress, newHp, newMp,
-                progression, dayHour);
+                progression, dayHour, admin);
     }
 
     public PlayerProfile withProgression(Progression next) {
         return new PlayerProfile(name, heroId, heroX, heroY, questIndex, questPhase, questProgress, hp, mp, next,
-                dayHour);
+                dayHour, admin);
     }
 
     public PlayerProfile withDayHour(float hour) {
         return new PlayerProfile(name, heroId, heroX, heroY, questIndex, questPhase, questProgress, hp, mp,
-                progression, hour);
+                progression, hour, admin);
+    }
+
+    /** Hồ sơ với quyền admin bật hoặc tắt. */
+    public PlayerProfile withAdmin(boolean value) {
+        return new PlayerProfile(name, heroId, heroX, heroY, questIndex, questPhase, questProgress, hp, mp,
+                progression, dayHour, value);
     }
 
     /**

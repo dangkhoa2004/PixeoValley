@@ -52,7 +52,8 @@ public final class PlayerProfileStore {
                     json.getFloat("hp", -1f),
                     json.getFloat("mp", -1f),
                     progression,
-                    json.getFloat("hour", -1f));
+                    json.getFloat("hour", -1f),
+                    json.getBoolean("admin", false));
             return Optional.of(profile);
         } catch (IOException | RuntimeException e) {
             return Optional.empty();
@@ -79,7 +80,8 @@ public final class PlayerProfileStore {
                 + "  \"points\": " + profile.progression().skillPoints() + ",\n"
                 + "  \"skills\": {" + skills + "},\n"
                 + "  \"potential\": {" + potential + "},\n"
-                + "  \"profession\": \"" + escape(profile.progression().profession()) + "\"\n"
+                + "  \"profession\": \"" + escape(profile.progression().profession()) + "\",\n"
+                + "  \"admin\": " + profile.admin() + "\n"
                 + "}\n";
         try {
             File parent = file.getAbsoluteFile().getParentFile();

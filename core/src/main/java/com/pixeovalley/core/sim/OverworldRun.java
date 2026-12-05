@@ -299,6 +299,73 @@ public final class OverworldRun {
         return autoAttack;
     }
 
+    /** Số quái tối đa triệu hồi một lần bằng lệnh admin. */
+    public static final int MAX_SUMMON = 20;
+    /** Khoảng cách (pixel bản đồ) từ hero tới vòng quái triệu hồi. */
+    private static final float SUMMON_RADIUS = 48;
+
+    /** Dịch chuyển hero tới (px, py) pixel bản đồ, kẹp trong bản đồ. Dùng cho lệnh admin /tp. */
+    public void teleport(float px, float py) {
+        x = clamp(px, 0, mapWidth);
+        y = clamp(py, 0, mapHeight);
+        moving = false;
+        projectiles.clear();
+        zoneReported = false;
+        saveRequested = true;
+    }
+
+    /**
+     * Triệu hồi {@code count} quái loại {@code def} thành vòng tròn quanh hero (lệnh admin). Số lượng bị kẹp
+     * trong [1, {@link #MAX_SUMMON}]. Quái triệu hồi không thuộc vùng nào nên không tính cho nhiệm vụ tiêu diệt.
+     *
+     * @return số quái thực tế đã triệu hồi
+     */
+    public int summon(MonsterDef def, int count) {
+        int n = Math.max(1, Math.min(MAX_SUMMON, count));
+        for (int i = 0; i < n; i++) {
+            double angle = 2 * Math.PI * i / n;
+            float sx = clamp(x + (float) Math.cos(angle) * SUMMON_RADIUS, 0, mapWidth);
+            float sy = clamp(y + (float) Math.sin(angle) * SUMMON_RADIUS, 0, mapHeight);
+            monsters.add(new WorldMonster(def, sx, sy, land));
+        }
+        return n;
+    }
+
+    /**
+     * Hạ hết quái đang sống mà không thưởng EXP, vàng hay đồ rơi (lệnh admin /killall). Quái vẫn hồi sinh theo
+     * luật thường.
+     *
+     * @return số quái đã bị hạ
+     */
+    public int clearMonsters() {
+        int count = 0;
+        for (WorldMonster m : monsters) {
+            if (m.isAlive()) {
+                m.takeDamage(m.hp());
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /** Hồi đầy máu và MP cho hero (lệnh admin /heal), kể cả khi đang chết. */
+    public void fullRestore() {
+        hero.revive();
+        saveRequested = true;
+    }
+
+    /** Cộng vàng trực tiếp (lệnh admin /gold). */
+    public void grantGold(long amount) {
+        vault.addGold(Math.max(0, amount));
+        saveRequested = true;
+    }
+
+    /** Cộng EXP trực tiếp, có thể lên cấp (lệnh admin /exp). */
+    public void grantExp(long amount) {
+        gainExp(Math.max(0, amount));
+        saveRequested = true;
+    }
+
     /** Lấy và xóa các sự kiện phát sinh từ lần gọi trước. */
     public List<OverworldEvent> drainEvents() {
         List<OverworldEvent> copy = List.copyOf(events);

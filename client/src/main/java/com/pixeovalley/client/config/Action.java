@@ -20,6 +20,8 @@ public enum Action {
     POTION("Uống bình máu", Input.Keys.Q),
     FORGE("Mở lò rèn", Input.Keys.C),
     MAP("Bản đồ", Input.Keys.TAB),
+    /** Mở ô chat; khi đang chat, phím này chỉ gõ chữ T. */
+    CHAT("Mở chat", Input.Keys.T),
     CONFIRM("Xác nhận", Input.Keys.ENTER);
 
     private final String label;
