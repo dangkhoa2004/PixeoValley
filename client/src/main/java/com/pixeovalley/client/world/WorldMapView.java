@@ -42,6 +42,11 @@ public final class WorldMapView implements Disposable {
      * TMX trực tiếp để sắc nét, khi đó số tile hiện trên màn hình đã ít.
      */
     private static final float OVERVIEW_MAX_PPU = 0.3f;
+    /**
+     * Tile 16 px bản đồ được vẽ đúng số pixel màn hình khi tỉ lệ là bội số của 1/16. Lượng tử hóa về bội số này để
+     * không có khe hở giữa các tile (đường kẻ) và tâm camera snap được vào lưới pixel (hết giật khi kéo).
+     */
+    private static final float PPU_STEP = 1f / 16f;
     /** Mức zoom: 1 là vừa khít và tràn viền, tối đa phóng to 8 lần; mở ra ở mức đủ gần để thấy tên NPC. */
     private static final float MIN_ZOOM = 1f;
     private static final float MAX_ZOOM = 8f;
@@ -148,8 +153,10 @@ public final class WorldMapView implements Disposable {
         float screenH = Gdx.graphics.getHeight();
         ScreenUtils.clear(0.02f, 0.02f, 0.03f, 1f);
         float ppu = pixelsPerUnit(screenW, screenH);
+        float vx = viewX(ppu);
+        float vy = viewY(ppu);
         camera.setToOrtho(false, screenW / ppu, screenH / ppu);
-        camera.position.set(cx, cy, 0);
+        camera.position.set(vx, vy, 0);
         camera.update();
         if (ppu < OVERVIEW_MAX_PPU) {
             ensureOverview();
@@ -162,8 +169,8 @@ public final class WorldMapView implements Disposable {
             mapRenderer.render();
         }
 
-        float dotX = screenW / 2 + (heroX - cx) * ppu;
-        float dotY = screenH / 2 + (heroY - cy) * ppu;
+        float dotX = screenW / 2 + (heroX - vx) * ppu;
+        float dotY = screenH / 2 + (heroY - vy) * ppu;
         Gdx.gl.glEnable(GL20.GL_BLEND);
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         shapes.setProjectionMatrix(hud.combined);
@@ -176,7 +183,7 @@ public final class WorldMapView implements Disposable {
 
         batch.setProjectionMatrix(hud.combined);
         batch.begin();
-        drawNpcs(screenW, screenH, ppu);
+        drawNpcs(screenW, screenH, ppu, vx, vy);
         font.setColor(Color.GOLD);
         font.draw(batch, "BẢN ĐỒ THẾ GIỚI  ·  " + location
                         + "  ·  Kéo chuột để di chuyển  ·  Cuộn để zoom  ·  Bấm icon NPC để xem  ·  ESC đóng",
@@ -216,9 +223,29 @@ public final class WorldMapView implements Disposable {
         cy = visH >= mapHeight ? mapHeight / 2 : clamp(cy, visH / 2, mapHeight - visH / 2);
     }
 
-    /** Số pixel màn hình cho mỗi pixel bản đồ ở mức zoom hiện tại; mức 1 vừa khít màn hình, tràn viền. */
+    /**
+     * Số pixel màn hình cho mỗi pixel bản đồ ở mức zoom hiện tại; mức 1 vừa khít màn hình, tràn viền. Khi vẽ trực tiếp
+     * TMX thì làm tròn về bội số của {@link #PPU_STEP}.
+     */
     private float pixelsPerUnit(float screenW, float screenH) {
-        return Math.max(screenW / mapWidth, screenH / mapHeight) * zoom;
+        return quantizePpu(Math.max(screenW / mapWidth, screenH / mapHeight) * zoom);
+    }
+
+    /** Làm tròn tỉ lệ thô về bội số của {@link #PPU_STEP} nếu đủ lớn để vẽ TMX trực tiếp; nhỏ hơn thì giữ nguyên. */
+    static float quantizePpu(float raw) {
+        if (raw < OVERVIEW_MAX_PPU) {
+            return raw;
+        }
+        return Math.max(1, Math.round(raw / PPU_STEP)) * PPU_STEP;
+    }
+
+    /** Tâm camera dùng để vẽ: trong chế độ TMX trực tiếp thì snap vào lưới pixel màn hình, chống giật khi kéo. */
+    private float viewX(float ppu) {
+        return ppu < OVERVIEW_MAX_PPU ? cx : Math.round(cx * ppu) / ppu;
+    }
+
+    private float viewY(float ppu) {
+        return ppu < OVERVIEW_MAX_PPU ? cy : Math.round(cy * ppu) / ppu;
     }
 
     /**
@@ -249,9 +276,9 @@ public final class WorldMapView implements Disposable {
     }
 
     /** Icon đầu (nửa trên sprite) và tên NPC; chân icon đặt đúng vị trí NPC. Batch đã begin. */
-    private void drawNpcs(float screenW, float screenH, float ppu) {
+    private void drawNpcs(float screenW, float screenH, float ppu, float vx, float vy) {
         for (NpcDef n : npcs) {
-            float[] s = screenPos(n.x(), n.y(), screenW, screenH, ppu);
+            float[] s = screenPos(n.x(), n.y(), screenW, screenH, ppu, vx, vy);
             if (s[0] < -60 || s[0] > screenW + 60 || s[1] < -60 || s[1] > screenH + 60) {
                 continue;
             }
@@ -276,16 +303,18 @@ public final class WorldMapView implements Disposable {
     }
 
     /** Vị trí màn hình của một điểm trong thế giới. */
-    private float[] screenPos(float wx, float wy, float screenW, float screenH, float ppu) {
-        return new float[] {screenW / 2 + (wx - cx) * ppu, screenH / 2 + (wy - cy) * ppu};
+    private float[] screenPos(float wx, float wy, float screenW, float screenH, float ppu, float vx, float vy) {
+        return new float[] {screenW / 2 + (wx - vx) * ppu, screenH / 2 + (wy - vy) * ppu};
     }
 
     /** NPC có icon nằm dưới con trỏ, hoặc null. */
     private NpcDef npcAt(float mx, float my, float screenW, float screenH) {
         float ppu = pixelsPerUnit(screenW, screenH);
+        float vx = viewX(ppu);
+        float vy = viewY(ppu);
         for (NpcDef n : npcs) {
             float headH = headHeight(head(n));
-            float[] s = screenPos(n.x(), n.y(), screenW, screenH, ppu);
+            float[] s = screenPos(n.x(), n.y(), screenW, screenH, ppu, vx, vy);
             if (mx >= s[0] - NPC_HEAD_W / 2 && mx <= s[0] + NPC_HEAD_W / 2 && my >= s[1] && my <= s[1] + headH) {
                 return n;
             }
