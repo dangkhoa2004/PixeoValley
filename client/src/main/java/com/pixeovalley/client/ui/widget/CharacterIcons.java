@@ -18,10 +18,10 @@ public final class CharacterIcons {
         String dir = "ui/icons/";
         // Thứ tự khớp với CharacterPanel.Tab: Kỹ năng (lửa), Tiềm năng (ngọc), Cấp bậc (vương miện), Nghề nghiệp (đe).
         tabs = new PixelIcon[] {
-                new PixelIcon(assets.pixelImage(dir + "tab_flame.png")),
-                new PixelIcon(assets.pixelImage(dir + "tab_gem.png")),
-                new PixelIcon(assets.pixelImage(dir + "tab_crown.png")),
-                new PixelIcon(assets.pixelImage(dir + "tab_anvil.png"))};
+                new PixelIcon(assets.pixelImage("ui/tab_flame.png")),
+                new PixelIcon(assets.pixelImage("ui/tab_gem.png")),
+                new PixelIcon(assets.pixelImage("ui/tab_crown.png")),
+                new PixelIcon(assets.pixelImage("ui/tab_anvil.png"))};
         // Bóng nghề theo thứ tự Thợ Rèn, Giả Kim Thuật, Thợ Săn, Khai Khoáng (xem CharacterPanel.CLASSES).
         silhouettes = new PixelIcon[] {
                 new PixelIcon(assets.pixelImage(dir + "silhouette_smith.png")),

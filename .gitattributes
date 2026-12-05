@@ -1,2 +1,6 @@
 # Normalize EOL for all files that Git considers text files.
 * text=auto eol=lf
+
+# File Aseprite gốc (nguồn sprite và giao diện) lưu qua Git LFS để repo nhẹ; cần cài Git LFS trước khi clone.
+*.ase filter=lfs diff=lfs merge=lfs -text
+*.aseprite filter=lfs diff=lfs merge=lfs -text
