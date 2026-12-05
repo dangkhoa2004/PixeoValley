@@ -4,7 +4,6 @@ import com.pixeovalley.core.sim.EquipSlot;
 import com.pixeovalley.core.sim.ItemDef;
 import com.pixeovalley.core.sim.ItemInstance;
 import com.pixeovalley.core.sim.Rarity;
-import com.pixeovalley.core.sim.SimEvent;
 import com.pixeovalley.core.sim.Stat;
 import java.util.List;
 import java.util.Map;

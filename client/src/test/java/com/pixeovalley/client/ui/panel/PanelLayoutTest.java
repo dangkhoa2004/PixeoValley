@@ -109,7 +109,6 @@ class PanelLayoutTest {
         items.add(BagPanel.portraitRect(p));
         items.add(BagPanel.equipRect(p));
         items.add(BagPanel.discardRect(p));
-        items.add(BagPanel.closeRect(p));
         for (int r = 0; r < 2; r++) {
             for (int c = 0; c < 4; c++) {
                 items.add(BagPanel.cellRect(p, r, c));

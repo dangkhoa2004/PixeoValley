@@ -7,19 +7,21 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Logic thuần của Túi đồ: lọc theo tab, di chuyển con trỏ trong lưới và cuộn theo hàng. Không phụ thuộc libGDX,
- * nên kiểm thử được bằng JUnit. Lưới hiển thị {@link #COLS} x {@link #ROWS} ô; {@link #CAPACITY} là sức chứa danh
- * hiển thị trên đầu bảng, lấy từ {@code Vault.BAG_CAPACITY} (đồ rơi khi túi đầy được bán ngay).
+ * Logic thuần của Túi đồ: lọc theo 4 tab (Tất cả, Trang bị, Tiêu hao, Nguyên liệu), di chuyển con trỏ
+ * trong lưới 5 x 4 (20 ô/trang, khớp sức chứa mặc định) và cuộn theo hàng.
  */
 public final class BagView {
 
-    public static final int COLS = 4;
-    public static final int ROWS = 5;
+    public static final int COLS = 5;
+    public static final int ROWS = 4;
     public static final int CAPACITY = com.pixeovalley.core.sim.Vault.BAG_CAPACITY;
 
     /** Tab lọc danh mục, theo thứ tự hiển thị. */
     public enum Tab {
-        ALL("Tất cả"), EQUIP("Trang bị"), CONSUMABLE("Tiêu hao");
+        ALL("Tất cả"),
+        EQUIP("Trang bị"),
+        CONSUMABLE("Tiêu hao"),
+        MATERIAL("Nguyên liệu");
 
         public final String label;
 
@@ -31,12 +33,11 @@ public final class BagView {
     private BagView() {
     }
 
-    /**
-     * Chỉ số trong túi (không phải vị trí hiển thị) của các món thuộc {@code tab}, giữ nguyên thứ tự túi.
-     * Món không tìm thấy định nghĩa được coi là trang bị, vì chỉ vật phẩm tiêu hao mới có {@code isConsumable()}.
-     */
     public static List<Integer> visibleIndices(List<OwnedItem> bag, Map<String, ItemDef> defs, Tab tab) {
         List<Integer> out = new ArrayList<>();
+        if (tab == Tab.MATERIAL) {
+            return out;
+        }
         for (int i = 0; i < bag.size(); i++) {
             ItemDef def = defs.get(bag.get(i).itemId());
             boolean consumable = def != null && def.isConsumable();
@@ -44,6 +45,7 @@ public final class BagView {
                 case ALL -> true;
                 case EQUIP -> !consumable;
                 case CONSUMABLE -> consumable;
+                case MATERIAL -> false;
             };
             if (keep) {
                 out.add(i);
@@ -52,10 +54,6 @@ public final class BagView {
         return out;
     }
 
-    /**
-     * Con trỏ sau khi di chuyển {@code dx} cột và {@code dy} hàng, kẹp trong [0, count - 1]. Khi không có món nào thì
-     * trả về 0.
-     */
     public static int move(int selected, int dx, int dy, int count) {
         if (count <= 0) {
             return 0;
@@ -64,7 +62,6 @@ public final class BagView {
         return Math.max(0, Math.min(count - 1, next));
     }
 
-    /** Hàng đầu tiên đang hiển thị sao cho con trỏ luôn nằm trong cửa sổ {@link #ROWS} hàng. */
     public static int scrollFor(int selected, int scrollRow, int count) {
         int totalRows = rowsFor(count);
         int maxScroll = Math.max(0, totalRows - ROWS);
@@ -78,13 +75,11 @@ public final class BagView {
         return Math.max(0, Math.min(scroll, maxScroll));
     }
 
-    /** Kẹp hàng đầu đang hiển thị trong [0, số hàng - ROWS]; dùng cho bánh xe chuột, không kéo con trỏ theo. */
     public static int clampScroll(int scrollRow, int count) {
         int maxScroll = Math.max(0, rowsFor(count) - ROWS);
         return Math.max(0, Math.min(scrollRow, maxScroll));
     }
 
-    /** Số hàng cần để chứa {@code count} món. */
     public static int rowsFor(int count) {
         return (Math.max(0, count) + COLS - 1) / COLS;
     }

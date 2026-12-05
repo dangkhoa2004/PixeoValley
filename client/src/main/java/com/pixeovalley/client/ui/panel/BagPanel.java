@@ -1,15 +1,19 @@
 package com.pixeovalley.client.ui.panel;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Pixmap;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
+import com.pixeovalley.client.asset.AnimatedSprite;
+import com.pixeovalley.client.asset.GameAssets;
+import com.pixeovalley.client.input.Controls;
+import com.pixeovalley.client.ui.Painter;
+import com.pixeovalley.client.ui.model.BagView;
+import com.pixeovalley.client.ui.model.ItemCompare;
 import com.pixeovalley.core.data.GameData;
 import com.pixeovalley.core.sim.EquipSlot;
 import com.pixeovalley.core.sim.ItemDef;
@@ -24,222 +28,112 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import com.pixeovalley.client.asset.AnimatedSprite;
-import com.pixeovalley.client.asset.GameAssets;
-import com.pixeovalley.client.input.Controls;
-import com.pixeovalley.client.ui.Painter;
-import com.pixeovalley.client.ui.model.BagView;
-import com.pixeovalley.client.ui.model.ItemCompare;
 
 /**
- * Túi đồ theo bố cục 3 cột: trái là 6 ô trang bị đang mặc quanh chân dung nhân vật, giữa là kho vật phẩm (tab lọc,
- * lưới 4 x 5, cuộn theo hàng), phải là chi tiết và so sánh chỉ số. Dưới cùng là dải nguyên liệu.
- *
- * <p>Giao diện vẽ bằng mỗi ảnh một khung (không cắt frame). Trạng thái (đang chọn, vô hiệu, di chuột) đổi bằng
- * màu nhân lên ảnh; viền độ hiếm vẽ bằng nét màu đặc quanh ô.
+ * Túi đồ 3 cột cân đối khớp với bag_panel_bg2.png:
+ * - Trái: 6 ô trang bị quanh chân dung nhân vật + bảng tổng chỉ số đang mặc.
+ * - Giữa: 4 tab lọc (Tất cả, Trang bị, Tiêu hao, Nguyên liệu) + lưới 5 x 4 (20 ô).
+ * - Phải: Chi tiết vật phẩm / nguyên liệu (NinePatch chống kéo giãn), so sánh chỉ số và nút thao tác.
  */
 public final class BagPanel implements Disposable {
 
+    private sealed interface GridEntry permits BagItemEntry, MaterialEntry {
+    }
+
+    private record BagItemEntry(int bagIndex, OwnedItem item) implements GridEntry {
+    }
+
+    private record MaterialEntry(String id, int count) implements GridEntry {
+    }
+
     private static final String LOG_TAG = "BagPanel";
-    /** Thư mục ảnh giao diện, tính từ gốc dự án như mọi ảnh khác trong game. */
     private static final String SKIN_DIR = "assets/ui";
 
-    /** Khoảng cách từ mép màn hình tới khung túi đồ khi mở toàn màn hình. */
-    private static final float SCREEN_MARGIN = 16;
-    /**
-     * Toàn bộ túi đồ được bố trí trong hệ tọa độ chuẩn DESIGN_W x DESIGN_H (cùng tỉ lệ với bag_panel_bg.png
-     * 1448 x 1086), rồi phóng đều lên màn hình. Nhờ vậy ô, chữ và nút to lên cùng khung, không bị lệch ngăn.
-     */
-    static final float DESIGN_W = 1100;
-    static final float DESIGN_H = 825;
+    private static final float SCREEN_MARGIN = 10;
+    private static final float PANEL_SCALE_MULTIPLIER = 1.5f;
+    static final float DESIGN_W = 1160;
+    static final float DESIGN_H = 870;
     private static final float[] DESIGN_RECT = {0, 0, DESIGN_W, DESIGN_H};
-    /** Cỡ chữ gốc (theo hệ tọa độ chuẩn) của các font trong túi đồ. */
-    private static final int SMALL_PX = 14;
-    private static final int NORMAL_PX = 18;
-    private static final int BIG_PX = 40;
 
-    /**
-     * Vị trí các ngăn trong bag_panel_bg.png, theo tỉ lệ so với khung (x từ trái, y từ đỉnh/đáy). Đo trên ảnh gốc
-     * để nội dung nằm trong đúng ngăn, không đè lên viền.
-     */
-    // Đo trên ảnh gốc 1448 x 1086: trái x 118-340, giữa x 405-985, phải x 1047-1330, ba cột y 240-785
-    // (từ đỉnh); dải tiêu đề x 100-1345, y 90-195; ngăn nguyên liệu x 103-1345, y 828-962.
-    private static final float LEFT_X = 118f / 1448;
-    private static final float LEFT_FRAC_W = 222f / 1448;
-    private static final float MID_X = 405f / 1448;
-    private static final float MID_FRAC_W = 580f / 1448;
-    private static final float RIGHT_X = 1047f / 1448;
-    private static final float RIGHT_FRAC_W = 283f / 1448;
-    private static final float CONTENT_X = 103f / 1448;
-    private static final float CONTENT_FRAC_W = 1242f / 1448;
-    /** Đỉnh và đáy của ba ngăn cột: đỉnh tính từ đỉnh khung xuống, đáy tính từ đáy khung lên. */
-    private static final float COLUMN_TOP_FRAC = 240f / 1086;
-    private static final float COLUMN_BOTTOM_FRAC = (1086f - 785) / 1086;
-    /** Ngăn vật liệu ở đáy khung, tính từ đáy lên. */
-    private static final float MATS_BOTTOM_FRAC = (1086f - 962) / 1086;
-    private static final float MATS_H_FRAC = (962f - 828) / 1086;
-    /** Tâm dải tiêu đề, tính từ đáy lên. */
-    private static final float HEADER_FRAC = 1 - 142.5f / 1086;
-    /** Khoảng đệm bên trong mỗi ngăn, để chữ không chạm viền vàng. */
+    private static final int SMALL_PX = 13;
+    private static final int NORMAL_PX = 16;
+    private static final int BIG_PX = 32;
+
+    /** Tọa độ lòng đen bên trong viền vàng của bag_panel_bg2.png (tính theo tỉ lệ). */
+    private static final float LEFT_X = 0.044f;
+    private static final float LEFT_FRAC_W = 0.222f;
+
+    private static final float MID_X = 0.294f;
+    private static final float MID_FRAC_W = 0.412f;
+
+    private static final float RIGHT_X = 0.734f;
+    private static final float RIGHT_FRAC_W = 0.222f;
+
+    private static final float HEADER_X = 0.072f;
+    private static final float HEADER_FRAC_W = 0.856f;
+    private static final float HEADER_FRAC = 1f - 0.118f;
+
+    private static final float COLUMN_TOP_FRAC = 0.204f;
+    private static final float COLUMN_BOTTOM_FRAC = 0.095f;
     private static final float INNER_PAD = 12;
 
-    private static final float TAB_H = 36;
-    private static final float TAB_GAP = 4;
-    private static final float GRID_TOP_GAP = 10;
-    private static final float CELL = 60;
-    private static final float CELL_GAP = 8;
-    private static final float ICON_CELL = 44;
+    // Ngăn giữa: 4 Tab + Lưới 5x4 (20 ô)
+    private static final float TAB_H = 42;
+    private static final float TAB_GAP = 6;
+    private static final float GRID_TOP_GAP = 14;
+    private static final float CELL = 82;
+    private static final float CELL_GAP = 10;
+    private static final float ICON_CELL = 52;
     private static final float EDGE = 2;
     private static final float DOUBLE_CLICK_NANOS = 400_000_000f;
 
-    private static final float SLOT = 44;
-    private static final float SLOT_PITCH = 66;
-    private static final float SLOT_INSET = 8;
-    private static final float SLOT_FIRST_ROW = 36;
-    private static final float SLOT_ICON = 34;
-    private static final float PORTRAIT = 56;
-    private static final float CLOSE_SIZE = 32;
+    // Ngăn trái: 6 ô trang bị + Chân dung 96x96
+    private static final float SLOT = 56;
+    private static final float SLOT_PITCH = 80;
+    private static final float SLOT_INSET = 10;
+    private static final float SLOT_FIRST_ROW = 38;
+    private static final float SLOT_ICON = 40;
+    private static final float PORTRAIT = 96;
 
-    private static final float ICON_LARGE = 64;
-    private static final float GLOW_SIZE = 88;
-    private static final float DIVIDER_H = 20;
-    private static final float ACTION_H = 30;
-    private static final float ACTION_GAP = 6;
-    private static final float ICON_MATERIAL = 28;
-    private static final int MAT_COLS = 6;
+    // Ngăn phải: Chi tiết & nút hành động
+    private static final float ICON_LARGE = 68;
+    private static final float GLOW_SIZE = 98;
+    private static final float DIVIDER_H = 18;
+    private static final float ACTION_H = 38;
+    private static final float ACTION_GAP = 8;
+
+    /** Viền 9-slice của detail.png (pixel cố định ở 4 góc/cạnh, chỉ giãn phần lòng giữa). */
+    private static final float DETAIL_PAD_X = 20;
+    private static final float DETAIL_PAD_Y = 38;
 
     private static final String NOTICE_DISCARD = "Chưa hỗ trợ vứt bỏ vật phẩm trong túi đồ.";
     private static final String FOOTER_HINT =
-            "WASD hoặc mũi tên di chuyển · Tab đổi tab · Enter hoặc E mặc · Backspace tháo · Esc đóng";
+            "WASD / Mũi tên: Chọn · Tab: Đổi mục · Enter: Mặc · Esc: Đóng";
 
+    private static final Color BACKDROP_DIM = new Color(0f, 0f, 0f, 0.65f);
+    private static final Color BADGE_BG = new Color(0.05f, 0.05f, 0.08f, 0.90f);
+    private static final Color BADGE_BORDER = new Color(0.45f, 0.35f, 0.16f, 0.95f);
     private static final Color GOLD_ACTIVE = Color.valueOf("EAB308");
-    private static final Color MUTED = new Color(0.7f, 0.7f, 0.75f, 1f);
-    private static final Color DIM = new Color(0.45f, 0.45f, 0.5f, 1f);
-    private static final Color GOOD = new Color(0.6f, 1f, 0.65f, 1f);
+    private static final Color GOLD_BRIGHT = Color.valueOf("FACC15");
+    private static final Color MUTED = new Color(0.78f, 0.80f, 0.84f, 1f);
+    private static final Color SUBTLE_TEXT = new Color(0.74f, 0.78f, 0.81f, 1f);
+    private static final Color DIM = new Color(0.55f, 0.58f, 0.62f, 1f);
+    private static final Color GOOD = new Color(0.55f, 1f, 0.62f, 1f);
     private static final Color BAD = new Color(1f, 0.45f, 0.4f, 1f);
-    private static final Color CYAN = new Color(0.7f, 0.9f, 1f, 1f);
+    private static final Color CYAN = new Color(0.65f, 0.92f, 1f, 1f);
     private static final Color NOTICE = new Color(1f, 0.85f, 0.4f, 1f);
-    private static final Color WHITE_TEXT = new Color(0.92f, 0.92f, 0.95f, 1f);
-    private static final Color UNSELECTED_TAB = new Color(0.72f, 0.72f, 0.75f, 1f);
-    private static final Color HOVER_TINT = new Color(1f, 0.92f, 0.6f, 1f);
-    private static final Color DISABLED_TINT = new Color(0.5f, 0.5f, 0.55f, 1f);
-    private static final Color EMPTY_CELL_TINT = new Color(1f, 1f, 1f, 0.6f);
-
-    /** Ảnh giao diện, mỗi ảnh một khung. Thiếu file thì dùng khung tạm cùng kích thước. */
-    static final class UiSkin implements Disposable {
-        final TextureRegion panelBg;
-        final TextureRegion portraitFrame;
-        final TextureRegion slotEquip;
-        final TextureRegion slotBag;
-        final TextureRegion tabFilter;
-        final TextureRegion rarityGlow;
-        final TextureRegion detailDivider;
-        final TextureRegion btnAction;
-        /** Ô 1x1 trắng, dùng để vẽ nét viền màu. */
-        final TextureRegion pixel;
-        private final List<Texture> ownedTextures;
-
-        private UiSkin(TextureRegion panelBg, TextureRegion portraitFrame, TextureRegion slotEquip,
-                       TextureRegion slotBag, TextureRegion tabFilter, TextureRegion rarityGlow,
-                       TextureRegion detailDivider, TextureRegion btnAction, TextureRegion pixel,
-                       List<Texture> ownedTextures) {
-            this.panelBg = panelBg;
-            this.portraitFrame = portraitFrame;
-            this.slotEquip = slotEquip;
-            this.slotBag = slotBag;
-            this.tabFilter = tabFilter;
-            this.rarityGlow = rarityGlow;
-            this.detailDivider = detailDivider;
-            this.btnAction = btnAction;
-            this.pixel = pixel;
-            this.ownedTextures = ownedTextures;
-        }
-
-        static UiSkin loadFromFolder(String dir) {
-            String base = dir.endsWith("/") ? dir : dir + "/";
-            List<Texture> textures = new ArrayList<>();
-            Texture empty = transparentTexture(textures);
-
-            TextureRegion bg = new TextureRegion(loadOrEmpty(base + "bag_panel_bg.png", textures, empty));
-            TextureRegion portrait = new TextureRegion(loadOrEmpty(base + "portrait_frame.png", textures, empty));
-            TextureRegion equip = new TextureRegion(loadOrEmpty(base + "slot_equip.png", textures, empty));
-            TextureRegion bag = new TextureRegion(loadOrEmpty(base + "slot_bag.png", textures, empty));
-            TextureRegion tab = new TextureRegion(loadOrEmpty(base + "tab_filter.png", textures, empty));
-            TextureRegion glow = new TextureRegion(loadOrEmpty(base + "rarity_glow.png", textures, empty));
-            TextureRegion divider = dividerOrdinament(loadOrEmpty(base + "detail_divider.png", textures, empty));
-            TextureRegion action = new TextureRegion(loadOrEmpty(base + "btn_action.png", textures, empty));
-            TextureRegion pixel = new TextureRegion(solidTexture(Color.WHITE, textures));
-
-            return new UiSkin(bg, portrait, equip, bag, tab, glow, divider, action, pixel, textures);
-        }
-
-        /**
-         * detail_divider.png là một hoa văn ngang cao 724 px; chỉ lấy dải giữa chứa hoa văn để khi thu về
-         * chiều cao 20 px không bị méo thành vệt.
-         */
-        private static TextureRegion dividerOrdinament(Texture tex) {
-            int h = tex.getHeight();
-            int band = Math.max(1, Math.min(h, h * 33 / 100));
-            int y = Math.max(0, (h - band) / 2);
-            return new TextureRegion(tex, 0, y, tex.getWidth(), band);
-        }
-
-        /**
-         * Nạp PNG từ assets/ui. Thiếu file hoặc lỗi đọc thì ghi log và trả về ô trong suốt {@code empty}:
-         * ô đó không hiện gì, phần còn lại của túi đồ vẫn chạy.
-         */
-        private static Texture loadOrEmpty(String path, List<Texture> collector, Texture empty) {
-            FileHandle file = Gdx.files.internal(path);
-            if (!file.exists()) {
-                Gdx.app.error(LOG_TAG, "Thiếu ảnh '" + path + "' -> không vẽ ô này.");
-                return empty;
-            }
-            try {
-                Texture tex = new Texture(file, true);
-                // Ảnh gốc lớn được thu nhỏ nhiều: dùng mipmap để không bị nhiễu, không dùng Nearest.
-                tex.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
-                collector.add(tex);
-                return tex;
-            } catch (RuntimeException e) {
-                Gdx.app.error(LOG_TAG, "Lỗi đọc ảnh '" + path + "': " + e.getMessage() + " -> không vẽ ô này.");
-                return empty;
-            }
-        }
-
-        /** Vùng 1x1 trong suốt, dùng cho ảnh thiếu. */
-        private static Texture transparentTexture(List<Texture> collector) {
-            Pixmap pm = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-            Texture tex = new Texture(pm);
-            pm.dispose();
-            collector.add(tex);
-            return tex;
-        }
-
-        private static Texture solidTexture(Color color, List<Texture> collector) {
-            Pixmap pm = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-            pm.setColor(color);
-            pm.fill();
-            Texture tex = new Texture(pm);
-            pm.dispose();
-            collector.add(tex);
-            return tex;
-        }
-
-        @Override
-        public void dispose() {
-            for (Texture tex : ownedTextures) {
-                tex.dispose();
-            }
-            ownedTextures.clear();
-        }
-    }
+    private static final Color WHITE_TEXT = new Color(0.95f, 0.96f, 0.98f, 1f);
+    private static final Color UNSELECTED_TAB = new Color(0.76f, 0.76f, 0.8f, 1f);
+    private static final Color HOVER_TINT = new Color(1f, 0.94f, 0.68f, 1f);
+    private static final Color DISABLED_TINT = new Color(0.52f, 0.52f, 0.56f, 1f);
+    private static final Color EMPTY_CELL_TINT = new Color(1f, 1f, 1f, 0.78f);
 
     private final GameAssets assets;
-    private final TextureRegion closeIcon;
-    private final UiSkin skin;
+    private final BagUiSkin skin;
     private final boolean ownsSkin;
     private final int maxSockets;
     private final int capacity = BagView.CAPACITY;
+    private final GlyphLayout glyphLayout = new GlyphLayout();
     private int useRequest = -1;
     private final Map<String, ItemDef> defs = new HashMap<>();
     private final long startNanos = System.nanoTime();
@@ -250,21 +144,17 @@ public final class BagPanel implements Disposable {
     private String notice = "";
     private int lastClickPos = -1;
     private long lastClickNanos;
-    /** Font của túi đồ, sinh đúng cỡ điểm ảnh trên màn hình rồi thu về hệ tọa độ chuẩn để chữ luôn nét. */
     private BitmapFont small;
     private BitmapFont normal;
     private BitmapFont big;
-    /** Cỡ giao diện người chơi chọn (0..1), so với cỡ lớn nhất vừa màn hình. */
     private float sizeFactor = 1f;
 
-    /** Dùng cho màn hình thế giới: tự nạp ảnh giao diện và giải phóng khi {@link #dispose()}. */
     public BagPanel(GameAssets assets, GameData data, TextureRegion closeIcon) {
-        this(assets, data, closeIcon, UiSkin.loadFromFolder(SKIN_DIR), true);
+        this(assets, data, closeIcon, BagUiSkin.loadFromFolder(SKIN_DIR), true);
     }
 
-    public BagPanel(GameAssets assets, GameData data, TextureRegion closeIcon, UiSkin skin, boolean ownsSkin) {
+    public BagPanel(GameAssets assets, GameData data, TextureRegion closeIcon, BagUiSkin skin, boolean ownsSkin) {
         this.assets = assets;
-        this.closeIcon = closeIcon;
         this.skin = skin;
         this.ownsSkin = ownsSkin;
         this.maxSockets = data.forge().maxSockets();
@@ -273,9 +163,8 @@ public final class BagPanel implements Disposable {
         }
     }
 
-    /** Đặt cỡ giao diện (tỉ lệ so với cỡ lớn nhất vừa màn hình); giá trị ngoài 0.3..1 bị kẹp lại. */
     public void setSizeFactor(float factor) {
-        sizeFactor = Math.max(0.3f, Math.min(1f, factor));
+        sizeFactor = Math.max(0.3f, Math.min(1f, factor * PANEL_SCALE_MULTIPLIER));
     }
 
     public boolean isOpen() {
@@ -302,7 +191,6 @@ public final class BagPanel implements Disposable {
         }
     }
 
-    /** Xử lý input. Trả về true nếu kho đã thay đổi (mặc hoặc tháo), để người gọi lưu. */
     public boolean update(Controls c, float w, float h, Vault vault) {
         if (!open) {
             return false;
@@ -315,8 +203,8 @@ public final class BagPanel implements Disposable {
             BagView.Tab[] all = BagView.Tab.values();
             setTab(all[(tab.ordinal() + 1) % all.length]);
         }
-        List<Integer> visible = BagView.visibleIndices(vault.bag(), defs, tab);
-        int count = visible.size();
+        List<GridEntry> entries = buildEntries(vault);
+        int count = entries.size();
         selected = clampSelection(selected, count);
         int dx = (c.right ? 1 : 0) - (c.left ? 1 : 0);
         int dy = (c.down ? 1 : 0) - (c.up ? 1 : 0);
@@ -330,43 +218,58 @@ public final class BagPanel implements Disposable {
         }
         boolean changed = false;
         if (c.confirm || c.equip) {
-            changed |= equipSelected(vault, visible);
+            changed |= equipSelected(vault, entries);
         }
         if (c.unequip) {
-            changed |= unequipSelectedSlot(vault, visible);
+            changed |= unequipSelectedSlot(vault, entries);
         }
         if (c.click) {
-            changed |= handleClick(w, h, vault, visible);
+            changed |= handleClick(w, h, vault, entries);
         }
         return changed;
     }
 
-    /**
-     * Vị trí trong túi của vật phẩm tiêu hao người chơi vừa bấm Sử dụng, hoặc -1. Đọc một lần rồi xóa; màn hình
-     * thế giới gọi sau mỗi lần update và báo kết quả qua {@link #showNotice(String)}.
-     */
     public int takeUseRequest() {
         int request = useRequest;
         useRequest = -1;
         return request;
     }
 
-    /** Hiện thông báo ngắn trong bảng (ví dụ kết quả uống bình máu). */
     public void showNotice(String text) {
         notice = text;
     }
 
-    private boolean equipSelected(Vault vault, List<Integer> visible) {
-        if (visible.isEmpty()) {
+    private List<GridEntry> buildEntries(Vault vault) {
+        List<GridEntry> entries = new ArrayList<>();
+        if (tab != BagView.Tab.MATERIAL) {
+            List<OwnedItem> bag = vault.bag();
+            for (int idx : BagView.visibleIndices(bag, defs, tab)) {
+                entries.add(new BagItemEntry(idx, bag.get(idx)));
+            }
+        }
+        if (tab == BagView.Tab.ALL || tab == BagView.Tab.MATERIAL) {
+            Map<String, Integer> sorted = new TreeMap<>(vault.materials());
+            for (Map.Entry<String, Integer> e : sorted.entrySet()) {
+                entries.add(new MaterialEntry(e.getKey(), e.getValue()));
+            }
+        }
+        return entries;
+    }
+
+    private boolean equipSelected(Vault vault, List<GridEntry> entries) {
+        if (entries.isEmpty()) {
             return false;
         }
-        int bagIndex = visible.get(selected);
-        ItemDef def = defs.get(vault.bag().get(bagIndex).itemId());
+        GridEntry entry = entries.get(selected);
+        if (!(entry instanceof BagItemEntry bagEntry)) {
+            return false;
+        }
+        int bagIndex = bagEntry.bagIndex();
+        ItemDef def = defs.get(bagEntry.item().itemId());
         if (def == null) {
             return false;
         }
         if (def.isConsumable()) {
-            // Màn hình thế giới xử lý việc uống (cần máu của hero), xem takeUseRequest().
             useRequest = bagIndex;
             return false;
         }
@@ -375,11 +278,15 @@ public final class BagPanel implements Disposable {
         return true;
     }
 
-    private boolean unequipSelectedSlot(Vault vault, List<Integer> visible) {
-        if (visible.isEmpty()) {
+    private boolean unequipSelectedSlot(Vault vault, List<GridEntry> entries) {
+        if (entries.isEmpty()) {
             return false;
         }
-        ItemDef def = defs.get(vault.bag().get(visible.get(selected)).itemId());
+        GridEntry entry = entries.get(selected);
+        if (!(entry instanceof BagItemEntry bagEntry)) {
+            return false;
+        }
+        ItemDef def = defs.get(bagEntry.item().itemId());
         if (def == null || def.isConsumable()) {
             return false;
         }
@@ -396,15 +303,12 @@ public final class BagPanel implements Disposable {
         return true;
     }
 
-    private boolean handleClick(float w, float h, Vault vault, List<Integer> visible) {
+    private boolean handleClick(float w, float h, Vault vault, List<GridEntry> entries) {
+        int count = entries.size();
         float[] screen = screenRect(w, h, sizeFactor);
         float mx = toDesignX(screen, Controls.mouseX());
         float my = toDesignY(screen, Controls.mouseY(h));
         float[] p = DESIGN_RECT;
-        if (inside(closeRect(p), mx, my)) {
-            close();
-            return false;
-        }
         for (int i = 0; i < BagView.Tab.values().length; i++) {
             if (inside(tabRect(p, i), mx, my)) {
                 setTab(BagView.Tab.values()[i]);
@@ -416,7 +320,6 @@ public final class BagPanel implements Disposable {
                 return unequip(vault, slot);
             }
         }
-        int count = visible.size();
         for (int r = 0; r < BagView.ROWS; r++) {
             for (int col = 0; col < BagView.COLS; col++) {
                 int pos = (scrollRow + r) * BagView.COLS + col;
@@ -427,16 +330,19 @@ public final class BagPanel implements Disposable {
                     notice = "";
                     lastClickPos = twice ? -1 : pos;
                     lastClickNanos = now;
-                    return twice && equipSelected(vault, visible);
+                    return twice && equipSelected(vault, entries);
                 }
             }
         }
-        if (inside(equipRect(p), mx, my)) {
-            return equipSelected(vault, visible);
-        }
-        if (inside(discardRect(p), mx, my)) {
-            notice = NOTICE_DISCARD;
-            return false;
+        GridEntry chosen = count > 0 ? entries.get(selected) : null;
+        if (chosen instanceof BagItemEntry) {
+            if (inside(equipRect(p), mx, my)) {
+                return equipSelected(vault, entries);
+            }
+            if (inside(discardRect(p), mx, my)) {
+                notice = NOTICE_DISCARD;
+                return false;
+            }
         }
         if (!inside(p, mx, my)) {
             close();
@@ -459,47 +365,60 @@ public final class BagPanel implements Disposable {
         float[] screen = screenRect(w, h, sizeFactor);
         float scale = screen[2] / DESIGN_W;
         float[] p = DESIGN_RECT;
-        List<OwnedItem> bag = vault.bag();
-        List<Integer> visible = BagView.visibleIndices(bag, defs, tab);
-        int count = visible.size();
+
+        List<GridEntry> entries = buildEntries(vault);
+        int count = entries.size();
+
         selected = clampSelection(selected, count);
         scrollRow = BagView.clampScroll(scrollRow, count);
-        OwnedItem chosen = count > 0 ? bag.get(visible.get(selected)) : null;
-        ItemDef chosenDef = chosen == null ? null : defs.get(chosen.itemId());
+
+        GridEntry chosen = count > 0 ? entries.get(selected) : null;
         Map<EquipSlot, ItemInstance> worn = worn(vault);
-        ItemInstance equippedForChosen = chosenDef == null ? null : worn.get(chosenDef.slot());
+
         float mx = toDesignX(screen, Controls.mouseX());
         float my = toDesignY(screen, Controls.mouseY(h));
         Matrix4 previous = painter.batch.getProjectionMatrix().cpy();
-        painter.batch.setProjectionMatrix(previous.cpy().translate(screen[0], screen[1], 0).scale(scale, scale, 1));
         useFonts(scale);
         painter.beginText();
+
+        painter.batch.setColor(BACKDROP_DIM);
+        painter.batch.draw(skin.pixel, 0, 0, w, h);
         painter.batch.setColor(Color.WHITE);
 
+        painter.batch.setProjectionMatrix(previous.cpy().translate(screen[0], screen[1], 0).scale(scale, scale, 1));
+
         painter.batch.draw(skin.panelBg, p[0], p[1], p[2], p[3]);
-        drawCloseButton(painter, p, mx, my);
 
         drawHeader(painter, p, vault);
         drawPaperdoll(painter, p, worn, portrait, mx, my);
 
         drawTabs(painter, p, mx, my);
-        drawGrid(painter, p, bag, visible, count, mx, my);
+        drawGrid(painter, p, entries, count, mx, my);
 
-        drawDetail(painter, p, bag, chosen, chosenDef, equippedForChosen);
-        drawActions(painter, p, chosenDef, mx, my);
+        if (chosen instanceof MaterialEntry mat) {
+            drawMaterialDetail(painter, p, mat, defs.get(mat.id()));
+            drawActions(painter, p, null, mx, my);
+        } else if (chosen instanceof BagItemEntry bagEntry) {
+            OwnedItem item = bagEntry.item();
+            ItemDef def = defs.get(item.itemId());
+            ItemInstance equipped = def != null ? worn.get(def.slot()) : null;
+            drawDetail(painter, p, entries, item, def, equipped);
+            drawActions(painter, p, def, mx, my);
+        } else {
+            drawDetail(painter, p, entries, null, null, null);
+            drawActions(painter, p, null, mx, my);
+        }
 
-        drawMaterials(painter, p, vault);
         String footer = notice.isEmpty() ? FOOTER_HINT : notice;
-        float[] mats = matsRect(p);
-        painter.wrappedCentered(small, footer, mats[0] + INNER_PAD, mats[1] + 28, mats[2] - 2 * INNER_PAD,
+        painter.centered(small, footer, midX(p) + 12, columnBottom(p) + 36, midW(p) - 24,
                 notice.isEmpty() ? MUTED : NOTICE);
+
         painter.batch.setColor(Color.WHITE);
         painter.endText();
         painter.batch.setProjectionMatrix(previous);
         resetFonts();
     }
 
-    /** Lấy font đúng cỡ điểm ảnh trên màn hình ({@code px * scale}) rồi thu nhỏ về hệ tọa độ chuẩn. */
     private void useFonts(float scale) {
         small = scaledFont(SMALL_PX, scale);
         normal = scaledFont(NORMAL_PX, scale);
@@ -513,7 +432,6 @@ public final class BagPanel implements Disposable {
         return font;
     }
 
-    /** Font được cache dùng chung với màn hình khác: trả tỉ lệ về 1 sau khi vẽ xong. */
     private void resetFonts() {
         small.getData().setScale(1f);
         normal.getData().setScale(1f);
@@ -522,25 +440,13 @@ public final class BagPanel implements Disposable {
 
     // ---- Vẽ từng khu vực ----
 
-    /** Nút đóng: khung tạm bằng ảnh slot, icon đóng vẽ đè lên. */
-    private void drawCloseButton(Painter painter, float[] p, float mx, float my) {
-        float[] r = closeRect(p);
-        boolean hovered = inside(r, mx, my);
-        painter.batch.setColor(hovered ? HOVER_TINT : Color.WHITE);
-        painter.batch.draw(skin.slotBag, r[0], r[1], r[2], r[3]);
-        float pad = 5;
-        painter.batch.setColor(hovered ? Color.WHITE : UNSELECTED_TAB);
-        painter.batch.draw(closeIcon, r[0] + pad, r[1] + pad, r[2] - 2 * pad, r[3] - 2 * pad);
-        painter.batch.setColor(Color.WHITE);
-    }
-
     private void drawHeader(Painter painter, float[] p, Vault vault) {
         float centerY = p[1] + p[3] * HEADER_FRAC;
         painter.centered(big, "TÚI ĐỒ", p[0], painter.capTop(big, centerY), p[2], Color.GOLD);
         float textY = painter.capTop(normal, centerY);
-        float left = contentX(p) + INNER_PAD * 2;
+        float left = headerX(p) + INNER_PAD * 2;
         painter.text(normal, "Vàng: " + vault.gold(), left, textY, 260, Align.left, NOTICE);
-        float right = closeRect(p)[0] - INNER_PAD;
+        float right = headerX(p) + headerW(p) - INNER_PAD * 2;
         painter.text(normal, "Sức chứa: " + vault.bag().size() + "/" + capacity, right - 260, textY, 260,
                 Align.right, WHITE_TEXT);
     }
@@ -550,7 +456,7 @@ public final class BagPanel implements Disposable {
         float lx = leftX(p);
         float lw = leftW(p);
         float top = columnTop(p);
-        painter.text(small, "TRANG BỊ", lx, top - 14, lw, Align.center, Color.GOLD);
+        painter.text(normal, "TRANG BỊ", lx, top - 12, lw, Align.center, Color.GOLD);
 
         for (EquipSlot slot : EquipSlot.values()) {
             float[] r = slotRect(p, slot);
@@ -558,18 +464,19 @@ public final class BagPanel implements Disposable {
             boolean hovered = inside(r, mx, my) && item != null;
 
             painter.batch.setColor(hovered ? HOVER_TINT : Color.WHITE);
-            painter.batch.draw(skin.slotEquip, r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 2);
+            painter.batch.draw(skin.slotEquip, r[0] - 2, r[1] - 2, r[2] + 4, r[3] + 4);
             if (item != null) {
-                drawEdge(painter, r, hovered ? GOLD_ACTIVE : rarityColor(item.rarity()), EDGE);
+                drawInnerEdge(painter, r, hovered ? GOLD_ACTIVE : rarityColor(item.rarity()), 2, 4);
             }
 
             if (item != null && item.def().icon() != null) {
                 float off = (SLOT - SLOT_ICON) / 2;
+                painter.batch.setColor(Color.WHITE);
                 painter.batch.draw(assets.pixelImage(item.def().icon()), r[0] + off, r[1] + off, SLOT_ICON, SLOT_ICON);
             }
 
             boolean left = slotColumn(slot) == 0;
-            float labelW = SLOT + 28;
+            float labelW = SLOT + 24;
             float labelX = left ? r[0] : r[0] + SLOT - labelW;
             painter.text(small, slotLabel(slot), labelX, r[1] - 4, labelW,
                     left ? Align.left : Align.right, MUTED);
@@ -577,28 +484,46 @@ public final class BagPanel implements Disposable {
 
         float[] port = portraitRect(p);
         painter.batch.setColor(Color.WHITE);
-        painter.batch.draw(skin.portraitFrame, port[0] - 1, port[1] - 1, port[2] + 2, port[3] + 2);
+        painter.batch.draw(skin.portraitFrame, port[0], port[1], port[2], port[3]);
         drawPortrait(painter, port, portrait);
 
-        float y = top - 244;
-        float bottom = columnBottom(p) + 6;
-        painter.text(small, "Chỉ số trang bị đang mặc", lx + 10, y, lw - 20, Align.left, Color.GOLD);
-        y -= 20;
+        float divY = top - 288;
+        painter.batch.draw(skin.detailDivider, lx + 12, divY - DIVIDER_H / 2, lw - 24, DIVIDER_H);
+
+        float boxTop = divY - 14;
+        float minBottom = columnBottom(p) + 12;
+        float boxLeft = lx + 12;
+        float boxW = lw - 24;
+
         Map<Stat, Double> total = totalStats(worn);
+        int lines = total.isEmpty() ? 3 : Math.min(total.size(), 8);
+        float desiredH = DETAIL_PAD_Y * 2 + 24 + lines * 20;
+        float maxH = Math.max(110, boxTop - minBottom);
+        float boxH = Math.min(maxH, Math.max(136, desiredH));
+        float boxBottom = boxTop - boxH;
+
+        painter.batch.setColor(Color.WHITE);
+        skin.detailPatch.draw(painter.batch, boxLeft, boxBottom, boxW, boxH);
+
+        float textLeft = boxLeft + DETAIL_PAD_X;
+        float textW = boxW - 2 * DETAIL_PAD_X;
+        float y = boxTop - DETAIL_PAD_Y;
+        float innerBottom = boxBottom + DETAIL_PAD_Y;
+
+        painter.centered(small, "CHỈ SỐ TRANG BỊ", boxLeft, y, boxW, GOLD_ACTIVE);
+        y -= 24;
         if (total.isEmpty()) {
-            painter.wrapped(small, "Chưa mặc trang bị. Chọn món trong túi rồi bấm Trang bị.",
-                    lx + 10, y, lw - 20, DIM);
+            painter.wrappedCentered(small, "Chưa mặc trang bị.\nChọn món trong túi rồi bấm Trang bị.",
+                    textLeft, y - 4, textW, SUBTLE_TEXT);
             return;
         }
         for (var e : total.entrySet()) {
-            if (y < bottom) {
+            if (y < innerBottom) {
                 break;
             }
-            painter.text(small, ItemCompare.label(e.getKey()), lx + 10, y, lw - 20, Align.left,
-                    WHITE_TEXT);
-            painter.text(small, ItemCompare.format(e.getKey(), e.getValue()), lx + 10, y, lw - 20,
-                    Align.right, GOOD);
-            y -= 16;
+            painter.text(small, ItemCompare.label(e.getKey()), textLeft, y, textW, Align.left, WHITE_TEXT);
+            painter.text(small, ItemCompare.format(e.getKey(), e.getValue()), textLeft, y, textW, Align.right, GOOD);
+            y -= 20;
         }
     }
 
@@ -607,8 +532,8 @@ public final class BagPanel implements Disposable {
             return;
         }
         var frame = portrait.animation("Idle").getKeyFrame((System.nanoTime() - startNanos) / 1e9f, true);
-        float inner = port[2] - 8;
-        float scale = Math.min(inner / portrait.frameWidth(), inner / portrait.frameHeight());
+        float inner = port[2] - 12;
+        float scale = Math.min(inner / portrait.frameWidth(), inner / portrait.frameHeight()) * 1.45f;
         float dw = portrait.frameWidth() * scale;
         float dh = portrait.frameHeight() * scale;
         painter.batch.setColor(Color.WHITE);
@@ -621,95 +546,150 @@ public final class BagPanel implements Disposable {
             float[] r = tabRect(p, i);
             boolean active = all[i] == tab;
             boolean hovered = inside(r, mx, my);
-            Color tint = active ? HOVER_TINT : (hovered ? WHITE_TEXT : UNSELECTED_TAB);
+            Color tint = active ? Color.WHITE : (hovered ? HOVER_TINT : UNSELECTED_TAB);
             painter.batch.setColor(tint);
             painter.batch.draw(skin.tabFilter, r[0], r[1], r[2], r[3]);
             if (active) {
                 painter.batch.setColor(GOLD_ACTIVE);
-                painter.batch.draw(skin.pixel, r[0], r[1], r[2], EDGE);
+                painter.batch.draw(skin.pixel, r[0] + 6, r[1] + 2, r[2] - 12, EDGE);
             }
         }
         painter.batch.setColor(Color.WHITE);
         for (int i = 0; i < all.length; i++) {
             float[] r = tabRect(p, i);
-            float centerY = r[1] + EDGE + (r[3] - EDGE) / 2;
+            float centerY = r[1] + r[3] / 2 + 5;
             painter.centered(small, all[i].label, r[0], painter.capTop(small, centerY), r[2],
                     all[i] == tab ? Color.GOLD : WHITE_TEXT);
         }
     }
 
-    private void drawGrid(Painter painter, float[] p, List<OwnedItem> bag, List<Integer> visible, int count,
-                          float mx, float my) {
+    private void drawGrid(Painter painter, float[] p, List<GridEntry> entries, int count, float mx, float my) {
         for (int r = 0; r < BagView.ROWS; r++) {
             for (int c = 0; c < BagView.COLS; c++) {
                 int pos = (scrollRow + r) * BagView.COLS + c;
                 float[] cell = cellRect(p, r, c);
 
                 if (pos >= count) {
-                    if (count == 0) {
-                        continue;
-                    }
                     painter.batch.setColor(EMPTY_CELL_TINT);
-                    painter.batch.draw(skin.slotBag, cell[0] - 1, cell[1] - 1, cell[2] + 2, cell[3] + 2);
+                    painter.batch.draw(skin.slotBag, cell[0], cell[1], cell[2], cell[3]);
                     painter.batch.setColor(Color.WHITE);
                     continue;
                 }
 
-                OwnedItem item = bag.get(visible.get(pos));
+                GridEntry entry = entries.get(pos);
                 boolean active = pos == selected;
                 boolean hovered = inside(cell, mx, my);
 
                 painter.batch.setColor(active || hovered ? HOVER_TINT : Color.WHITE);
-                painter.batch.draw(skin.slotBag, cell[0] - 1, cell[1] - 1, cell[2] + 2, cell[3] + 2);
-                drawEdge(painter, cell, active ? GOLD_ACTIVE : rarityColor(item.rarity()), EDGE);
+                painter.batch.draw(skin.slotBag, cell[0], cell[1], cell[2], cell[3]);
 
-                ItemDef def = defs.get(item.itemId());
-                if (def != null && def.icon() != null) {
-                    float off = (CELL - ICON_CELL) / 2;
-                    painter.batch.setColor(Color.WHITE);
-                    painter.batch.draw(assets.pixelImage(def.icon()), cell[0] + off, cell[1] + off, ICON_CELL,
-                            ICON_CELL);
-                }
-                if (item.enhance() > 0) {
-                    painter.batch.setColor(Color.WHITE);
-                    painter.text(small, "+" + item.enhance(), cell[0] + 4, cell[1] + CELL - 4, CELL - 8,
-                            Align.left, GOLD_ACTIVE);
+                if (entry instanceof BagItemEntry bagEntry) {
+                    OwnedItem item = bagEntry.item();
+                    drawInnerEdge(painter, cell, active ? GOLD_ACTIVE : rarityColor(item.rarity()), 2, 6);
+                    ItemDef def = defs.get(item.itemId());
+                    if (def != null && def.icon() != null) {
+                        float off = (CELL - ICON_CELL) / 2;
+                        painter.batch.setColor(Color.WHITE);
+                        painter.batch.draw(assets.pixelImage(def.icon()), cell[0] + off, cell[1] + off,
+                                ICON_CELL, ICON_CELL);
+                    }
+                    if (item.enhance() > 0) {
+                        drawCellBadge(painter, cell, "+" + item.enhance(), true, GOLD_BRIGHT);
+                    }
+                } else if (entry instanceof MaterialEntry mat) {
+                    drawInnerEdge(painter, cell, active ? GOLD_ACTIVE : rarityColor(Rarity.COMMON), 2, 6);
+                    ItemDef def = defs.get(mat.id());
+                    if (def != null && def.icon() != null) {
+                        float off = (CELL - ICON_CELL) / 2;
+                        painter.batch.setColor(Color.WHITE);
+                        painter.batch.draw(assets.pixelImage(def.icon()), cell[0] + off, cell[1] + off,
+                                ICON_CELL, ICON_CELL);
+                    }
+                    drawCellBadge(painter, cell, "x" + mat.count(), false, WHITE_TEXT);
                 }
             }
         }
         painter.batch.setColor(Color.WHITE);
 
         if (count == 0) {
-            String msg = bag.isEmpty() ? "Túi đồ trống. Trang bị chế tạo ở Lò rèn sẽ vào đây."
-                    : "Không có món nào trong mục này.";
-            painter.wrappedCentered(normal, msg, midX(p) + 10, columnTop(p) - TAB_H - 60, midW(p) - 20, MUTED);
+            String msg = switch (tab) {
+                case ALL -> "Túi đồ trống. Trang bị và nguyên liệu sẽ hiện tại đây.";
+                case EQUIP -> "Chưa có trang bị nào trong túi.";
+                case CONSUMABLE -> "Chưa có vật phẩm tiêu hao nào.";
+                case MATERIAL -> "Chưa có nguyên liệu chế tạo.";
+            };
+            painter.centered(small, msg, midX(p) + 12, columnBottom(p) + 64, midW(p) - 24, SUBTLE_TEXT);
         }
 
+        drawPagination(painter, p, count);
+    }
+
+    /** Vẽ thẻ nền tối có viền mảnh + bóng chữ để số lượng/cường hóa nổi bật hoàn toàn khỏi khung ô. */
+    private void drawCellBadge(Painter painter, float[] cell, String text, boolean topLeft, Color textColor) {
+        glyphLayout.setText(small, text);
+        float badgeW = Math.max(22, glyphLayout.width + 8);
+        float badgeH = 17;
+        float inset = 8;
+
+        float bx = topLeft ? cell[0] + inset : cell[0] + cell[2] - inset - badgeW;
+        float by = topLeft ? cell[1] + cell[3] - inset - badgeH : cell[1] + inset;
+
+        painter.batch.setColor(BADGE_BORDER);
+        painter.batch.draw(skin.pixel, bx - 1, by - 1, badgeW + 2, badgeH + 2);
+        painter.batch.setColor(BADGE_BG);
+        painter.batch.draw(skin.pixel, bx, by, badgeW, badgeH);
+        painter.batch.setColor(Color.WHITE);
+
+        float textTop = painter.capTop(small, by + badgeH / 2f + 1f);
+        painter.centered(small, text, bx + 1, textTop - 1, badgeW, Color.BLACK);
+        painter.centered(small, text, bx, textTop, badgeW, textColor);
+    }
+
+    private void drawPagination(Painter painter, float[] p, int count) {
         int rows = BagView.rowsFor(count);
         if (rows > BagView.ROWS) {
             String page = "Hàng " + (scrollRow + 1) + "-" + Math.min(rows, scrollRow + BagView.ROWS) + " / " + rows;
-            painter.centered(small, page, midX(p), columnBottom(p) + 20, midW(p), MUTED);
+            painter.centered(small, page, midX(p), columnBottom(p) + 64, midW(p), GOLD_ACTIVE);
         }
     }
 
-    private void drawDetail(Painter painter, float[] p, List<OwnedItem> bag, OwnedItem chosen, ItemDef def,
+    private void drawDetail(Painter painter, float[] p, List<GridEntry> entries, OwnedItem chosen, ItemDef def,
                             ItemInstance equipped) {
         float x = rightX(p);
         float rw = rightW(p);
+        float iconY = iconTop(p) - ICON_LARGE;
+        float cx = x + rw / 2;
+        float sepY = separatorY(p);
+
+        float left = x + 12;
+        float width = rw - 24;
+        float minBottom = columnBottom(p) + ACTION_H * 2 + ACTION_GAP + 22;
+        float statsTop = sepY - 14;
+        float maxH = Math.max(110, statsTop - minBottom);
+
+        painter.batch.setColor(chosen == null ? EMPTY_CELL_TINT : Color.WHITE);
+        painter.batch.draw(skin.slotEquip, cx - 42, iconY - 8, 84, 84);
+        painter.batch.setColor(Color.WHITE);
+        painter.batch.draw(skin.detailDivider, x + 12, sepY - DIVIDER_H / 2, rw - 24, DIVIDER_H);
+
         if (chosen == null) {
-            float[] box = emptyBoxRect(p);
-            painter.batch.setColor(EMPTY_CELL_TINT);
-            painter.batch.draw(skin.slotBag, box[0], box[1], box[2], box[3]);
-            painter.batch.setColor(Color.WHITE);
-            String msg = bag.isEmpty() ? "Túi đồ trống." : "Chọn một món để xem chi tiết.";
-            painter.wrappedCentered(small, msg, box[0] + 12, box[1] + box[3] / 2 + 14, box[2] - 24, MUTED);
+            float boxH = Math.min(maxH, 168);
+            float boxBottom = statsTop - boxH;
+            skin.detailPatch.draw(painter.batch, left, boxBottom, width, boxH);
+
+            painter.centered(normal, "Chưa chọn vật phẩm", x, iconY - 16, rw, MUTED);
+            painter.centered(small, "Chi tiết & Chỉ số", x, iconY - 46, rw, GOLD_ACTIVE);
+            String msg = entries.isEmpty()
+                    ? "Túi đồ đang trống.\nHãy rèn hoặc thu thập vật phẩm để xem chi tiết tại đây."
+                    : "Chọn một vật phẩm trong túi để xem thông tin và chỉ số.";
+            float textLeft = left + DETAIL_PAD_X;
+            float textW = width - 2 * DETAIL_PAD_X;
+            float midBoxY = boxBottom + boxH / 2 + 24;
+            painter.wrappedCentered(small, msg, textLeft, midBoxY, textW, SUBTLE_TEXT);
             return;
         }
 
-        float iconY = iconTop(p) - ICON_LARGE;
-        float cx = x + rw / 2;
         Color rc = rarityColor(chosen.rarity());
-
         painter.batch.setColor(rc.r, rc.g, rc.b, 0.85f);
         painter.batch.draw(skin.rarityGlow, cx - GLOW_SIZE / 2, iconY - (GLOW_SIZE - ICON_LARGE) / 2,
                 GLOW_SIZE, GLOW_SIZE);
@@ -719,49 +699,112 @@ public final class BagPanel implements Disposable {
             painter.batch.draw(assets.pixelImage(def.icon()), cx - ICON_LARGE / 2, iconY, ICON_LARGE, ICON_LARGE);
         }
 
-        painter.batch.draw(skin.detailDivider, x + 12, separatorY(p) - DIVIDER_H / 2, rw - 24, DIVIDER_H);
-
         String name = itemName(chosen.itemId()) + (chosen.enhance() > 0 ? " +" + chosen.enhance() : "");
-        painter.wrappedCentered(normal, name, x + 8, iconY - 8, rw - 16, rc);
+        painter.wrappedCentered(normal, name, x + 10, iconY - 14, rw - 20, rc);
         String rarityLine = ItemCompare.rarityLabel(chosen.rarity());
         if (def != null && def.isConsumable()) {
-            rarityLine += "  ·  Tiêu hao";
+            rarityLine += " · Tiêu hao";
         }
         painter.centered(small, rarityLine, x, iconY - 58, rw, rc);
 
         ItemInstance candidate = Vault.instantiate(chosen, def);
-        float left = x + 12;
-        float width = rw - 24;
-        float y = separatorY(p) - 14;
-        float bottom = columnBottom(p) + ACTION_H * 2 + ACTION_GAP + 22;
+        int statLines = 0;
         if (candidate != null) {
-            String note = equipped == null ? "So với: ô này đang trống"
-                    : "So với đang mặc: " + equipped.def().name();
-            painter.text(small, note, left, y, width, Align.left, MUTED);
-            y -= 22;
             for (ItemCompare.Line line : ItemCompare.compare(equipped, candidate)) {
-                if (y < bottom) {
+                if (line.current() != 0 || line.candidate() != 0) {
+                    statLines++;
+                }
+            }
+            statLines += 1;
+        } else if (def != null && def.heal() > 0) {
+            statLines = 1;
+        }
+        if (!chosen.gems().isEmpty()) {
+            statLines += 2;
+        }
+
+        float desiredH = DETAIL_PAD_Y * 2 + Math.max(2, statLines) * 20;
+        float boxH = Math.min(maxH, Math.max(132, desiredH));
+        float boxBottom = statsTop - boxH;
+        skin.detailPatch.draw(painter.batch, left, boxBottom, width, boxH);
+
+        float textLeft = left + DETAIL_PAD_X;
+        float textW = width - 2 * DETAIL_PAD_X;
+        float y = statsTop - DETAIL_PAD_Y;
+        float innerBottom = boxBottom + DETAIL_PAD_Y;
+
+        if (candidate != null) {
+            String note = equipped == null ? "So với: ô trống" : "Đang mặc: " + equipped.def().name();
+            painter.text(small, note, textLeft, y, textW, Align.left, GOLD_ACTIVE);
+            y -= 24;
+            for (ItemCompare.Line line : ItemCompare.compare(equipped, candidate)) {
+                if (y < innerBottom) {
                     break;
                 }
                 if (line.current() == 0 && line.candidate() == 0) {
                     continue;
                 }
-                painter.text(small, ItemCompare.label(line.stat()), left, y, width, Align.left, WHITE_TEXT);
-                painter.text(small, valueText(line, equipped != null), left, y, width, Align.right,
+                painter.text(small, ItemCompare.label(line.stat()), textLeft, y, textW, Align.left, WHITE_TEXT);
+                painter.text(small, valueText(line, equipped != null), textLeft, y, textW, Align.right,
                         colorFor(line, equipped != null));
-                y -= 18;
+                y -= 20;
             }
         } else if (def != null && def.heal() > 0) {
-            painter.text(small, "Hồi máu: " + Math.round(def.heal()), left, y, width, Align.left, GOOD);
-            y -= 18;
+            painter.text(small, "Hồi máu: +" + Math.round(def.heal()), textLeft, y, textW, Align.left, GOOD);
+            y -= 20;
         }
-        if (!chosen.gems().isEmpty() && y >= bottom) {
+        if (!chosen.gems().isEmpty() && y >= innerBottom) {
             StringBuilder gems = new StringBuilder("Ngọc (" + chosen.gems().size() + "/" + maxSockets + "): ");
             for (String gem : chosen.gems()) {
-                gems.append(itemName(gem)).append("  ");
+                gems.append(itemName(gem)).append(" ");
             }
-            painter.wrapped(small, gems.toString().trim(), left, y, width, CYAN);
+            painter.wrapped(small, gems.toString().trim(), textLeft, y, textW, CYAN);
         }
+    }
+
+    private void drawMaterialDetail(Painter painter, float[] p, MaterialEntry mat, ItemDef def) {
+        float x = rightX(p);
+        float rw = rightW(p);
+        float iconY = iconTop(p) - ICON_LARGE;
+        float cx = x + rw / 2;
+        float sepY = separatorY(p);
+
+        float left = x + 12;
+        float width = rw - 24;
+        float minBottom = columnBottom(p) + ACTION_H * 2 + ACTION_GAP + 22;
+        float statsTop = sepY - 14;
+        float maxH = Math.max(110, statsTop - minBottom);
+
+        painter.batch.setColor(Color.WHITE);
+        painter.batch.draw(skin.slotEquip, cx - 42, iconY - 8, 84, 84);
+        painter.batch.draw(skin.detailDivider, x + 12, sepY - DIVIDER_H / 2, rw - 24, DIVIDER_H);
+
+        Color rc = GOLD_ACTIVE;
+        painter.batch.setColor(rc.r, rc.g, rc.b, 0.85f);
+        painter.batch.draw(skin.rarityGlow, cx - GLOW_SIZE / 2, iconY - (GLOW_SIZE - ICON_LARGE) / 2,
+                GLOW_SIZE, GLOW_SIZE);
+        painter.batch.setColor(Color.WHITE);
+
+        if (def != null && def.icon() != null) {
+            painter.batch.draw(assets.pixelImage(def.icon()), cx - ICON_LARGE / 2, iconY, ICON_LARGE, ICON_LARGE);
+        }
+
+        painter.wrappedCentered(normal, itemName(mat.id()), x + 10, iconY - 14, rw - 20, rc);
+        painter.centered(small, "Nguyên liệu chế tạo", x, iconY - 58, rw, MUTED);
+
+        float boxH = Math.min(maxH, 168);
+        float boxBottom = statsTop - boxH;
+        skin.detailPatch.draw(painter.batch, left, boxBottom, width, boxH);
+
+        float textLeft = left + DETAIL_PAD_X;
+        float textW = width - 2 * DETAIL_PAD_X;
+        float y = statsTop - DETAIL_PAD_Y;
+
+        painter.text(small, "Số lượng:", textLeft, y, textW, Align.left, WHITE_TEXT);
+        painter.text(small, "x" + mat.count(), textLeft, y, textW, Align.right, GOLD_ACTIVE);
+        y -= 26;
+        painter.wrapped(small, "Dùng để rèn, cường hóa và khảm trang bị tại Lò rèn.",
+                textLeft, y, textW, SUBTLE_TEXT);
     }
 
     private void drawActions(Painter painter, float[] p, ItemDef def, float mx, float my) {
@@ -782,59 +825,26 @@ public final class BagPanel implements Disposable {
 
         Color equipColor = equipEnabled ? Color.GOLD : DIM;
         painter.centered(normal, consumable ? "SỬ DỤNG" : "TRANG BỊ",
-                equip[0], equip[1] + equip[3] / 2 + 6, equip[2], equipColor);
-        painter.centered(normal, "VỨT BỎ", discard[0], discard[1] + discard[3] / 2 + 6, discard[2], DIM);
+                equip[0], painter.capTop(normal, equip[1] + equip[3] / 2 + 10), equip[2], equipColor);
+        painter.centered(normal, "VỨT BỎ",
+                discard[0], painter.capTop(normal, discard[1] + discard[3] / 2 + 10), discard[2], DIM);
     }
 
-    private void drawMaterials(Painter painter, float[] p, Vault vault) {
-        float x = contentX(p) + 12;
-        float[] matArea = matsRect(p);
-        float top = matArea[1] + matArea[3];
-        painter.text(normal, "Nguyên liệu", x, top - 10, 220, Align.left, Color.GOLD);
-        Map<String, Integer> mats = new TreeMap<>(vault.materials());
-        if (mats.isEmpty()) {
-            painter.text(small, "Chưa có nguyên liệu.", x, top - 42,
-                    contentW(p) - 24, Align.left, MUTED);
-            return;
-        }
-        float colW = (contentW(p) - 24) / MAT_COLS;
-        int i = 0;
-        for (var e : mats.entrySet()) {
-            if (i >= MAT_COLS) {
-                break;
-            }
-            float cx = x + i * colW;
-            float rowTop = top - 36;
-            ItemDef def = defs.get(e.getKey());
-            if (def != null && def.icon() != null) {
-                painter.batch.setColor(Color.WHITE);
-                painter.batch.draw(assets.pixelImage(def.icon()), cx, rowTop - ICON_MATERIAL, ICON_MATERIAL,
-                        ICON_MATERIAL);
-            }
-            painter.text(small, itemName(e.getKey()), cx + ICON_MATERIAL + 6, rowTop + 2, colW - 40,
-                    Align.left, WHITE_TEXT);
-            painter.text(small, "x" + e.getValue(), cx + ICON_MATERIAL + 6, rowTop - 14, colW - 40,
-                    Align.left, GOLD_ACTIVE);
-            i++;
-        }
-    }
-
-    /** Nét viền màu {@code t} px, vẽ trong phạm vi {@code r}. Gọi giữa batch. */
-    private void drawEdge(Painter painter, float[] r, Color color, float t) {
+    private void drawInnerEdge(Painter painter, float[] r, Color color, float t, float inset) {
+        float x = r[0] + inset;
+        float y = r[1] + inset;
+        float w = r[2] - 2 * inset;
+        float h = r[3] - 2 * inset;
         painter.batch.setColor(color);
-        painter.batch.draw(skin.pixel, r[0], r[1], r[2], t);
-        painter.batch.draw(skin.pixel, r[0], r[1] + r[3] - t, r[2], t);
-        painter.batch.draw(skin.pixel, r[0], r[1], t, r[3]);
-        painter.batch.draw(skin.pixel, r[0] + r[2] - t, r[1], t, r[3]);
+        painter.batch.draw(skin.pixel, x, y, w, t);
+        painter.batch.draw(skin.pixel, x, y + h - t, w, t);
+        painter.batch.draw(skin.pixel, x, y, t, h);
+        painter.batch.draw(skin.pixel, x + w - t, y, t, h);
         painter.batch.setColor(Color.WHITE);
     }
 
     // ---- Hình học dùng chung cho vẽ và nhận chuột ----
 
-    /**
-     * Vị trí khung trên màn hình, giữ đúng tỉ lệ ảnh nền, căn giữa. {@code sizeFactor} = 1 là cỡ lớn nhất vừa
-     * màn hình; nhỏ hơn thì khung thu lại theo tỉ lệ đó.
-     */
     static float[] screenRect(float w, float h, float sizeFactor) {
         float fit = Math.min((w - 2 * SCREEN_MARGIN) / DESIGN_W, (h - 2 * SCREEN_MARGIN) / DESIGN_H);
         float scale = Math.max(0.1f, fit * sizeFactor);
@@ -843,7 +853,6 @@ public final class BagPanel implements Disposable {
         return new float[] {(w - pw) / 2, (h - ph) / 2, pw, ph};
     }
 
-    /** Đổi tọa độ chuột trên màn hình sang hệ tọa độ chuẩn của túi đồ. */
     static float toDesignX(float[] screen, float mx) {
         return (mx - screen[0]) * DESIGN_W / screen[2];
     }
@@ -852,13 +861,12 @@ public final class BagPanel implements Disposable {
         return (my - screen[1]) * DESIGN_H / screen[3];
     }
 
-    /** Vùng nội dung trải ngang khung, trong viền trang trí hai bên. */
-    private static float contentX(float[] p) {
-        return p[0] + p[2] * CONTENT_X;
+    private static float headerX(float[] p) {
+        return p[0] + p[2] * HEADER_X;
     }
 
-    private static float contentW(float[] p) {
-        return p[2] * CONTENT_FRAC_W;
+    private static float headerW(float[] p) {
+        return p[2] * HEADER_FRAC_W;
     }
 
     private static float leftX(float[] p) {
@@ -873,7 +881,6 @@ public final class BagPanel implements Disposable {
         return p[0] + p[2] * MID_X;
     }
 
-    /** Chiều rộng ngăn giữa (tab và lưới). */
     private static float midW(float[] p) {
         return p[2] * MID_FRAC_W;
     }
@@ -886,23 +893,12 @@ public final class BagPanel implements Disposable {
         return p[2] * RIGHT_FRAC_W;
     }
 
-    /** Nút đóng nằm trong dải tiêu đề, sát mép phải bên trong viền. */
-    static float[] closeRect(float[] p) {
-        float x = contentX(p) + contentW(p) - INNER_PAD * 2 - CLOSE_SIZE;
-        return new float[] {x, p[1] + p[3] * HEADER_FRAC - CLOSE_SIZE / 2, CLOSE_SIZE, CLOSE_SIZE};
-    }
-
     private static float columnTop(float[] p) {
         return p[1] + p[3] * (1 - COLUMN_TOP_FRAC);
     }
 
     private static float columnBottom(float[] p) {
         return p[1] + p[3] * COLUMN_BOTTOM_FRAC;
-    }
-
-    /** Ngăn vật liệu ở đáy khung. */
-    static float[] matsRect(float[] p) {
-        return new float[] {contentX(p), p[1] + p[3] * MATS_BOTTOM_FRAC, contentW(p), p[3] * MATS_H_FRAC};
     }
 
     private static int slotColumn(EquipSlot slot) {
@@ -938,8 +934,7 @@ public final class BagPanel implements Disposable {
     static float[] tabRect(float[] p, int index) {
         int n = BagView.Tab.values().length;
         float tabW = (midW(p) - 2 * INNER_PAD - TAB_GAP * (n - 1)) / n;
-        return new float[] {midX(p) + INNER_PAD + index * (tabW + TAB_GAP), columnTop(p) - INNER_PAD - TAB_H, tabW,
-                TAB_H};
+        return new float[] {midX(p) + INNER_PAD + index * (tabW + TAB_GAP), columnTop(p) - INNER_PAD - TAB_H, tabW, TAB_H};
     }
 
     static float[] cellRect(float[] p, int row, int col) {
@@ -950,26 +945,19 @@ public final class BagPanel implements Disposable {
     }
 
     private static float iconTop(float[] p) {
-        return columnTop(p) - 12;
+        return columnTop(p) - 18;
     }
 
     private static float separatorY(float[] p) {
         return iconTop(p) - ICON_LARGE - 70;
     }
 
-    private static float[] emptyBoxRect(float[] p) {
-        float areaBottom = columnBottom(p) + ACTION_H * 2 + ACTION_GAP + 22;
-        float areaTop = columnTop(p) - 8;
-        float h = 110;
-        return new float[] {rightX(p) + 12, (areaBottom + areaTop) / 2 - h / 2, rightW(p) - 24, h};
-    }
-
     static float[] equipRect(float[] p) {
-        return new float[] {rightX(p) + 12, columnBottom(p) + 8 + ACTION_H + ACTION_GAP, rightW(p) - 24, ACTION_H};
+        return new float[] {rightX(p) + 12, columnBottom(p) + 10 + ACTION_H + ACTION_GAP, rightW(p) - 24, ACTION_H};
     }
 
     static float[] discardRect(float[] p) {
-        return new float[] {rightX(p) + 12, columnBottom(p) + 8, rightW(p) - 24, ACTION_H};
+        return new float[] {rightX(p) + 12, columnBottom(p) + 10, rightW(p) - 24, ACTION_H};
     }
 
     private static boolean inside(float[] r, float mx, float my) {

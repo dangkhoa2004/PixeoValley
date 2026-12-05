@@ -2,24 +2,21 @@ package com.pixeovalley.client.ui.hud;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.utils.Align;
 import com.pixeovalley.client.ui.Painter;
 
 /**
- * HUD chiến đấu, hiện khi hero đứng ngoài vùng hòa bình: tên vùng ở trên; bình HP và MP; nút bật/tắt tự động;
- * ô đánh thường và sáu ô kỹ năng. Mỗi ô kỹ năng chỉ hiện tên; kỹ năng chưa học thì mờ, đang hồi chiêu thì có lớp
- * tối phủ từ trên xuống.
+ * HUD chiến đấu, hiện khi hero đứng ngoài vùng hòa bình: tên vùng ở trên; nút bật/tắt tự động (ảnh
+ * auto_attack_enable / auto_attack_disable); ô đánh thường và sáu ô kỹ năng. Mỗi ô kỹ năng chỉ hiện tên;
+ * kỹ năng chưa học thì mờ, đang hồi chiêu thì có lớp tối phủ từ trên xuống.
  */
 public final class ZoneHud {
 
     private static final int SKILL_SLOTS = 6;
     private static final float SLOT = 56;
     private static final float SLOT_GAP = 8;
-    private static final float BAR_W = 240;
-    private static final float BAR_H = 16;
     private static final float MARGIN = 16;
-    private static final float AUTO_W = 150;
-    private static final float AUTO_H = 22;
+    /** Cạnh ô vuông của nút tự động; cả hai ảnh được vẽ vừa trong ô này. */
+    private static final float AUTO_SIZE = 48;
 
     private ZoneHud() {
     }
@@ -38,10 +35,10 @@ public final class ZoneHud {
         return new float[] {x, MARGIN, SLOT, SLOT};
     }
 
-    /** Nút bật/tắt tự động đánh, nằm ngay phía trên ô đánh thường. */
+    /** Nút bật/tắt tự động đánh, canh giữa phía trên ô đánh thường. */
     public static float[] autoToggleRect(float w, float h) {
         float[] attack = attackSlotRect(w, h);
-        return new float[] {attack[0], MARGIN + SLOT + 6, AUTO_W, AUTO_H};
+        return new float[] {attack[0] + SLOT / 2 - AUTO_SIZE / 2, MARGIN + SLOT + 6, AUTO_SIZE, AUTO_SIZE};
     }
 
     /**
@@ -50,32 +47,26 @@ public final class ZoneHud {
      * @param skillNames    tên sáu kỹ năng
      * @param skillCd       tỉ lệ hồi chiêu còn lại của sáu kỹ năng, trong [0, 1]
      * @param skillLearned  kỹ năng đã học (cấp lớn hơn 0) hay chưa
+     * @param autoOn        đang tự động đánh hay không; chọn ảnh bật hoặc tắt
+     * @param autoOnImage   ảnh nút khi bật (assets/ui/auto_attack_enable.png)
+     * @param autoOffImage  ảnh nút khi tắt (assets/ui/auto_attack_disable.png)
      * @param slotFrame     khung ô (assets/ui/skill_box.png), có thể null
      */
-    public static void draw(Painter painter, float w, float h, String title, double hp, double maxHp, double mp,
-                     double maxMp, float attackCd, String[] skillNames, float[] skillCd, boolean[] skillLearned,
-                     boolean autoOn, TextureRegion slotFrame) {
+    public static void draw(Painter painter, float w, float h, String title, float attackCd, String[] skillNames,
+                            float[] skillCd, boolean[] skillLearned, boolean autoOn, TextureRegion autoOnImage,
+                            TextureRegion autoOffImage, TextureRegion slotFrame) {
         painter.beginText();
         painter.centered(painter.normal, title, 0, h - 44, w, Color.GOLD);
         painter.endText();
 
-        // Bình máu và bình mana ở góc dưới trái.
-        float barX = MARGIN;
-        float hpY = MARGIN + 92;
-        float mpY = MARGIN + 66;
-        drawBar(painter, barX, hpY, (float) (hp / Math.max(1, maxHp)), new Color(0.8f, 0.15f, 0.15f, 1f), "HP",
-                hp, maxHp);
-        drawBar(painter, barX, mpY, (float) (mp / Math.max(1, maxMp)), new Color(0.2f, 0.45f, 0.95f, 1f), "MP",
-                mp, maxMp);
-
-        // Nút tự động.
+        // Nút tự động: ảnh có sẵn, giữ nét pixel nhờ bộ lọc nearest của tài nguyên.
         float[] auto = autoToggleRect(w, h);
-        painter.fill(auto[0], auto[1], auto[2], auto[3], autoOn ? new Color(0.15f, 0.4f, 0.2f, 0.9f)
-                : new Color(0.25f, 0.12f, 0.12f, 0.9f));
-        painter.beginText();
-        painter.centered(painter.small, autoOn ? "Tự động: BẬT" : "Tự động: TẮT", auto[0], auto[1] + 6, auto[2],
-                Color.WHITE);
-        painter.endText();
+        TextureRegion icon = autoOn ? autoOnImage : autoOffImage;
+        if (icon != null) {
+            painter.batch.begin();
+            painter.batch.draw(icon, auto[0], auto[1], auto[2], auto[3]);
+            painter.batch.end();
+        }
 
         // Ô đánh thường rồi sáu ô kỹ năng (chỉ tên).
         float[] attack = attackSlotRect(w, h);
@@ -94,16 +85,6 @@ public final class ZoneHud {
             float height = SLOT * Math.min(1f, ratio);
             painter.fill(x, y + SLOT - height, SLOT, height, new Color(0f, 0f, 0f, 0.6f));
         }
-    }
-
-    private static void drawBar(Painter painter, float x, float y, float ratio, Color color, String label,
-                                double value, double max) {
-        painter.fill(x - 2, y - 2, BAR_W + 4, BAR_H + 4, new Color(0f, 0f, 0f, 0.7f));
-        painter.fill(x, y, BAR_W * Math.max(0f, Math.min(1f, ratio)), BAR_H, color);
-        painter.beginText();
-        painter.text(painter.small, label + "  " + Math.round(value) + " / " + Math.round(max), x + 6, y + BAR_H - 2,
-                BAR_W - 12, Align.left, Color.WHITE);
-        painter.endText();
     }
 
     /** Một ô: khung tối, ảnh khung (nếu có), rồi tên ở giữa. Ô chưa học dùng màu xám. */

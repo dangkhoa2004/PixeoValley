@@ -7,14 +7,12 @@ import com.badlogic.gdx.utils.Align;
 import com.pixeovalley.core.data.GameData;
 import com.pixeovalley.core.sim.Forge;
 import com.pixeovalley.core.sim.ItemDef;
-import com.pixeovalley.core.sim.ItemInstance;
 import com.pixeovalley.core.sim.OwnedItem;
 import com.pixeovalley.core.sim.Rarity;
 import com.pixeovalley.core.sim.Recipe;
 import com.pixeovalley.core.sim.Stat;
 import com.pixeovalley.core.sim.Vault;
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -78,7 +76,7 @@ public final class ForgePanel {
             + "Enter: Thực hiện  ·  Esc: Đóng";
 
     /** Bảy trạm; hai hàng hiển thị, 4 trạm hàng trên và 3 trạm hàng dưới. */
-    private enum Tab {
+    enum Tab {
         CRAFT("Chế tạo", "[ CHẾ TẠO ]", "Rèn trang bị mới từ nguyên liệu theo công thức."),
         ENHANCE("Rèn", "[ CƯỜNG HÓA ]", "Nâng trang bị trong túi lên cấp +1. Mỗi cấp tốn nhiều hơn."),
         SOCKET("Ép ngọc", "[ ÉP NGỌC ]", "Bấm một ngọc bên dưới để khảm vào ô trống của trang bị."),
@@ -106,12 +104,12 @@ public final class ForgePanel {
     private static final Color DETAIL_FILL = new Color(0.05f, 0.045f, 0.07f, 0.94f);
     private static final Color SLOT_EDGE = new Color(0.4f, 0.32f, 0.2f, 1f);
     private static final Color RAIL = new Color(1f, 0.72f, 0.25f, 0.55f);
-    private static final Color MUTED = new Color(0.7f, 0.7f, 0.75f, 1f);
-    private static final Color TEXT = new Color(0.92f, 0.92f, 0.95f, 1f);
-    private static final Color OK = new Color(0.6f, 1f, 0.65f, 1f);
-    private static final Color LACK = new Color(1f, 0.5f, 0.45f, 1f);
-    private static final Color GOOD = new Color(0.45f, 0.95f, 0.5f, 1f);
-    private static final Color BAD = new Color(1f, 0.45f, 0.4f, 1f);
+    static final Color MUTED = new Color(0.7f, 0.7f, 0.75f, 1f);
+    static final Color TEXT = new Color(0.92f, 0.92f, 0.95f, 1f);
+    static final Color OK = new Color(0.6f, 1f, 0.65f, 1f);
+    static final Color LACK = new Color(1f, 0.5f, 0.45f, 1f);
+    static final Color GOOD = new Color(0.45f, 0.95f, 0.5f, 1f);
+    static final Color BAD = new Color(1f, 0.45f, 0.4f, 1f);
     private static final Color NOTICE = new Color(1f, 0.85f, 0.4f, 1f);
     private static final Color HAMMER_HEAD = new Color(0.75f, 0.78f, 0.85f, 1f);
     private static final Color FORGE_FIRE = new Color(0.95f, 0.45f, 0.1f, 1f);
@@ -133,7 +131,7 @@ public final class ForgePanel {
     }
 
     /** Một dòng văn bản ở cột phải; {@code small} chọn cỡ chữ nhỏ. */
-    private record Line(String text, boolean small, Color color) {
+    record Line(String text, boolean small, Color color) {
     }
 
     /** Một dòng trong danh sách cột trái. */
@@ -143,6 +141,7 @@ public final class ForgePanel {
     private final Forge forge;
     private final CloseButton closeButton;
     private final List<Recipe> recipes;
+    private final ForgeDetails details;
     private final Map<String, ItemDef> defs = new HashMap<>();
     private final GameAssets assets;
     private final TextureRegion background;
@@ -178,6 +177,7 @@ public final class ForgePanel {
         this.closeButton = new CloseButton(closeIcon);
         this.forge = new Forge(data.forge());
         this.recipes = data.recipes();
+        this.details = new ForgeDetails(forge, defs, recipes);
         for (ItemDef def : data.items()) {
             defs.put(def.id(), def);
         }
@@ -696,12 +696,12 @@ public final class ForgePanel {
                         }
                     }
                     case SOCKET -> status = "Ô ngọc " + item.gems().size() + "/" + forge.config().maxSockets()
-                            + (item.gems().isEmpty() ? "" : "  ·  " + gemNames(item));
+                            + (item.gems().isEmpty() ? "" : "  ·  " + details.gemNames(item));
                     case ENGRAVE -> status = item.extra(OwnedItem.Kind.ENGRAVING)
                             .map(b -> "Dòng phụ: " + signed(b.stat(), b.value()) + " " + ItemCompare.label(b.stat()))
                             .orElse("Chưa có dòng chạm khắc");
                     case INSCRIBE -> status = item.extra(OwnedItem.Kind.RUNE)
-                            .map(b -> "Cổ ngữ: " + runeName(b.source())).orElse("Chưa khắc cổ ngữ");
+                            .map(b -> "Cổ ngữ: " + details.runeName(b.source())).orElse("Chưa khắc cổ ngữ");
                     default -> status = "Giải trừ để lấy lại nguyên liệu";
                 }
                 return new Row(name, iconOf(item.itemId()), item.rarity(), item.rarity().name(), status, color);
@@ -714,19 +714,9 @@ public final class ForgePanel {
         return s.length() <= max ? s : s.substring(0, max - 3) + "...";
     }
 
-    private String gemNames(OwnedItem item) {
-        StringBuilder sb = new StringBuilder();
-        for (String gem : item.gems()) {
-            if (sb.length() > 0) {
-                sb.append(", ");
-            }
-            sb.append(itemName(gem));
-        }
-        return sb.toString();
-    }
-
-    private String runeName(String runeId) {
-        return forge.rune(runeId).map(Forge.Rune::name).orElse(runeId);
+    /** Các dòng mô tả cột phải của thao tác hiện tại. */
+    private List<Line> detailLines(Vault vault) {
+        return details.build(tab, vault, selected, focusGem, runeChoice);
     }
 
     /** Thẻ danh sách: viền theo độ hiếm (EPIC thêm ánh tím nhẹ), nền sáng hơn khi được chọn. */
@@ -932,207 +922,6 @@ public final class ForgePanel {
             cy -= painter.measureHeight(font, line.text(), tw) + (line.small() ? 8 : 12);
         }
         painter.endText();
-    }
-
-    private List<Line> detailLines(Vault vault) {
-        List<Line> out = new ArrayList<>();
-        switch (tab) {
-            case CRAFT -> craftDetail(vault, out);
-            case ENHANCE -> enhanceDetail(vault, out);
-            case SOCKET -> socketDetail(vault, out);
-            case ALCHEMY -> alchemyDetail(vault, out);
-            case ENGRAVE -> engraveDetail(vault, out);
-            case INSCRIBE -> inscribeDetail(vault, out);
-            case DISASSEMBLE -> disassembleDetail(vault, out);
-        }
-        return out;
-    }
-
-    private void craftDetail(Vault vault, List<Line> out) {
-        Recipe recipe = recipeAt(selected);
-        ItemDef def = recipe == null ? null : defOf(recipe.outputId());
-        if (recipe == null || def == null) {
-            return;
-        }
-        ItemInstance preview = ItemInstance.of(def, recipe.rarity());
-        Color rc = rarityColor(recipe.rarity());
-        out.add(new Line(def.name(), false, rc));
-        out.add(new Line(recipe.rarity().name() + "  ·  " + ItemCompare.rarityLabel(recipe.rarity()), true, rc));
-        out.add(new Line("Chỉ số trước → sau (so với trang bị đang mặc):", true, MUTED));
-
-        ItemInstance equipped = vault.loadoutItem(def.slot())
-                .map(o -> Vault.instantiate(o, defOf(o.itemId())))
-                .orElse(null);
-        if (equipped == null) {
-            out.add(new Line("Chưa có trang bị cùng ô để so sánh.", true, MUTED));
-            addCompare(out, Map.of(), preview.stats());
-        } else {
-            out.add(new Line("Đang mặc: " + equipped.def().name(), true, MUTED));
-            addCompare(out, equipped.stats(), preview.stats());
-        }
-    }
-
-    private void enhanceDetail(Vault vault, List<Line> out) {
-        OwnedItem item = bagItem(vault, selected);
-        ItemDef def = item == null ? null : defOf(item.itemId());
-        if (item == null || def == null) {
-            return;
-        }
-        Color rc = rarityColor(item.rarity());
-        out.add(new Line(def.name() + (item.enhance() > 0 ? "  +" + item.enhance() : ""), false, rc));
-        out.add(new Line(item.rarity().name() + "  ·  Cấp +" + item.enhance() + "/" + forge.config().maxEnhance(),
-                true, rc));
-        ItemInstance before = Vault.instantiate(item, def);
-        if (item.enhance() >= forge.config().maxEnhance()) {
-            out.add(new Line("Đã đạt cấp rèn tối đa; không thể rèn thêm.", true, MUTED));
-            return;
-        }
-        ItemInstance after = Vault.instantiate(item.withEnhance(item.enhance() + 1), def);
-        out.add(new Line("Cấp: +" + item.enhance() + " → +" + (item.enhance() + 1), true, TEXT));
-        addCompare(out, before.stats(), after.stats());
-    }
-
-    private void socketDetail(Vault vault, List<Line> out) {
-        OwnedItem item = bagItem(vault, selected);
-        ItemDef def = item == null ? null : defOf(item.itemId());
-        if (item == null || def == null) {
-            return;
-        }
-        Color rc = rarityColor(item.rarity());
-        out.add(new Line(def.name(), false, rc));
-        out.add(new Line("Ô ngọc " + item.gems().size() + "/" + forge.config().maxSockets()
-                + (item.gems().isEmpty() ? "" : "  ·  Đã khảm: " + gemNames(item)), true, MUTED));
-        ItemInstance before = Vault.instantiate(item, def);
-        List<Forge.Gem> gems = forge.config().gems();
-        ItemInstance after = before;
-        if (focusGem >= 0 && focusGem < gems.size()) {
-            Forge.Gem gem = gems.get(focusGem);
-            out.add(new Line("Ngọc chọn: " + itemName(gem.materialId()) + " (" + signed(gem.stat(), gem.value())
-                    + " " + ItemCompare.label(gem.stat()) + ")", true, TEXT));
-            if (item.gems().size() < forge.config().maxSockets()) {
-                after = Vault.instantiate(item.withGem(gem.materialId(), gem.stat(), gem.value()), def);
-            }
-        }
-        addCompare(out, before.stats(), after.stats());
-    }
-
-    private void alchemyDetail(Vault vault, List<Line> out) {
-        Forge.Transmute tr = transmuteAt(selected);
-        if (tr == null) {
-            return;
-        }
-        out.add(new Line(tr.name(), false, TEXT));
-        out.add(new Line("Nguyên liệu cần:", true, MUTED));
-        for (Map.Entry<String, Integer> e : tr.from().entrySet()) {
-            int have = vault.materials().getOrDefault(e.getKey(), 0);
-            out.add(new Line("   " + itemName(e.getKey()) + " (" + have + "/" + e.getValue() + ")", true,
-                    have >= e.getValue() ? OK : LACK));
-        }
-        out.add(new Line("   Vàng (" + vault.gold() + "/" + forge.price(tr.gold()) + ")", true,
-                vault.gold() >= forge.price(tr.gold()) ? OK : LACK));
-        out.add(new Line("Nhận được:", true, MUTED));
-        for (Map.Entry<String, Integer> e : tr.to().entrySet()) {
-            out.add(new Line("   " + e.getValue() + " × " + itemName(e.getKey()), true, GOOD));
-        }
-    }
-
-    private void engraveDetail(Vault vault, List<Line> out) {
-        OwnedItem item = bagItem(vault, selected);
-        ItemDef def = item == null ? null : defOf(item.itemId());
-        if (item == null || def == null) {
-            return;
-        }
-        out.add(new Line(def.name(), false, rarityColor(item.rarity())));
-        Optional<OwnedItem.Bonus> current = item.extra(OwnedItem.Kind.ENGRAVING);
-        out.add(new Line(current.map(b -> "Dòng hiện tại: " + signed(b.stat(), b.value()) + " "
-                + ItemCompare.label(b.stat())).orElse("Chưa có dòng chạm khắc."), true,
-                current.isPresent() ? TEXT : MUTED));
-        Forge.Engrave rule = forge.config().engrave();
-        if (rule.pool().isEmpty()) {
-            out.add(new Line("Chạm khắc chưa được mở.", true, LACK));
-            return;
-        }
-        out.add(new Line("Có thể rút ngẫu nhiên:", true, MUTED));
-        for (Forge.StatRoll roll : rule.pool()) {
-            out.add(new Line("   " + signed(roll.stat(), roll.value()) + " " + ItemCompare.label(roll.stat()), true,
-                    TEXT));
-        }
-        out.add(new Line("Đục lại sẽ thay dòng hiện tại.", true, MUTED));
-        long engraveGold = forge.price(rule.gold());
-        out.add(new Line("Chi phí: " + engraveGold + " vàng (" + vault.gold() + "/" + engraveGold + ")", true,
-                vault.gold() >= forge.price(rule.gold()) ? OK : LACK));
-    }
-
-    private void inscribeDetail(Vault vault, List<Line> out) {
-        OwnedItem item = bagItem(vault, selected);
-        ItemDef def = item == null ? null : defOf(item.itemId());
-        if (item == null || def == null) {
-            return;
-        }
-        out.add(new Line(def.name(), false, rarityColor(item.rarity())));
-        Optional<OwnedItem.Bonus> current = item.extra(OwnedItem.Kind.RUNE);
-        if (current.isPresent()) {
-            out.add(new Line("Đã có cổ ngữ: " + runeName(current.get().source()) + ". Mỗi trang bị chỉ có một cổ ngữ.",
-                    true, MUTED));
-            return;
-        }
-        Optional<Forge.Rune> chosen = runeAt(runeChoice);
-        if (chosen.isEmpty()) {
-            return;
-        }
-        Forge.Rune rune = chosen.get();
-        out.add(new Line("Cổ ngữ chọn: " + rune.name(), true, TEXT));
-        ItemInstance before = Vault.instantiate(item, def);
-        ItemInstance after = Vault.instantiate(item.withExtra(new OwnedItem.Bonus(OwnedItem.Kind.RUNE, rune.id(),
-                rune.stat(), rune.value())), def);
-        addCompare(out, before.stats(), after.stats());
-        long runeGold = forge.price(rune.gold());
-        out.add(new Line("Chi phí: " + runeGold + " vàng (" + vault.gold() + "/" + runeGold + ")", true,
-                vault.gold() >= forge.price(rune.gold()) ? OK : LACK));
-        for (Map.Entry<String, Integer> e : rune.materials().entrySet()) {
-            int have = vault.materials().getOrDefault(e.getKey(), 0);
-            out.add(new Line("   " + itemName(e.getKey()) + " (" + have + "/" + e.getValue() + ")", true,
-                    have >= e.getValue() ? OK : LACK));
-        }
-    }
-
-    private void disassembleDetail(Vault vault, List<Line> out) {
-        OwnedItem item = bagItem(vault, selected);
-        ItemDef def = item == null ? null : defOf(item.itemId());
-        if (item == null || def == null) {
-            return;
-        }
-        out.add(new Line(def.name(), false, rarityColor(item.rarity())));
-        out.add(new Line("Thu hồi khi giải trừ:", true, MUTED));
-        Map<String, Integer> refund = forge.refund(item);
-        if (refund.isEmpty()) {
-            out.add(new Line("   Không thu hồi được nguyên liệu.", true, LACK));
-        }
-        for (Map.Entry<String, Integer> e : refund.entrySet()) {
-            out.add(new Line("   " + e.getValue() + " × " + itemName(e.getKey()), true, GOOD));
-        }
-        out.add(new Line("Trang bị và các dòng chỉ số sẽ mất vĩnh viễn.", true, LACK));
-    }
-
-    /** Dòng "Tên: trước → sau (+chênh lệch)" cho mọi chỉ số có ở một trong hai phía. */
-    private static void addCompare(List<Line> out, Map<Stat, Double> before, Map<Stat, Double> after) {
-        EnumSet<Stat> stats = EnumSet.noneOf(Stat.class);
-        stats.addAll(before.keySet());
-        stats.addAll(after.keySet());
-        if (stats.isEmpty()) {
-            out.add(new Line("Không có chỉ số.", true, MUTED));
-            return;
-        }
-        for (Stat stat : stats) {
-            double b = before.getOrDefault(stat, 0.0);
-            double a = after.getOrDefault(stat, 0.0);
-            double delta = a - b;
-            boolean same = Math.abs(delta) < 1e-9;
-            Color color = same ? TEXT : (delta > 0 ? GOOD : BAD);
-            String tail = same ? "" : "  (" + ItemCompare.signedDelta(stat, delta) + ")";
-            out.add(new Line(ItemCompare.label(stat) + ": " + signed(stat, b) + " → " + signed(stat, a) + tail, true,
-                    color));
-        }
     }
 
     private void drawAction(Painter painter, float[] p, Vault vault) {

@@ -14,8 +14,8 @@ import com.pixeovalley.client.input.Controls;
 import com.pixeovalley.client.ui.Painter;
 import com.pixeovalley.client.ui.widget.CharacterIcons;
 import com.pixeovalley.client.ui.widget.CloseButton;
+import com.pixeovalley.client.ui.widget.PanelArt;
 import com.pixeovalley.client.ui.widget.PixelIcon;
-import com.pixeovalley.client.ui.widget.StoneFrame;
 
 /**
  * Bảng Nhân vật, bố cục hồ sơ cố định hai cột. Cột trái (luôn hiện): chân dung, tên, cấp, điểm kỹ năng, thanh EXP
@@ -66,10 +66,10 @@ public final class CharacterPanel implements Disposable {
     private static final float TAB_ICON = PixelIcon.SIZE;
     /** Vùng nội dung bên phải bắt đầu ngay dưới thanh tab. */
     private static final float CONTENT_TOP = 130;
-
-    private static final float CELL_H = 28;
-    private static final float CELL_GAP = 6;
-    private static final float CELL_COL_GAP = 8;
+    /** Khung cửa sổ vẽ nằm ngoài viền bảng, để nội dung không chạm vào góc trang trí. */
+    private static final float FRAME_OUT = 28;
+    /** Thanh 6 ô kỹ năng ở đầu tab Kỹ năng, cao theo tỉ lệ ảnh skill_slot_bar.png. */
+    private static final float SKILL_BAR_H = RIGHT_W * PanelArt.BAR_ASPECT;
     private static final float BUTTON_W = 180;
     private static final float BUTTON_H = 36;
     private static final float BUTTON_BOTTOM = 48;
@@ -100,6 +100,7 @@ public final class CharacterPanel implements Disposable {
 
     private final CloseButton closeButton;
     private final CharacterIcons icons;
+    private final PanelArt art;
     private boolean open;
     private Tab tab = Tab.SKILLS;
     private int selected;
@@ -108,6 +109,7 @@ public final class CharacterPanel implements Disposable {
     public CharacterPanel(GameAssets assets, TextureRegion closeIcon) {
         this.closeButton = new CloseButton(closeIcon);
         this.icons = new CharacterIcons(assets);
+        this.art = new PanelArt(assets);
     }
 
     public boolean isOpen() {
@@ -266,7 +268,9 @@ public final class CharacterPanel implements Disposable {
             return;
         }
         float[] p = panelRect(w, h);
-        StoneFrame.draw(painter, p[0], p[1], p[2], p[3]);
+        painter.beginText();
+        art.drawFrame(painter.batch, p[0] - FRAME_OUT, p[1] - FRAME_OUT, p[2] + 2 * FRAME_OUT, p[3] + 2 * FRAME_OUT);
+        painter.endText();
         closeButton.draw(painter, p);
 
         drawTitle(painter, p);
@@ -358,14 +362,12 @@ public final class CharacterPanel implements Disposable {
     /** Thanh bốn tab ở cột phải: icon 16x16 phía trên, tên tab bên dưới, vạch vàng dưới tab đang chọn. */
     private void drawTabs(Painter painter, float w, float h, Progression progression, CharacterRules rules) {
         Tab[] all = Tab.values();
+        painter.beginText();
         for (int i = 0; i < all.length; i++) {
             float[] r = tabRect(w, h, i);
-            boolean active = all[i] == tab;
-            painter.fill(r[0], r[1], r[2], r[3], active ? ROW_SELECTED : ROW_FILL);
-            if (active) {
-                painter.fill(r[0], r[1], r[2], TAB_UNDERLINE, GOLD_BORDER);
-            }
+            art.drawTab(painter.batch, r[0], r[1], r[2], r[3], all[i] == tab);
         }
+        painter.endText();
         // Chấm thông báo: còn điểm kỹ năng chưa dùng thì nhấp nháy ở góc tab Kỹ năng.
         float alpha = 0.55f + 0.45f * pulse();
         Color dot = new Color(NOTIFY.r, NOTIFY.g, NOTIFY.b, alpha);
@@ -394,29 +396,32 @@ public final class CharacterPanel implements Disposable {
     /** Tab Kỹ năng: lưới danh sách hai cột, phía dưới là chi tiết kỹ năng đang chọn. */
     private void drawSkills(Painter painter, float h, float[] p, Progression progression, List<WorldSkill> skills) {
         int hovered = skillAt(p, Controls.mouseX(), Controls.mouseY(h), skills.size());
+        float[] bar = skillBarRect(p);
+        painter.beginText();
+        art.drawSkillBar(painter.batch, bar[0], bar[1], bar[2]);
+        painter.endText();
+
         for (int i = 0; i < skills.size(); i++) {
             WorldSkill skill = skills.get(i);
             float[] r = skillRect(p, i);
             int level = progression.skillLevel(skill.id());
-            Color fill = i == selected ? ROW_SELECTED : i == hovered ? ROW_HOVER : ROW_FILL;
-            painter.fill(r[0], r[1], r[2], r[3], fill);
-            if (i == selected) {
-                painter.fill(r[0], r[1], 3, r[3], GOLD_BORDER);
+            if (i == hovered) {
+                painter.fill(r[0], r[1], r[2], r[3], ROW_HOVER);
             }
-            float bar = r[2] - 20;
-            painter.fill(r[0] + 10, r[1] + 2, bar, 3, BAR_BG);
-            painter.fill(r[0] + 10, r[1] + 2, bar * level / Math.max(1, skill.maxLevel()), 3, SKILL_BAR);
+            // Mức học của kỹ năng: vạch mảnh dưới ô, đầy dần theo cấp.
+            painter.fill(r[0] + 6, r[1] + 5, r[2] - 12, 3, BAR_BG);
+            painter.fill(r[0] + 6, r[1] + 5, (r[2] - 12) * level / Math.max(1, skill.maxLevel()), 3, SKILL_BAR);
+            if (i == selected) {
+                painter.frame(r[0], r[1], r[2], r[3], 2, GOLD_BORDER);
+            }
         }
         painter.beginText();
         for (int i = 0; i < skills.size(); i++) {
             WorldSkill skill = skills.get(i);
             float[] r = skillRect(p, i);
             int level = progression.skillLevel(skill.id());
-            painter.text(painter.small, skill.name(), r[0] + 10, r[1] + r[3] - 6, r[2] - 80, Align.left,
+            painter.wrappedCentered(painter.small, skill.name(), r[0] + 3, r[1] + r[3] - 6, r[2] - 6,
                     level > 0 ? Color.WHITE : DIM);
-            String status = level > 0 ? level + "/" + skill.maxLevel() : "Chưa học";
-            painter.text(painter.small, status, r[0] + 10, r[1] + r[3] - 6, r[2] - 20, Align.right,
-                    level > 0 ? OK : MUTED);
         }
         painter.endText();
         drawDetail(painter, p, progression, skills.get(selected), detailTop(skills.size()));
@@ -607,20 +612,20 @@ public final class CharacterPanel implements Disposable {
         return new float[] {x, y, cardW, CARD_H};
     }
 
-    /** Hình chữ nhật của ô kỹ năng thứ {@code index}: lưới hai cột, dòng đầu ở trên cùng của vùng nội dung. */
-    static float[] skillRect(float[] p, int index) {
-        float cellW = (RIGHT_W - CELL_COL_GAP) / 2;
-        int col = index % 2;
-        int row = index / 2;
-        float x = p[0] + RIGHT_X + col * (cellW + CELL_COL_GAP);
-        float y = ty(p, CONTENT_TOP + (row + 1) * CELL_H + row * CELL_GAP);
-        return new float[] {x, y, cellW, CELL_H};
+    /** Thanh 6 ô kỹ năng: ngay dưới thanh tab, rộng cả cột phải. Trả về {x, y, rộng, cao} (y là mép dưới). */
+    static float[] skillBarRect(float[] p) {
+        return new float[] {p[0] + RIGHT_X, ty(p, CONTENT_TOP + SKILL_BAR_H), RIGHT_W, SKILL_BAR_H};
     }
 
-    /** Mép trên (tính từ đỉnh bảng) của khối chi tiết, nằm ngay dưới lưới kỹ năng. */
+    /** Hình chữ nhật của ô kỹ năng thứ {@code index} (0-5), trùng vị trí ô trong thanh skill_slot_bar. */
+    static float[] skillRect(float[] p, int index) {
+        float[] bar = skillBarRect(p);
+        return PanelArt.slotRect(bar[0], bar[1], bar[2], index);
+    }
+
+    /** Mép trên (tính từ đỉnh bảng) của khối chi tiết, nằm ngay dưới thanh kỹ năng. */
     private static float detailTop(int skillCount) {
-        int rows = Math.max(1, (skillCount + 1) / 2);
-        return CONTENT_TOP + rows * CELL_H + (rows - 1) * CELL_GAP + 14;
+        return CONTENT_TOP + SKILL_BAR_H + 14;
     }
 
     private static int skillAt(float[] p, float mx, float my, int count) {

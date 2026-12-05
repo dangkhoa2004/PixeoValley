@@ -4,7 +4,6 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -16,13 +15,14 @@ import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
-import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.pixeovalley.core.data.GameData;
 import com.badlogic.gdx.math.Vector2;
+import com.pixeovalley.core.sim.AdminCommands;
 import com.pixeovalley.core.sim.CharacterRules;
+import com.pixeovalley.core.sim.ChatLog;
 import com.pixeovalley.core.sim.Hero;
 import com.pixeovalley.core.sim.ItemDef;
 import com.pixeovalley.core.sim.ItemInstance;
@@ -43,11 +43,9 @@ import com.pixeovalley.core.sim.WorldHero;
 import com.pixeovalley.core.sim.WorldHit;
 import com.pixeovalley.core.sim.WorldMonster;
 import com.pixeovalley.core.sim.WorldMonsterSpawn;
-import com.pixeovalley.core.sim.WorldProjectile;
 import com.pixeovalley.core.sim.WorldSkill;
 import com.pixeovalley.core.sim.ZoneDef;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,10 +60,14 @@ import com.pixeovalley.client.render.lighting.LightingConfig;
 import com.pixeovalley.client.ui.Painter;
 import com.pixeovalley.client.ui.hud.ZoneHud;
 import com.pixeovalley.client.ui.panel.BagPanel;
+import com.pixeovalley.client.ui.panel.ChatPanel;
 import com.pixeovalley.client.ui.panel.CharacterPanel;
 import com.pixeovalley.client.ui.panel.ForgePanel;
 import com.pixeovalley.client.ui.widget.DialogBox;
 import com.pixeovalley.client.world.LiveMinimap;
+import com.pixeovalley.client.world.OverworldHud;
+import com.pixeovalley.client.world.WorldLighting;
+import com.pixeovalley.client.world.WorldEffectsRenderer;
 import com.pixeovalley.client.world.WorldEntities;
 import com.pixeovalley.client.world.WorldEntityRenderer;
 import com.pixeovalley.client.world.WorldMapView;
@@ -91,16 +93,10 @@ public final class OverworldScreen extends ScreenAdapter {
     /** Sprite cho NPC không khai báo trường {@code sprite} trong npcs.json. */
     private static final String DEFAULT_NPC_SPRITE = "characters/heros/Wizard.aseprite";
     /** Nút chức năng ở góc dưới phải: ô vuông, icon trong assets/ui. */
-    private static final float BUTTON_SIZE = 56;
-    private static final float BUTTON_ICON = 40;
-    private static final float BUTTON_GAP = 10;
-    private static final float BUTTON_MARGIN = 16;
     /** Khoảng cách từ đáy minimap tới nút Cài đặt, để chừa chỗ cho dòng tọa độ. */
-    private static final float SETTINGS_GAP = 34;
+    /** Chiều cao một dòng chữ HUD dưới minimap (dòng tọa độ, dòng FPS). */
     /** Nút Cài đặt nhỏ, sát mép trái, không có nhãn chữ. */
-    private static final float SETTINGS_SIZE = 44;
     /** Các nút xếp hàng dưới phải; Cài đặt nằm riêng dưới minimap. */
-    private static final HudButton[] BOTTOM_ROW = {HudButton.HERO, HudButton.FORGE, HudButton.BAG};
     /** Màu dùng lại mỗi khung hình hoặc mỗi sự kiện (không tạo Color mới trong vòng lặp vẽ). */
     private static final Color CAST_RING = new Color(0.45f, 0.85f, 1f, 1f);
     private static final Color EXP_TEXT = new Color(0.8f, 0.6f, 1f, 1f);
@@ -133,11 +129,13 @@ public final class OverworldScreen extends ScreenAdapter {
     private final ShapeRenderer shapes = new ShapeRenderer();
     /** Minimap quanh nhân vật, bản đồ toàn màn hình, và bộ vẽ các vật đứng trên bản đồ. */
     private final LiveMinimap minimap;
+    private final OverworldHud hud;
+    private final WorldEffectsRenderer effectsRenderer;
     private final WorldMapView worldMap;
     private final WorldEntityRenderer entities;
     /** Ánh sáng ngày đêm; null nếu máy không biên dịch được shader (khi đó vẽ như ban ngày). */
     private final LightRenderer lights;
-    private final float[] ambient = new float[3];
+    private final WorldLighting lighting;
     private final Map<String, ItemDef> itemDefs = new HashMap<>();
     /** Âm thanh đòn đánh và kỹ năng. */
     private final SfxPlayer sfx;
@@ -152,11 +150,13 @@ public final class OverworldScreen extends ScreenAdapter {
     private float stateTime;
     private boolean released;
     /** Thông báo ngắn ở trên các nút (ví dụ tính năng chưa có), tự ẩn sau vài giây. */
-    private String notice = "";
-    private float noticeTime;
-    private final TextureRegion[] buttonIcons = new TextureRegion[HudButton.values().length];
+    private final TextureRegion[] buttonIcons = new TextureRegion[OverworldHud.Button.values().length];
     private final Painter painter;
     private final ForgePanel forgePanel;
+    /** Khung chat (T mở) và lệnh gõ trong chat; {@link #adminMode} bật các lệnh admin. */
+    private final ChatPanel chat;
+    private final AdminCommands commands;
+    private final boolean adminMode;
     /** Hero của mô phỏng (máu, MP, hồi chiêu) và kỹ năng theo ô 1-6; chỉ đọc để vẽ. */
     private final WorldHero hero;
     private final List<WorldSkill> skills;
@@ -182,6 +182,9 @@ public final class OverworldScreen extends ScreenAdapter {
     private final QuestTracker quests;
     private final DialogBox dialog;
     private final TextureRegion slotFrame;
+    /** Ảnh nút tự động đánh khi bật và khi tắt. */
+    private final TextureRegion autoOnIcon;
+    private final TextureRegion autoOffIcon;
     private final Vector2 tmp = new Vector2();
 
     OverworldScreen(Game game, AppContext ctx, GameData.HeroDef heroDef) {
@@ -203,7 +206,7 @@ public final class OverworldScreen extends ScreenAdapter {
         this.sprite = ctx.assets.sprite(heroDef.sprite());
         this.font = ctx.assets.font(14);
         this.camera.zoom = ZOOM;
-        for (HudButton b : HudButton.values()) {
+        for (OverworldHud.Button b : OverworldHud.Button.values()) {
             buttonIcons[b.ordinal()] = ctx.assets.image("ui/" + b.icon + ".png");
         }
         this.painter = new Painter(ctx.assets);
@@ -212,6 +215,11 @@ public final class OverworldScreen extends ScreenAdapter {
         this.characterPanel = new CharacterPanel(ctx.assets, closeIcon);
         this.bagPanel = new BagPanel(ctx.assets, ctx.data, closeIcon);
         this.forgePanel = new ForgePanel(ctx.assets, ctx.data, closeIcon);
+        this.chat = new ChatPanel(ctx.chatLog);
+        this.commands = new AdminCommands(ctx.data.monsters());
+        // Quyền admin theo hồ sơ (admin: true trong save/profile.json), hoặc bật cho cả máy bằng biến môi trường.
+        this.adminMode = (ctx.profile != null && ctx.profile.admin())
+                || AdminCommands.enabled(System.getenv(AdminCommands.ENV_VAR));
         Map<String, MonsterDef> monsterDefs = new HashMap<>();
         for (MonsterDef def : ctx.data.monsters()) {
             monsterDefs.put(def.id(), def);
@@ -265,6 +273,8 @@ public final class OverworldScreen extends ScreenAdapter {
         this.skills = run.skills();
         this.quests = run.quests();
         this.slotFrame = ctx.assets.image("ui/skill_box.png");
+        this.autoOnIcon = ctx.assets.image("ui/auto_attack_enable.png");
+        this.autoOffIcon = ctx.assets.image("ui/auto_attack_disable.png");
         this.tilesW = tilesW;
         this.tilesH = tilesH;
         this.tileSize = tileSize;
@@ -282,10 +292,14 @@ public final class OverworldScreen extends ScreenAdapter {
             }
         }
         this.minimap = new LiveMinimap(mapRenderer, mapWidth, mapHeight, tileSize);
+        this.effectsRenderer = new WorldEffectsRenderer(batch, shapes, font, camera, hudCamera);
+        this.hud = new OverworldHud(batch, font, hudCamera, painter, minimap, buttonIcons, slotFrame, autoOnIcon,
+                autoOffIcon);
         this.worldMap = new WorldMapView(mapRenderer, batch, shapes, font, painter, closeIcon, npcs, ctx.data.quests(),
                 this::npcSprite, mapWidth, mapHeight, tileSize, tilesH);
         this.entities = new WorldEntityRenderer(batch, shapes, camera, viewport, run, npcs, this::npcSprite, sprite,
                 monsterSprites, projectileTextures, placedLights, lightSprites, ctx.lighting, SPRITE_SCALE);
+        this.lighting = new WorldLighting(lights, ctx.lighting, ctx.day, placedLights, npcs, entities, effects);
     }
 
     /** Tạo bộ vẽ ánh sáng; shader lỗi trên máy này thì ghi log và chơi không có ánh sáng thay vì dừng game. */
@@ -322,10 +336,17 @@ public final class OverworldScreen extends ScreenAdapter {
             worldMap.draw(run.heroX(), run.heroY(), location, hudCamera);
             return;
         }
-        noticeTime = Math.max(0f, noticeTime - dt);
+        hud.tick(dt);
         boolean dialogWasOpen = dialog.isOpen();
         boolean panelOpen = false;
-        if (dialogWasOpen) {
+        if (chat.isOpen()) {
+            // Chat đang mở chặn thao tác với thế giới: gõ chữ, Enter gửi, ESC đóng. Hero đứng yên như khi có bảng.
+            String line = chat.update(c);
+            if (line != null) {
+                submitChat(line);
+            }
+            panelOpen = true;
+        } else if (dialogWasOpen) {
             // Hộp thoại chặn thao tác với thế giới: Enter/Space hoặc bấm chuột để sang dòng tiếp, Esc đóng.
             dialog.update(c);
         } else if (forgePanel.isOpen()) {
@@ -354,6 +375,10 @@ public final class OverworldScreen extends ScreenAdapter {
                 bagPanel.showNotice(potionMessage(run.usePotion(use)));
             }
             panelOpen = true;
+        } else if (c.chat) {
+            // Mở chat ở khung hình này; ký tự 't' của phím T không được đưa vào ô nhập (khung này không đọc chữ).
+            chat.open();
+            panelOpen = true;
         } else if (c.forge) {
             forgePanel.open();
             panelOpen = true;
@@ -367,7 +392,7 @@ public final class OverworldScreen extends ScreenAdapter {
         } else if (c.click) {
             float mx = Controls.mouseX();
             float my = Controls.mouseY(Gdx.graphics.getHeight());
-            HudButton button = buttonAt(mx, my);
+            OverworldHud.Button button = hud.buttonAt(mx, my);
             if (button != null && runButton(button)) {
                 // Đã chuyển sang màn hình khác: render() phải dừng ngay.
                 return;
@@ -419,21 +444,26 @@ public final class OverworldScreen extends ScreenAdapter {
         entities.drawShadows(ctx.day.sunSide());
         entities.drawEntities(stateTime);
         entities.drawProjectilesAndHealthBars();
-        drawEffectRings();
+        effectsRenderer.drawRings(effects);
         if (lit) {
             lights.endScene();
-            drawLighting();
+            lighting.draw(run.heroX(), run.heroY(), camera.combined, stateTime, run.projectiles());
         }
-        drawHint();
+        hud.drawHint();
         if (showMinimap) {
             minimap.draw(batch, shapes, font, hudCamera, run.heroX(), run.heroY(), location);
         }
-        drawButtons();
-        drawWorldLabels();
-        drawEffectTexts();
+        hud.drawButtons();
+        float topOffset = (sprite.frameHeight() - sprite.feetY()) * SPRITE_SCALE * 0.3f;
+        effectsRenderer.drawLabels(run.heroX(), run.heroY(), topOffset,
+                (float) Math.max(0, Math.min(1, hero.hp() / Math.max(1, hero.maxHp()))),
+                (float) Math.max(0, Math.min(1, hero.mp() / Math.max(1, hero.maxMp()))),
+                ctx.profile != null ? ctx.profile.name() : heroDef.name(), npcs, this::worldToScreen);
+        effectsRenderer.drawTexts(effects, this::worldToScreen);
         drawQuestHud();
         drawInteractPrompt();
         drawZoneHud();
+        drawChat();
         drawFps();
         if (dialog.isOpen() || characterPanel.isOpen()
                 || forgePanel.isOpen() || bagPanel.isOpen()) {
@@ -456,6 +486,25 @@ public final class OverworldScreen extends ScreenAdapter {
             characterPanel.draw(painter, hudCamera.viewportWidth, hudCamera.viewportHeight, heroName, sprite,
                     run.progression(), skills, run.expPerLevel(), heroStatLines(), run.character());
         }
+    }
+
+    /**
+     * Gửi một dòng chat. Dòng bắt đầu bằng "/" là lệnh: kết quả hiện ở kênh tổng như tin hệ thống.
+     * Tin thường đi theo kênh đang chọn (Tab để đổi).
+     */
+    private void submitChat(String line) {
+        if (AdminCommands.isCommand(line)) {
+            AdminCommands.Reply reply = commands.execute(line, run, adminMode);
+            ctx.chatLog.add(ChatLog.Channel.GLOBAL, ChatLog.SYSTEM_SENDER, reply.text());
+            return;
+        }
+        ctx.chatLog.add(chat.channel(), ChatLog.SELF_SENDER, line);
+    }
+
+    /** Khung chat ở góc dưới trái, luôn vẽ sau HUD để không bị che. */
+    private void drawChat() {
+        painter.setProjection(hudCamera.combined);
+        chat.draw(painter, font, hudCamera.viewportWidth);
     }
 
     /** Bấm ô Đánh trên HUD. */
@@ -663,92 +712,6 @@ public final class OverworldScreen extends ScreenAdapter {
         }
     }
 
-    /** Vòng sáng khi đánh và dùng kỹ năng, vẽ trong thế giới (trước ánh sáng). */
-    private void drawEffectRings() {
-        if (effects.rings().isEmpty()) {
-            return;
-        }
-        Gdx.gl.glEnable(GL20.GL_BLEND);
-        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-        shapes.setProjectionMatrix(camera.combined);
-        shapes.begin(ShapeRenderer.ShapeType.Line);
-        for (WorldEffects.Ring r : effects.rings()) {
-            float t = r.age() / WorldEffects.RING_SECONDS;
-            shapes.setColor(r.color().r, r.color().g, r.color().b, 1f - t);
-            shapes.circle(r.x(), r.y(), r.radius() * (0.3f + 0.7f * t));
-        }
-        shapes.end();
-    }
-
-    /** Số sát thương, hồi máu, EXP và vàng bay lên, vẽ trên màn hình (sau ánh sáng nên luôn dễ đọc). */
-    private void drawEffectTexts() {
-        if (effects.texts().isEmpty()) {
-            return;
-        }
-        batch.setProjectionMatrix(hudCamera.combined);
-        batch.begin();
-        for (WorldEffects.Text t : effects.texts()) {
-            float progress = t.age() / WorldEffects.TEXT_SECONDS;
-            worldToScreen(t.x(), t.y() + progress * 24, tmp);
-            font.setColor(t.color().r, t.color().g, t.color().b, 1f - progress);
-            font.draw(batch, t.text(), tmp.x - 60, tmp.y, 120, Align.center, false);
-        }
-        font.setColor(Color.WHITE);
-        batch.end();
-    }
-
-    /**
-     * Ánh sáng ngày đêm: màu môi trường theo giờ trong game, đuốc của hero, đèn lồng NPC, đạn quái phát sáng và
-     * chớp sáng khi đánh, rồi ghép với cảnh (bloom, chỉnh màu, vignette). Chỉ thêm nguồn sáng trong khung nhìn.
-     */
-    private void drawLighting() {
-        LightingConfig cfg = lights.config();
-        ctx.day.ambient(ambient);
-        // Đèn chỉ có tác dụng khi trời tối: ban ngày tắt hẳn, chạng vạng sáng dần.
-        float lamp = cfg.lampStrength(ctx.day.darkness());
-        lights.beginLights(camera.combined, ambient);
-        if (lamp > 0f) {
-            for (int i = 0; i < placedLights.size(); i++) {
-                WorldEntities.PlacedLight p = placedLights.get(i);
-                LightingConfig.Light type = cfg.light(p.type());
-                if (entities.inView(p.x(), p.y(), type.radius())) {
-                    lights.light(p.x(), p.y() + type.spriteSize() * 0.6f, type, lamp, stateTime, 31f + i * 2.3f);
-                }
-            }
-            lights.light(run.heroX(), run.heroY() + 12, cfg.hero(), lamp, stateTime, 0f);
-            for (int i = 0; i < npcs.size(); i++) {
-                NpcDef n = npcs.get(i);
-                if (entities.inView(n.x(), n.y(), cfg.npc().radius())) {
-                    // Đèn lồng cầm bên cạnh, không đặt ngay trên người để sprite NPC không bị chói.
-                    lights.light(n.x() + 14, n.y() + 22, cfg.npc(), lamp, stateTime, i * 1.7f);
-                }
-            }
-            for (WorldProjectile shot : run.projectiles()) {
-                if (entities.inView(shot.x(), shot.y(), cfg.projectile().radius())) {
-                    lights.light(shot.x(), shot.y(), cfg.projectile(), lamp, stateTime, 0f);
-                }
-            }
-            for (WorldEffects.Ring r : effects.rings()) {
-                lights.light(r.x(), r.y(), cfg.flash(), lamp * (1f - r.age() / WorldEffects.RING_SECONDS),
-                        stateTime, 0f);
-            }
-        }
-        lights.endLights();
-        lights.composite();
-    }
-
-    /** Số khung hình mỗi giây ở góc dưới trái, khi bật "Hiện FPS" trong Cài đặt. */
-    private void drawFps() {
-        if (!ctx.store.settings().showFps()) {
-            return;
-        }
-        batch.setProjectionMatrix(hudCamera.combined);
-        batch.begin();
-        font.setColor(Color.WHITE);
-        font.draw(batch, "FPS: " + Gdx.graphics.getFramesPerSecond(), BUTTON_MARGIN, BUTTON_MARGIN + 14);
-        batch.end();
-    }
-
     /** Sprite của một NPC; null hoặc chưa có thì lấy sprite mặc định. */
     private AnimatedSprite npcSprite(NpcDef npc) {
         AnimatedSprite s = npc == null ? null : npcSprites.get(npc.id());
@@ -917,62 +880,8 @@ public final class OverworldScreen extends ScreenAdapter {
         camera.position.set(cx, cy, 0);
     }
 
-    /** Dòng chú thích ngắn ở đầu màn hình, vẽ trong hệ tọa độ màn hình. */
-    private void drawHint() {
-        batch.setProjectionMatrix(hudCamera.combined);
-        batch.begin();
-        font.setColor(Color.WHITE);
-        font.draw(batch, "WASD di chuyển  ·  1-6 kỹ năng  ·  Q bình máu  ·  C lò rèn  ·  TAB bản đồ  ·  ESC menu",
-                0, hudCamera.viewportHeight - 16, hudCamera.viewportWidth, Align.center, false);
-        batch.end();
-    }
-
-    /** Nút chức năng: icon có sẵn trong assets/ui và nhãn hiện khi rê chuột. */
-    private enum HudButton {
-        SETTINGS("setting", "Cài đặt"),
-        HERO("hero", "Nhân vật"),
-        FORGE("forge", "Lò rèn"),
-        BAG("chest", "Túi đồ");
-
-        final String icon;
-        final String label;
-
-        HudButton(String icon, String label) {
-            this.icon = icon;
-            this.label = label;
-        }
-    }
-
-    /**
-     * Vị trí nút. Cài đặt nằm ngay dưới minimap (dưới dòng tọa độ); các nút còn lại xếp hàng dưới phải,
-     * từ trái sang phải theo {@link #BOTTOM_ROW}.
-     */
-    private float[] buttonRect(HudButton b, float screenW, float screenH) {
-        if (b == HudButton.SETTINGS) {
-            float minimapBottom = minimap.bottom(screenH);
-            return new float[] {0, minimapBottom - SETTINGS_GAP - SETTINGS_SIZE, SETTINGS_SIZE, SETTINGS_SIZE};
-        }
-        int n = BOTTOM_ROW.length;
-        int index = Arrays.asList(BOTTOM_ROW).indexOf(b);
-        float total = n * BUTTON_SIZE + (n - 1) * BUTTON_GAP;
-        float x0 = screenW - BUTTON_MARGIN - total;
-        return new float[] {x0 + index * (BUTTON_SIZE + BUTTON_GAP), BUTTON_MARGIN, BUTTON_SIZE, BUTTON_SIZE};
-    }
-
-    private HudButton buttonAt(float mx, float my) {
-        float screenW = Gdx.graphics.getWidth();
-        float screenH = Gdx.graphics.getHeight();
-        for (HudButton b : HudButton.values()) {
-            float[] r = buttonRect(b, screenW, screenH);
-            if (mx >= r[0] && mx <= r[0] + r[2] && my >= r[1] && my <= r[1] + r[3]) {
-                return b;
-            }
-        }
-        return null;
-    }
-
     /** Thực hiện chức năng của nút. Trả về true nếu đã chuyển sang màn hình khác. */
-    private boolean runButton(HudButton button) {
+    private boolean runButton(OverworldHud.Button button) {
         switch (button) {
             case SETTINGS -> {
                 float x = run.heroX();
@@ -988,42 +897,7 @@ public final class OverworldScreen extends ScreenAdapter {
     }
 
     private void showNotice(String text) {
-        notice = text;
-        noticeTime = 2.5f;
-    }
-
-    /** Vẽ hàng nút dưới phải, nhãn của nút đang rê chuột và thông báo (nếu có). */
-    private void drawButtons() {
-        float screenW = hudCamera.viewportWidth;
-        float screenH = hudCamera.viewportHeight;
-        HudButton hovered = buttonAt(Controls.mouseX(), Controls.mouseY(screenH));
-
-        // Chỉ vẽ icon, không có nền hay khung. Nút đang rê chuột được tô vàng.
-        batch.setProjectionMatrix(hudCamera.combined);
-        batch.begin();
-        for (HudButton b : HudButton.values()) {
-            float[] r = buttonRect(b, screenW, screenH);
-            batch.setColor(b == hovered ? Color.GOLD : Color.WHITE);
-            float icon = b == HudButton.SETTINGS ? SETTINGS_SIZE - 8 : BUTTON_ICON;
-            float pad = (r[2] - icon) / 2;
-            batch.draw(buttonIcons[b.ordinal()], r[0] + pad, r[1] + pad, icon, icon);
-        }
-        batch.setColor(Color.WHITE);
-        // Nhãn luôn hiện: nút hàng dưới có nhãn ngay trên nút, nút Cài đặt có nhãn bên phải.
-        for (HudButton b : HudButton.values()) {
-            float[] r = buttonRect(b, screenW, screenH);
-            font.setColor(b == hovered ? Color.GOLD : Color.WHITE);
-            if (b != HudButton.SETTINGS) {
-                font.draw(batch, b.label, r[0] - 30, r[1] + BUTTON_SIZE + 6, BUTTON_SIZE + 60, Align.center, false);
-            }
-        }
-        if (noticeTime > 0f) {
-            font.setColor(1f, 0.85f, 0.4f, Math.min(1f, noticeTime));
-            font.draw(batch, notice, BUTTON_MARGIN, BUTTON_MARGIN + BUTTON_SIZE + 34, screenW - 2 * BUTTON_MARGIN,
-                    Align.center, true);
-        }
-        font.setColor(Color.WHITE);
-        batch.end();
+        hud.notify(text);
     }
 
     /** Chỉ số hiện có của hero, hiện ở tab Tiềm năng của bảng Nhân vật. */
@@ -1065,49 +939,16 @@ public final class OverworldScreen extends ScreenAdapter {
     }
 
     /** NPC chỉ hiện tên khi ở gần hero (pixel bản đồ), để các tên không chồng lên nhau. */
-    private static final float LABEL_RANGE = 260;
 
-    /**
-     * Tên trên đầu hero và NPC. Khi hero mất máu, thanh máu hiện ngay dưới đầu và tên được đẩy lên trên.
-     */
-    private void drawWorldLabels() {
-        float topOffset = (sprite.frameHeight() - sprite.feetY()) * SPRITE_SCALE * 0.3f;
-        worldToScreen(run.heroX(), run.heroY() + topOffset, tmp);
-        float hx = tmp.x;
-        float hy = tmp.y;
-        // Thanh HP và MP mỏng nằm ngay dưới tên người chơi, luôn hiện.
-        float hpRatio = (float) Math.max(0, Math.min(1, hero.hp() / Math.max(1, hero.maxHp())));
-        float mpRatio = (float) Math.max(0, Math.min(1, hero.mp() / Math.max(1, hero.maxMp())));
-        Gdx.gl.glEnable(GL20.GL_BLEND);
-        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-        shapes.setProjectionMatrix(hudCamera.combined);
-        shapes.begin(ShapeRenderer.ShapeType.Filled);
-        shapes.setColor(0f, 0f, 0f, 0.75f);
-        shapes.rect(hx - 32, hy + 2, 64, 7);
-        shapes.rect(hx - 32, hy + 11, 64, 7);
-        shapes.setColor(0.8f, 0.15f, 0.15f, 1f);
-        shapes.rect(hx - 31, hy + 3, 62 * hpRatio, 5);
-        shapes.setColor(0.25f, 0.5f, 1f, 1f);
-        shapes.rect(hx - 31, hy + 12, 62 * mpRatio, 5);
-        shapes.end();
-        batch.setProjectionMatrix(hudCamera.combined);
-        batch.begin();
-        font.setColor(Color.WHITE);
-        String playerName = ctx.profile != null ? ctx.profile.name() : heroDef.name();
-        font.draw(batch, playerName, hx - 100, hy + 28, 200, Align.center, false);
-        font.setColor(1f, 0.9f, 0.6f, 1f);
-        for (NpcDef n : npcs) {
-            if (Math.hypot(n.x() - run.heroX(), n.y() - run.heroY()) > LABEL_RANGE) {
-                continue;
-            }
-            worldToScreen(n.x(), n.y() + topOffset, tmp);
-            font.draw(batch, n.name(), tmp.x - 120, tmp.y + 8, 240, Align.center, false);
+    private String zoneTitle() {
+        ZoneDef currentZone = run.currentZone();
+        if (currentZone == null) {
+            return "Ngoài vùng hòa bình";
         }
-        font.setColor(Color.WHITE);
-        batch.end();
+        return currentZone.type() == ZoneDef.Type.TRAINING ? currentZone.name() : "Vùng chiến sự: " + currentZone.name();
     }
 
-    /** Nhiệm vụ đang làm ở góc trên phải: tên nhiệm vụ và mục tiêu hiện tại. */
+    /** Thanh tiêu đề nhiệm vụ: tên nhiệm vụ và việc cần làm theo pha hiện tại. */
     private void drawQuestHud() {
         String title;
         String objective;
@@ -1123,15 +964,7 @@ public final class OverworldScreen extends ScreenAdapter {
                 default -> "Quay về " + npcName(q.giver()) + " để nhận thưởng";
             };
         }
-        float right = hudCamera.viewportWidth - BUTTON_MARGIN;
-        float top = hudCamera.viewportHeight;
-        batch.setProjectionMatrix(hudCamera.combined);
-        batch.begin();
-        font.setColor(Color.GOLD);
-        font.draw(batch, title, 0, top - 44, right, Align.right, false);
-        font.setColor(Color.WHITE);
-        font.draw(batch, objective, 0, top - 64, right, Align.right, false);
-        batch.end();
+        hud.drawQuest(title, objective);
     }
 
     /** Gợi ý nói chuyện khi đứng gần một NPC. */
@@ -1140,16 +973,9 @@ public final class OverworldScreen extends ScreenAdapter {
             return;
         }
         NpcDef near = run.nearestNpc().orElse(null);
-        if (near == null) {
-            return;
+        if (near != null) {
+            hud.drawInteractPrompt(near.name());
         }
-        batch.setProjectionMatrix(hudCamera.combined);
-        batch.begin();
-        font.setColor(Color.GOLD);
-        font.draw(batch, "[Enter] hoặc bấm vào NPC để nói chuyện với " + near.name(), 0,
-                hudCamera.viewportHeight - 84, hudCamera.viewportWidth, Align.center, false);
-        font.setColor(Color.WHITE);
-        batch.end();
     }
 
     /** Bình máu, mana, ô đánh thường, kỹ năng (chỉ tên) và nút tự động khi đứng ngoài vùng hòa bình. */
@@ -1157,7 +983,6 @@ public final class OverworldScreen extends ScreenAdapter {
         if (run.isPeaceful()) {
             return;
         }
-        painter.setProjection(hudCamera.combined);
         int n = skills.size();
         String[] names = new String[n];
         float[] cooldowns = new float[n];
@@ -1169,16 +994,11 @@ public final class OverworldScreen extends ScreenAdapter {
             learned[i] = level > 0;
             cooldowns[i] = hero.skillCooldownRatio(i, skill.cooldownAt(Math.max(1, level)));
         }
-        ZoneHud.draw(painter, hudCamera.viewportWidth, hudCamera.viewportHeight, zoneTitle(), hero.hp(), hero.maxHp(),
-                hero.mp(), hero.maxMp(), hero.basicCooldownRatio(), names, cooldowns, learned, run.autoAttack(), slotFrame);
+        hud.drawZone(zoneTitle(), hero.basicCooldownRatio(), names, cooldowns, learned, run.autoAttack());
     }
 
-    private String zoneTitle() {
-        ZoneDef currentZone = run.currentZone();
-        if (currentZone == null) {
-            return "Ngoài vùng hòa bình";
-        }
-        return currentZone.type() == ZoneDef.Type.TRAINING ? currentZone.name() : "Vùng chiến sự: " + currentZone.name();
+    private void drawFps() {
+        hud.drawFps(ctx.store.settings().showFps());
     }
 
     private static int clampInt(int value, int min, int max) {

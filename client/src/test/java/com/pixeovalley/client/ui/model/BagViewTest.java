@@ -58,9 +58,9 @@ class BagViewTest {
     }
 
     @Test
-    void moveDownJumpsOneRowOfFourCells() {
-        assertEquals(4, BagView.move(0, 0, 1, 20));
-        assertEquals(0, BagView.move(4, 0, -1, 20));
+    void moveDownJumpsOneRowOfCells() {
+        assertEquals(BagView.COLS, BagView.move(0, 0, 1, 40));
+        assertEquals(0, BagView.move(BagView.COLS, 0, -1, 40));
     }
 
     @Test
@@ -71,12 +71,15 @@ class BagViewTest {
 
     @Test
     void scrollFollowsSelectionAcrossRows() {
-        // 30 món = 8 hàng, cửa sổ 5 hàng.
-        assertEquals(0, BagView.scrollFor(0, 0, 30));
-        assertEquals(0, BagView.scrollFor(19, 0, 30));
-        assertEquals(1, BagView.scrollFor(20, 0, 30));
-        assertEquals(3, BagView.scrollFor(29, 0, 30));
-        assertEquals(0, BagView.scrollFor(0, 3, 30));
+        // 8 hàng nội dung, cửa sổ ROWS hàng: cuộn tối đa 8 - ROWS.
+        int count = 8 * BagView.COLS;
+        int window = BagView.ROWS * BagView.COLS;
+        int maxScroll = 8 - BagView.ROWS;
+        assertEquals(0, BagView.scrollFor(0, 0, count));
+        assertEquals(0, BagView.scrollFor(window - 1, 0, count));
+        assertEquals(1, BagView.scrollFor(window, 0, count));
+        assertEquals(maxScroll, BagView.scrollFor(count - 1, 0, count));
+        assertEquals(0, BagView.scrollFor(0, 3, count));
     }
 
     @Test
@@ -90,16 +93,18 @@ class BagViewTest {
     void rowsRoundUp() {
         assertEquals(0, BagView.rowsFor(0));
         assertEquals(1, BagView.rowsFor(1));
-        assertEquals(1, BagView.rowsFor(4));
-        assertEquals(2, BagView.rowsFor(5));
-        assertEquals(5, BagView.CAPACITY / BagView.COLS);
+        assertEquals(1, BagView.rowsFor(BagView.COLS));
+        assertEquals(2, BagView.rowsFor(BagView.COLS + 1));
+        assertEquals(BagView.ROWS, BagView.CAPACITY / BagView.COLS);
     }
 
     @Test
     void wheelScrollIsClampedButNotPulledBackToSelection() {
-        assertEquals(3, BagView.clampScroll(9, 30));
-        assertEquals(0, BagView.clampScroll(-2, 30));
-        assertEquals(0, BagView.clampScroll(5, 10));
+        int count = 8 * BagView.COLS;
+        int maxScroll = 8 - BagView.ROWS;
+        assertEquals(maxScroll, BagView.clampScroll(maxScroll + 5, count));
+        assertEquals(0, BagView.clampScroll(-2, count));
+        assertEquals(0, BagView.clampScroll(5, BagView.COLS));
     }
 
     @Test
